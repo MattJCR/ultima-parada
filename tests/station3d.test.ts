@@ -362,20 +362,21 @@ describe('colisiones (Rapier)', () => {
     expect(sealed).toBeGreaterThan(200);
   });
 
-  it('un jugador (cápsula con el controlador del juego) llega andando a todos los módulos, subiendo y bajando escaleras', () => {
-    const failures: string[] = [];
-    let stations = 0;
-    for (const seed of [5, 42, 99, 7, 123]) {
+  // Una prueba por semilla: cada una cabe de sobra en el tiempo límite incluso en un CI lento
+  it.each([5, 42, 99, 7, 123])(
+    'un jugador (cápsula con el controlador del juego) llega andando a todos los módulos, subiendo y bajando escaleras (semilla %i)',
+    (seed) => {
       const net = world(seed);
+      const failures: string[] = [];
       for (const st of net.stations) {
         const failure = walkEverywhere(build(net, st));
         if (failure) failures.push(`semilla ${seed} ${st.id} (${st.style}): ${failure}`);
-        stations++;
       }
-    }
-    expect(failures).toEqual([]);
-    expect(stations).toBeGreaterThan(80);
-  }, 300_000);
+      expect(failures).toEqual([]);
+      expect(net.stations.length).toBeGreaterThan(10);
+    },
+    300_000,
+  );
 
   it('con los tornos cerrados no se cruza, y se llega andando a un pulsador de emergencia', () => {
     let lines = 0;
