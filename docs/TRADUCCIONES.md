@@ -81,7 +81,7 @@ Catálogo en `src/i18n/en/` (mismas secciones que `es/`); se hereda en la tarea 
 ### Para la tarea 2 (inglés británico) y las siguientes
 
 - El inglés británico no tiene aún subtítulos propios: cae en `en` (`gloss`), pero sus frases dirigidas al jugador y las radios usarían el catálogo español hasta que exista `en-gb`.
-- Los nombres genéricos de estación se pronuncian hoy tal cual están en español (`spokenName('en', 'Estación Central')`) en los anuncios de los metros ingleses; el cartel dice «Central Station». Si al oírlo molesta, `spokenName` puede devolver `signName(lang, name)` para `en` y `en-gb` (hay que regenerar los clips).
+- **Decisión del diseñador (2026-12-18):** los nombres genéricos de estación se pronuncian en español (`spokenName('en', 'Estación Central')`) aunque el cartel diga «Central Station» y el locutor sea inglés: queda bien que suene distinto, como si le costase pronunciarlo. No hay que traducir la pronunciación en ningún idioma; solo `ja` y `ru` leen los nombres en su escritura (`nameReadings.json`), como hasta ahora.
 
 ## Cómo se añade un idioma (resultado de la tarea 0)
 
