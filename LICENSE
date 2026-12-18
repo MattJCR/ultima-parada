@@ -1,0 +1,91 @@
+Última Parada — Todos los derechos reservados
+Copyright (c) 2026 MattJCR. All rights reserved.
+
+ESPAÑOL
+
+Este proyecto (código fuente, juego, diseño, textos, arte, modelos, texturas,
+audio, voces generadas y documentación, en adelante "la Obra") es propiedad
+exclusiva de su autor. NO es software libre ni de código abierto.
+
+Se permite únicamente:
+  1. Jugar a la versión publicada en https://mattjcr.github.io/ultima-parada/
+     de forma gratuita y para uso personal y no comercial.
+  2. Ver el código fuente en GitHub y, dentro de GitHub, hacer un fork y leerlo,
+     tal como permiten las Condiciones de Servicio de GitHub, solo con fines de
+     consulta personal.
+
+Queda PROHIBIDO, sin autorización previa, expresa y por escrito del autor:
+  a. Copiar, reproducir, descargar para redistribuir, modificar, adaptar,
+     traducir, fusionar, publicar, alojar, distribuir, sublicenciar o crear
+     obras derivadas de la Obra, total o parcialmente.
+  b. Cualquier uso comercial o retribuido: vender, alquilar, monetizar (anuncios,
+     donaciones, suscripciones, juegos de pago o "gratis" con compras), incluirlo
+     en productos o servicios de pago, o usarlo para obtener un beneficio
+     económico directo o indirecto.
+  c. Reutilizar su código, diseño, mecánicas, niveles, arte, audio, textos o
+     nombres en otros proyectos, sean comerciales o no.
+  d. Usar la Obra, o cualquier parte de ella, para entrenar, ajustar
+     (fine-tuning), evaluar, destilar o alimentar modelos de inteligencia
+     artificial o aprendizaje automático, ni incluirla en conjuntos de datos,
+     ni extraerla con rastreadores o "scrapers" con ese fin.
+  e. Usar herramientas de IA generativa para reproducir, reescribir, "limpiar",
+     traducir a otro lenguaje o motor, o imitar de forma sustancial la Obra o
+     partes de ella, ni publicar el resultado. Introducir la Obra en un
+     servicio de IA para esos fines también está prohibido.
+  f. Eliminar o alterar este aviso, los créditos o los avisos de derechos de
+     autor.
+
+Componentes de terceros: algunos elementos incluidos (three.js, Rapier, la
+fuente Fusion Pixel y sus fuentes, los modelos de voz usados para generar la
+megafonía, etc.) pertenecen a sus autores y se rigen por sus propias licencias,
+recogidas en public/licenses/THIRD-PARTY-NOTICES.txt. Esta licencia no
+modifica ni restringe esos derechos; solo cubre lo creado por el autor.
+
+Para solicitar permiso, contacta con el autor a través de su perfil de GitHub:
+https://github.com/MattJCR
+
+LA OBRA SE OFRECE "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO. EL AUTOR NO SERÁ
+RESPONSABLE DE NINGÚN DAÑO DERIVADO DE SU USO.
+
+ENGLISH
+
+This project (source code, game, design, text, art, models, textures, audio,
+generated voices and documentation, "the Work") is the exclusive property of
+its author. It is NOT free or open-source software.
+
+Only the following is permitted:
+  1. Playing the published version at https://mattjcr.github.io/ultima-parada/
+     free of charge, for personal, non-commercial use.
+  2. Viewing the source code on GitHub and, within GitHub, forking and reading
+     it as allowed by GitHub's Terms of Service, for personal reference only.
+
+Without prior, express, written permission from the author, the following is
+PROHIBITED:
+  a. Copying, reproducing, downloading for redistribution, modifying, adapting,
+     translating, merging, publishing, hosting, distributing, sublicensing or
+     creating derivative works of the Work, in whole or in part.
+  b. Any commercial or paid use: selling, renting, monetizing (ads, donations,
+     subscriptions, paid games or "free" games with purchases), bundling it in
+     paid products or services, or using it for direct or indirect financial gain.
+  c. Reusing its code, design, mechanics, levels, art, audio, text or names in
+     other projects, commercial or not.
+  d. Using the Work, or any part of it, to train, fine-tune, evaluate, distil or
+     feed artificial-intelligence or machine-learning models, including it in
+     datasets, or harvesting it with crawlers or scrapers for that purpose.
+  e. Using generative-AI tools to reproduce, rewrite, "clean up", port to
+     another language or engine, or substantially imitate the Work or parts of
+     it, or publishing the result. Feeding the Work into an AI service for those
+     purposes is likewise prohibited.
+  f. Removing or altering this notice, the credits or the copyright notices.
+
+Third-party components: some included elements (three.js, Rapier, the Fusion
+Pixel font and its sources, the voice models used to generate the public
+announcements, etc.) belong to their authors and are governed by their own
+licenses, listed in public/licenses/THIRD-PARTY-NOTICES.txt. This license does
+not change or restrict those rights; it only covers what the author created.
+
+To request permission, contact the author through their GitHub profile:
+https://github.com/MattJCR
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE AUTHOR SHALL NOT
+BE LIABLE FOR ANY DAMAGES ARISING FROM ITS USE.

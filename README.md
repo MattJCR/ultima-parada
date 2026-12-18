@@ -33,3 +33,7 @@ Ratón para mirar y clic para capturarlo · WASD · Shift correr · C agacharse 
 ## Estado
 
 El juego se puede terminar de punta a punta, pero **falta jugarlo y oírlo de verdad**, probarlo en otros equipos y navegadores, y publicarlo. Sistema por sistema: [docs/ESTADO.md](docs/ESTADO.md).
+
+## Licencia
+
+Todos los derechos reservados: no se permite el uso comercial ni retribuido, copiar, modificar ni redistribuir sin autorización escrita, ni usar el proyecto para entrenar o alimentar modelos de IA. Solo está permitido jugarlo gratis y consultar el código. Detalle en [LICENSE](LICENSE); los componentes de terceros conservan sus licencias (`public/licenses/`).

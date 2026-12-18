@@ -636,7 +636,7 @@ Todo el sonido se **sintetiza con Web Audio**: aún no hay ficheros de audio. No
 ## Calidad y despliegue
 
 - ✅ `npm run build` genera `dist/` (≈ 15 MB; Rapier embebe el WASM, las voces son ≈ 7 MB y el kit de piezas ≈ 5 MB)
-- ✅ **Preparado para producción (2026-12-18), sin publicar:** `npm run package` crea `release/ultima-parada-<versión>.zip` (7,8 MB) para itch.io; `public/_headers` para Cloudflare/Netlify; avisos de licencias en `public/licenses/`; favicon y metadatos; mensaje si falta WebGL 2; **sin depuración en la versión publicada** (F1, `?seed=` y `?station=` solo con `npm run dev`); tiempos de las pruebas largas subidos a 300 s para CI. Guía y lista de pendientes en [DESPLIEGUE.md](DESPLIEGUE.md)
+- ✅ **Preparado para producción (2026-12-18), sin publicar:** `npm run package` crea `release/ultima-parada-<versión>.zip` (7,8 MB) para itch.io; `public/_headers` para Cloudflare/Netlify; avisos de licencias en `public/licenses/`; favicon y metadatos; mensaje si falta WebGL 2; **licencia propietaria «todos los derechos reservados» (`LICENSE`, 2026-12-18): sin uso comercial ni copias, ni uso para entrenar o copiar con IA; solo jugar gratis y consultar el código**; **sin depuración en la versión publicada** (F1, `?seed=` y `?station=` solo con `npm run dev`); tiempos de las pruebas largas subidos a 300 s para CI. Guía y lista de pendientes en [DESPLIEGUE.md](DESPLIEGUE.md)
 - ⬜ Prueba en Chrome, Firefox y Safari
 - ✅ Objetivo de < 30 MB cumplido (≈ 15 MB) sin Draco, Meshopt ni KTX2
 - ⬜ Publicación en itch.io (demo) y/o Cloudflare Pages

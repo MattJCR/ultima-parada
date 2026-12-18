@@ -1,6 +1,7 @@
 {
   "name": "ultima-parada",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "version": "0.0.1",
   "type": "module",
   "description": "Última Parada — terror PSX en primera persona con runs de 20 minutos (web)",
