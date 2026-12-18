@@ -5,6 +5,7 @@ import { CELL, FLOOR_H } from './geometry';
 import { stationsOfLevel } from './graph';
 import { instanceGeometry } from './layout';
 import type { Network, Station, StationId } from './types';
+import { tList, type ListKey } from '../i18n';
 
 /**
  * Salas de control (GDD): el sitio donde el jugador cambia el mundo. Hay un panel por nivel, en
@@ -269,33 +270,13 @@ export class Energy {
   }
 }
 
-/** El parte oficial y sus versiones cambiadas, sin tildes (la fuente de la pantalla no las pinta). */
-const BULLETINS: readonly { lines: string[]; changes: [number, string][] }[] = [
-  {
-    lines: ['ULTIMO TREN A LAS 00.42.', 'NO SE QUEDE EN EL ANDEN.', 'REVISE SU BILLETE.'],
-    changes: [
-      [0, 'ULTIMO TREN A LAS 00.24.'],
-      [1, 'NO SE QUEDE EN EL BANCO.'],
-      [2, 'GUARDE SU BILLETE.'],
-    ],
-  },
-  {
-    lines: ['TREN SIN PARADA POR VÍA 2.', 'MANTÉNGANSE TRAS LA LÍNEA', 'HASTA QUE PASE.'],
-    changes: [
-      [0, 'TREN SIN PARADA POR VIA 3.'],
-      [1, 'MANTÉNGANSE SOBRE LA LÍNEA'],
-      [2, 'HASTA QUE PARE.'],
-    ],
-  },
-  {
-    lines: ['LA ESTACION CIERRA EN BREVE.', 'SALGAN POR EL VESTIBULO.', 'NO DEJEN NADA AL IRSE.'],
-    changes: [
-      [0, 'LA ESTACION CIERRA EN BREVES.'],
-      [1, 'BAJEN POR EL VESTIBULO.'],
-      [2, 'NO DEJEN NADIE AL IRSE.'],
-    ],
-  },
-];
+/**
+ * Los tres partes oficiales (`observe.<n>.lines`, tres líneas sin tildes: la fuente de la pantalla
+ * no las pinta) y, de cada uno, las tres versiones cambiadas (`observe.<n>.changed`: la línea `k`
+ * reescrita). Cada idioma trae los mismos tres partes con la misma estructura.
+ */
+const BULLETINS = [0, 1, 2] as const;
+const BULLETIN_LINES = [0, 1, 2] as const;
 
 export const RECORDINGS = 4;
 
@@ -315,12 +296,14 @@ export class Observation {
   private readonly real: number;
 
   constructor(rng: Random) {
-    const bulletin = rng.pick(BULLETINS);
-    const [at, changed] = rng.pick(bulletin.changes);
-    this.official = [...bulletin.lines];
+    const n = rng.pick(BULLETINS);
+    const at = rng.pick(BULLETIN_LINES);
+    const lines = tList(`observe.${n}.lines` as ListKey);
+    const changed = tList(`observe.${n}.changed` as ListKey)[at] as string;
+    this.official = [...lines];
     this.real = rng.int(0, RECORDINGS - 1);
     this.recordings = Array.from({ length: RECORDINGS }, (_, i) =>
-      bulletin.lines.map((l, k) => (i === this.real && k === at ? changed : l)),
+      lines.map((l, k) => (i === this.real && k === at ? changed : l)),
     );
   }
 
@@ -349,7 +332,8 @@ export class Observation {
 
 // ---------------------------------------------------------------- la sala abierta
 
-export const SECTOR_SWITCHES = ['LUZ', 'PERSIANAS', 'PALANCA MAESTRA'] as const;
+/** Los tres mandos del sector (`observe.switch.<n>`). */
+export const sectorSwitches = (): string[] => [...tList('sector.switches')];
 
 export interface SectorStation {
   id: StationId;
@@ -378,7 +362,7 @@ export class SectorBoard {
   constructor(readonly info: SectorInfo) {}
 
   press(t: number): Press {
-    if (t < 0 || t >= SECTOR_SWITCHES.length || this.info.state()[t]) return 'none';
+    if (t < 0 || t >= sectorSwitches().length || this.info.state()[t]) return 'none';
     this.info.throw(t);
     return 'ok';
   }

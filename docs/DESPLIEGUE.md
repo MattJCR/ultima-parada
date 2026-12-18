@@ -57,7 +57,7 @@ Hecho (2026-12-18):
 - [ ] Jugarlo con ratón y altavoces reales: nada de lo del GDD sobre cómo se siente (Sombra, aguante, pila, mezcla de audio) está comprobado (ver `ESTADO.md`).
 - [ ] Probar en **Firefox y Safari** de escritorio (solo se ha visto en Chrome) y en un portátil modesto (render, sombras de la linterna y horneado de luz al cargar cada estación: ≈ 1,5 s en una RTX 4080).
 - [ ] Comprobar en el sitio real, con HTTPS: captura del puntero, audio tras el primer clic, mando y pantalla completa.
-- [ ] Revisar la duración de la run (60 min provisionales; el GDD dice 20) y los textos provisionales de las notas (`gen/lore.ts`), que es lo que va a leer el jugador.
+- [ ] Revisar el ritmo de la run de 60 min (decidido por el diseñador; el GDD dice 20) y los textos provisionales de las notas (`gen/lore.ts`), que es lo que va a leer el jugador.
 
 ## Si hay que retirar una versión
 

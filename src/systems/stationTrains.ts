@@ -24,6 +24,7 @@ import type { StyleId } from '../gen/styles';
 import { ROLLING_STOCK, type StockId } from '../world/rollingStock';
 import { APPROACH_AUDIO_SECONDS, APPROACH_SECONDS, type TrainHear } from '../audio/mix';
 import type { Interactable } from './interaction';
+import { t } from '../i18n';
 
 /**
  * Los trenes de la estación cargada: uno por andén, que aparece, para y se va según el reloj de la
@@ -163,7 +164,7 @@ export function createStationTrains(
         id: `board:${platform}:${k}`,
         position: new THREE.Vector3(p.x, p.y, p.z),
         enabled: () => rid < 0 && car < (lastCars.get(platform) ?? 3) && doorsPassable(visit()),
-        prompt: () => 'Subir al tren',
+        prompt: () => t('prompt.boardTrain'),
         state: () => 'ready',
         use: () => {
           const v = visit();

@@ -1,6 +1,6 @@
 # Última Parada
 
-Terror PSX en primera persona, roguelite de runs de 20 min, en navegador. El diseño completo está en
+Terror PSX en primera persona, roguelite de runs de 60 min, en navegador. El diseño completo está en
 `Última Parada — Documento de diseño (GDD).md` (fuente de verdad; si el código y el GDD discrepan, pregunta).
 
 ## Stack
@@ -30,6 +30,8 @@ Blender → `.glb`: kit de piezas de arte (`public/assets/models/kit.glb`); la a
 - Valores de tensión/fases/niebla son de partida y se iteran en pruebas; centralízalos en `core/tension.ts`.
 - Enemigos (fase 2): solo está la Sombra (`systems/shadow.ts`, petición del usuario); el resto queda fuera de la v1, pero no cierres puertas: malla de navegación, eventos de ruido, escondites.
 
+- **Todo texto del jugador sale del catálogo** (`src/i18n/`: `t('clave', {…})`), nunca una cadena suelta en el código; la generación guarda ids o índices y el texto se resuelve al mostrarlo (no cambia con el idioma). Los textos dibujados en texturas llevan el idioma en la clave de caché (`world/drawnText.ts`). Cómo se añade un idioma y estado de las traducciones: `docs/TRADUCCIONES.md`.
+- **Cada tarea terminada y revisada se sube** (commit y push a `main`; decisión del diseñador, 2026-12-18): con lint, typecheck, tests y build en verde.
 - **Mantén `docs/ESTADO.md` al día**: al terminar o empezar un sistema, actualiza su estado y las desviaciones respecto al GDD.
 
 ## Estructura

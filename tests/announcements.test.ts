@@ -176,7 +176,8 @@ describe('composición de anuncios', () => {
     expect(lost(1)).toBeLessThan(lost(4));
     expect(lost(4)).toBeGreaterThan(ANNOUNCE.garble[4]! * 0.5);
     for (const { a, station } of announcements([2], 5)) {
-      if (a.kind !== 'address' && langOf(station.style) !== 'es') expect(a.es).not.toBe('');
+      if (a.kind !== 'address' && langOf(station.style) !== 'es')
+        expect(a.translation).not.toBe('');
     }
   });
 

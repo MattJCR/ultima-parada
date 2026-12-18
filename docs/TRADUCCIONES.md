@@ -1,0 +1,71 @@
+# Traducción del juego
+
+El juego está escrito en **español** (idioma fuente). Se traduce a los idiomas que ya hablan las estaciones (`gen/announcements.ts`, tipo `Lang`): **inglés** (`en`, EE. UU.), **inglés británico** (`en-gb`), **japonés** (`ja`) y **ruso** (`ru`). Cada idioma es **una tarea independiente, de una en una**, y hay una tarea previa (la 0) que prepara la infraestructura. Estado de cada una al final de este documento.
+
+Lo que hay que conseguir: que el juego se pueda jugar entero en ese idioma **sin cambiar nada más** (ni el diseño, ni el estilo, ni la generación, ni el ritmo). Hay que ser fino: es reconstruir cada texto, no pasarlo por un traductor.
+
+## Reglas comunes
+
+- **Qué se traduce:** todo lo que lee o escucha el jugador *en su idioma*: menús, HUD, opciones, controles, diario, mapa, inventario, nombres y descripciones de objetos, avisos en pantalla, pistas, notas y documentos (`gen/lore.ts`), minipuzles, textos de interacción, pantallas de título, de muerte y de fin, créditos, mensajes de la Sombra y de las anomalías, pintadas, subtítulos de la megafonía y llamadas al jugador. **Los carteles, pantallas y documentos dibujados en píxeles se rehacen por idioma** (sección siguiente).
+- **Qué NO se traduce:** la señalética de cada estación va en **el idioma de su metro** (`gen/signLang.ts`: inglés en `us`, `uk`, `ww2`; japonés en `jp`; ruso en `soviet`; español en `es` y `retro`) y se queda así, venga el jugador del idioma que venga. Tampoco se tocan los comentarios del código, el GDD ni los nombres de ficheros.
+- **Lo que hoy está en español a propósito y debe seguir al idioma del jugador:** los mensajes anómalos dirigidos al jugador («TE ESTAMOS ESPERANDO»…), las pintadas, las placas de puerta (llevan el español debajo del idioma del metro) y los subtítulos de la megafonía. En la versión traducida van en el idioma elegido; en el cartel y en el audio, el idioma del metro se conserva.
+- **Adaptar, no calcar:** tono de survival horror japonés/Silent Hill (frío, sobrio, sugerente: nada de exclamaciones ni humor), juegos de palabras, nombres propios, tratamiento (tú/usted/お客様), unidades, formato de hora, nombres de billetes, tarjetas y líneas. Si un texto juega con una palabra que no existe en el otro idioma, se reescribe con el mismo efecto. Mantener **la longitud parecida**: la fuente de píxeles es de ancho fijo y los paneles no se redimensionan.
+- **La generación no puede cambiar con el idioma:** ningún texto traducido se elige consumiendo el `Random` ni altera el orden o el número de tiradas. Las mismas semillas deben dar el mismo mundo en todos los idiomas.
+- **Fuentes:** `world/glyphs.ts` (y `ui/pixelFont.ts`, que la convierte en fuente del interfaz) cubre latino y cirílico; el japonés se dibuja con `world/kanji.ts`, que se regenera con `node tools/fonts/kanji.mjs <fusion-pixel-12px-monospaced-ja.bdf>` (el `.bdf` hay que descargarlo; un test avisa de los caracteres que faltan). Los caracteres acentuados del idioma han de existir en la fuente: si falta uno, se dibuja en el mismo estilo (11×11 / pixel de la fuente), nunca con la fuente del navegador.
+- **Audio:** los clips de voz dirigidos al jugador hoy son en español (`es`). Al traducir, hay que grabarlos en el idioma nuevo con `npm run audio:pa` (voces neuronales locales, ver `CLAUDE.md`); cambiar `gen/announcementTexts.json`, `gen/nameReadings.json` o `gen/names.json` **obliga** a regenerarlos (un test lo exige).
+- **Guardado:** si el idioma se guarda en `SaveData`, sube `SAVE_VERSION` y añade la migración (`core/save.ts`).
+- **Tests:** los que comparan textos en español se adaptan sin debilitarlos. Antes de dar la tarea por terminada: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, y jugar el juego entero en ese idioma comprobando que nada se sale de su caja, que no queda ningún texto en español y que ningún carácter cae en la fuente del navegador.
+- **Al terminar:** actualizar este documento (estado de la tarea) y `docs/ESTADO.md`. Cada tarea terminada y revisada se sube (commit y push a `main`, decisión del diseñador del 2026-12-18): un commit por tarea, solo con lint, typecheck, tests y build en verde.
+
+## Carteles, pantallas y documentos dibujados en píxeles (en el mundo)
+
+Todo texto que el juego **dibuja como textura** (con la fuente de píxeles de `world/glyphs.ts` / `world/signFont.ts`) hay que **rehacerlo para cada idioma**, no solo cambiarle la cadena: carteles y rótulos de pared (`signArt`, `signs`, `wallSigns`), placas de puerta (`plates`), publicidad de estaciones y vagones (`adArt`, `adCopy`), cuadros y vitrinas (`exhibitArt`), monumentos y fachadas (`landmarkArt`, `outside/textures`), pantallas de tele y radio (`tvScreens`), consolas y cabinas (`render/cabFace`), interior y exterior de los trenes (`trainCar`, `trainMesh`), pintadas y mensajes anómalos (`worldAnomalies`), los documentos y notas que se leen en pantalla (`ui/examine`, `gen/lore.ts`), el mapa y los minipuzles (`ui/mapDrawing`, `ui/minigamePanel`). Las imágenes de `public/assets/textures/pictures/` no llevan texto: no hay que tocarlas.
+
+- **Un resultado por idioma, con el mismo diseño:** misma composición, paleta, marcos, pictogramas, desgaste, inclinación y tamaño de letra que el original español. Si el texto nuevo es más largo o más corto, se recoloca (partir líneas, ajustar la caja) sin cambiar el aspecto del cartel ni el tamaño del panel.
+- **Coherencia con la adaptación:** un cartel, una nota o una pantalla usan **exactamente** los mismos nombres, términos y glosario que el resto del idioma (estaciones, líneas, llaves, tarjetas, fusibles, pases…). Una nota que remite a un cartel, o una tele que repite un aviso de megafonía, tienen que seguir diciendo lo mismo, y los guiños del original se reescriben con el mismo efecto, no se calcan.
+- **Los anuncios no se traducen literalmente:** siguen sus tres grados (normal → algo no encaja → te hablan a ti; `AdTier`) y deben dar el mismo escalofrío en cada idioma: se reescribe el eslogan, no se pasa por un traductor.
+- **El idioma del metro se conserva:** un cartel de una estación `jp` sigue en japonés para cualquier jugador; lo que se adapta es la **segunda línea** (la traducción o transcripción que hoy va en español) y todo lo que habla al jugador. Cuando el idioma del jugador coincide con el del metro, no se repite el texto.
+- **Texturas con idioma en la clave:** las texturas se cachean (`render/textures.ts`, `psxTexture()`): la clave tiene que incluir el idioma o se verá el cartel del idioma anterior al cambiarlo. Cambiar de idioma en Opciones debe repintar los carteles ya construidos (o aplicarse al entrar en la siguiente estación, dejándolo indicado).
+- **Mismo estilo de letra:** nunca la fuente del navegador. Faltan glifos → se dibujan en la fuente de píxeles (japonés: `world/kanji.ts`, que hay que regenerar con el `.bdf` cada vez que se añada texto).
+- **Comprobarlo mirando:** recorrer una estación de cada estilo (`us`, `uk`, `ww2`, `jp`, `soviet`, `es`, `retro`) y un vagón de cada uno con el idioma puesto y revisar de cerca cada cartel, tele, nota y pantalla, igual que se hizo en español (capturas con `?seed=`/`?station=` en `npm run dev`). Un cartel cortado, un texto en español que sobra o un glifo del navegador cuentan como fallo.
+
+## Tarea 0 · Infraestructura (la primera, sola)
+
+Sacar todos los textos del jugador del código a **catálogos por idioma** (`src/i18n/`, p. ej. `es.ts` como fuente y un tipo común que obligue a que todos los catálogos tengan las mismas claves), con una función `t(clave, parámetros)` que admita plurales y variables, y un selector de idioma en Opciones (con detección del idioma del navegador como valor por defecto). El juego en español debe quedar **idéntico**: mismos textos, mismos tests. Esta tarea no traduce nada. Parametrizar también el texto dibujado en el mundo (ver la sección anterior): las funciones que pintan carteles, anuncios, placas, pantallas y documentos reciben el idioma, y la caché de texturas lo lleva en la clave. Dejar listo cómo se añade un idioma: un fichero de catálogo y sus textos dibujados, nada más.
+
+## Tareas por idioma (después de la 0, una por sesión)
+
+| Tarea | Código | Particularidades |
+| --- | --- | --- |
+| 1 · Inglés (EE. UU.) | `en` | La más directa. Fijar el glosario (llaves, tarjetas, fusibles, pases, líneas) que usarán las demás |
+| 2 · Inglés británico | `en-gb` | Variante de la 1: ortografía y léxico (torch, underground, lift, queue…). Solo lo que cambia; el resto hereda de `en` |
+| 3 · Japonés | `ja` | Kana y kanji con `world/kanji.ts` (regenerar con el `.bdf`), sin saltos de palabra por espacios, registro formal. Sin cursiva ni versalitas |
+| 4 · Ruso | `ru` | Cirílico (ya está en la fuente), casos y plurales (tres formas), textos más largos: vigilar el ancho de los paneles |
+
+## Estado
+
+| Tarea | Estado |
+| --- | --- |
+| 0 · Infraestructura | **hecha** (2026-12-18, ver abajo) |
+| 1 · Inglés (EE. UU.) | pendiente |
+| 2 · Inglés británico | pendiente (necesita la 1) |
+| 3 · Japonés | pendiente |
+| 4 · Ruso | pendiente |
+
+## Cómo se añade un idioma (resultado de la tarea 0)
+
+Código y diseño en `src/i18n/` (ver `docs/ESTADO.md`, «Traducciones»). Para un idioma `xx` (`en`, `en-gb`, `ja` o `ru`; ya están en `Lang`, `LANG_NAMES` y `LOCALE` de `src/i18n/lang.ts`):
+
+1. **Catálogo:** crear `src/i18n/xx.ts` con `export const xx: Catalog = { … }`, con **exactamente las claves de `es`** (se copia `es` y se traduce; el tipo `Catalog` impide dejar claves sin traducir o inventarlas). Reglas de las entradas: se conservan las `{variables}`; los plurales llevan las formas del idioma (`one`/`few`/`many`/`other`…; `other` siempre); las **listas** (`sign.message.*`, `graffiti.*`, `wake.lines`, `look.*`…) tienen **el mismo número de variantes**, en el mismo orden, porque la generación elige por índice. `{name}` es el nombre del jugador. Los nombres de estación están en `name.<nombre en español>`; los genéricos se traducen, los propios se repiten.
+2. **Registrarlo** en `src/i18n/catalogs.ts` (`CATALOGS: { es, xx }`; la clave `en-gb` se escribe `'en-gb'`). Eso lo hace aparecer en el selector de Opciones y en la detección del idioma del navegador. `tests/i18n.test.ts` comprueba claves, variables y longitud de listas de cada catálogo registrado.
+3. **Texto dibujado:** lo que pinta el juego sale del catálogo (`art.*`, `landmark.*`, `plate.*`, `room.*`, `sign.*`, `graffiti.*`…); no hay más que traducir esas claves, y repasar con `?seed=` / `?station=` que nada se sale de su caja. La rotulación de cada metro sigue en el idioma del metro (`gen/signLang.ts`): lo que cambia es la segunda línea. Si hay japonés nuevo: `node tools/fonts/kanji.mjs <.bdf>`.
+4. **Megafonía:** en `gen/announcementTexts.json`, el campo `xx` junto a `es` en cada frase (subtítulos); `address`, `personal` y `readNote` (`readNoteTr.xx`) con su `xx` completo para que se digan en ese idioma (si falta alguno se dicen en español). Después **`npm run audio:pa`** (las radios, los títulos de las notas y las llamadas al jugador se graban en el idioma nuevo) y comprobar que pasa `tests/announcements.test.ts`.
+5. **Fuente:** si falta algún carácter acentuado o letra, añadirlo en `world/glyphs.ts` (nunca la fuente del navegador).
+
+Nada más: ni la generación ni el guardado dependen del idioma.
+
+### Pendiente que deja la tarea 0 a cada idioma
+
+- Los textos que el código aún trae en español a propósito (señalética del metro, depuración) no se traducen.
+- Los rótulos de los costados de los trenes (`DIRECTO -n`, `ULTIMO`) y los carteles del exterior de las ventanillas (`makeNameSign`) siguen el idioma del metro, no el del jugador; si al revisar un idioma conviene, pasarlos por el catálogo.
+- El japonés y el ruso necesitan repasar el ancho de los paneles de menús y diario (la fuente es de ancho fijo y los paneles no se redimensionan).

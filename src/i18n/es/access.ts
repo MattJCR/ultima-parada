@@ -1,0 +1,42 @@
+/** Textos de la sección «access». */
+export const access = {
+  // Llaves, objetos y accesos
+  'key.card_blue': 'tarjeta azul',
+  'key.card_blue.the': 'la tarjeta azul',
+  'key.lever_l2': 'palanca maestra de la Línea 2',
+  'key.lever_l2.the': 'la palanca maestra de la Línea 2',
+  'key.pass_l4': 'pase de la Línea 4',
+  'key.pass_l4.the': 'el pase de la Línea 4',
+  'key.card_red': 'tarjeta roja',
+  'key.card_red.the': 'la tarjeta roja',
+  'item.battery.name': 'pila',
+  'item.battery.plural': 'pilas',
+  'item.battery.label': 'Pila',
+  'item.battery.description':
+    'Recarga la linterna. Gasta unos minutos de luz que no tienes de sobra.',
+  'item.flare.name': 'bengala',
+  'item.flare.plural': 'bengalas',
+  'item.flare.label': 'Bengala',
+  'item.flare.description': 'Arde un minuto en el suelo y alumbra de verdad. No hay muchas.',
+  'item.fuse.name': 'fusible',
+  'item.fuse.plural': 'fusibles',
+  'item.fuse.label': 'Fusible',
+  'item.fuse.description': 'Un fusible de cerámica. Algún cuadro eléctrico lo echará en falta.',
+  'item.crank.name': 'manivela',
+  'item.crank.plural': 'manivelas',
+  'item.crank.label': 'Manivela',
+  'item.crank.description':
+    'Una manivela de maniobra. Falta en algún cuadro de mandos de este nivel.',
+  'item.locker_key.name': 'llave de taquilla',
+  'item.locker_key.plural': 'llaves de taquilla',
+  'item.locker_key.label': 'Llave de taquilla',
+  'item.locker_key.description':
+    'Una llave pequeña con una chapa numerada. Abre una sola taquilla, y solo hoy.',
+  'item.unknown.label': '???',
+  'item.unknown.description': 'No sabes qué es.',
+  'access.doorNeeds': 'La puerta está cerrada: hace falta {key}',
+  'access.noPower': 'Sin energía: {have}/{count} {items} colocados',
+  'access.panelMisaligned': 'El cuadro de mandos sigue desalineado',
+  'access.closed': 'Cerrado',
+  'access.closedNeeds': 'Cerrado: hace falta {key}',
+} as const;

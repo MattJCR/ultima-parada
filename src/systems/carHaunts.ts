@@ -10,6 +10,7 @@ import { createPsxMaterial } from '../render/psxMaterial';
 import { CAR_WIDTH, type CarGeometry } from '../world/trainCarGeometry';
 import type { PassengerEvent } from './carEvents';
 import type { Interactable } from './interaction';
+import { t } from '../i18n';
 
 /** Cada cuánto vuelve a sonar el móvil y cuándo se rinde (s). */
 const RING_EVERY = 2.6;
@@ -155,24 +156,22 @@ export function createCarHaunts(
       id: 'haunt:phone',
       position: new THREE.Vector3(),
       enabled: () => phone.visible,
-      prompt: () => (ringing > 0 ? 'Contestar' : 'Mirar el móvil'),
+      prompt: () => t(ringing > 0 ? 'haunt.answer' : 'haunt.lookPhone'),
       state: () => 'ready',
       use: () => {
-        if (ringing <= 0)
-          return deps.toast('Sin batería. La última llamada perdida es de tu número');
+        if (ringing <= 0) return deps.toast(t('haunt.phoneDead'));
         hush();
         deps.sound('breath', phone.position);
-        deps.toast('Al otro lado alguien respira. Cuelga él');
+        deps.toast(t('haunt.phoneBreath'));
       },
     },
     {
       id: 'haunt:luggage',
       position: new THREE.Vector3(),
       enabled: () => luggage.visible,
-      prompt: () => 'Examinar la maleta',
+      prompt: () => t('haunt.lookLuggage'),
       state: () => 'ready',
-      use: () =>
-        deps.toast(`La etiqueta dice «${deps.name}», medio borrado. Pesa como si hubiera alguien`),
+      use: () => deps.toast(t('haunt.luggageTag', { name: deps.name })),
     },
   ];
   const [phoneItem, luggageItem] = items as [Interactable, Interactable];

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Random, hashString } from '../core/prng';
 import type { ObjectShape } from '../gen/lore';
+import { tList } from '../i18n';
 import { lineWidth, paintText } from '../world/signFont';
 
 /**
@@ -44,24 +45,34 @@ export function wrap(text: string, max: number): string[] {
   return out;
 }
 
-const DEFAULT_BACK: Record<ObjectShape, string[]> = {
-  ticket: ['CONSERVE ESTE BILLETE', 'HASTA LA SALIDA'],
-  bag: ['SI LA ENCUENTRAS', 'NO LA ABRAS'],
-  phone: ['PROPIEDAD DE', '........'],
-  card: ['........'],
-  poster: [],
-  photo: [],
-  painting: [],
+/** Lo que lleva un objeto por detrás cuando nadie ha escrito otra cosa. */
+const defaultBack = (shape: ObjectShape): string[] => {
+  switch (shape) {
+    case 'ticket':
+      return [...tList('examine.ticketBack')];
+    case 'bag':
+      return [...tList('examine.bagBack')];
+    case 'phone':
+      return [...tList('examine.phoneBack')];
+    case 'card':
+      return [...tList('examine.cardBack')];
+    default:
+      return [];
+  }
 };
 
-const FRONT: Record<ObjectShape, string[]> = {
-  ticket: ['METRO', 'BILLETE SENCILLO', '1 VIAJE'],
-  bag: [],
-  phone: ['SIN BATERIA'],
-  card: ['METRO', 'SALA DE CONTROL'],
-  poster: [],
-  photo: [],
-  painting: [],
+/** Lo que lleva por delante. */
+const defaultFront = (shape: ObjectShape): string[] => {
+  switch (shape) {
+    case 'ticket':
+      return [...tList('examine.ticketFront')];
+    case 'phone':
+      return [...tList('examine.phoneFront')];
+    case 'card':
+      return [...tList('examine.cardFront')];
+    default:
+      return [];
+  }
 };
 
 export class ExamineView {
@@ -226,8 +237,8 @@ export class ExamineView {
   private build(spec: ExamineSpec): THREE.Group {
     const group = new THREE.Group();
     const { shape } = spec;
-    const front = spec.front ?? FRONT[shape];
-    const back = spec.back ?? DEFAULT_BACK[shape];
+    const front = spec.front ?? defaultFront(shape);
+    const back = spec.back ?? defaultBack(shape);
     switch (shape) {
       case 'ticket':
         this.box(

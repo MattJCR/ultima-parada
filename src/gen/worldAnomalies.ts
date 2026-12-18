@@ -1,5 +1,6 @@
 import { Random, subSeed } from '../core/prng';
 import { WORLD_ANOMALIES } from '../core/tension';
+import { tList, type ListKey } from '../i18n';
 
 /**
  * Anomalías de mundo (GDD: «una puerta que antes no estaba, un pasillo que se repite»). Todo son
@@ -85,16 +86,9 @@ export interface LoopSpec {
 }
 
 /** Frases de las paredes, de las más tímidas a las más directas (sin tildes: la fuente no las lleva). */
-export const WRITINGS: readonly (readonly string[])[] = [
-  ['ESTUVE AQUÍ'],
-  ['NO PARES'],
-  ['NO MIRES', 'ATRAS'],
-  ['ELLOS', 'SABEN'],
-  ['SIGUE', 'BAJANDO'],
-  ['NO HAY', 'SALIDA'],
-  ['YA ESTÁS', 'AQUÍ'],
-  ['VUELVE'],
-];
+export const WRITING_COUNT = 8;
+export const writings = (): readonly (readonly string[])[] =>
+  Array.from({ length: WRITING_COUNT }, (_, i) => tList(`graffiti.${i}` as ListKey));
 
 /** Un pasillo debe medir al menos esto (m) para poder repetirse con sentido. */
 export const LOOP_MIN_LENGTH = 18;
@@ -177,8 +171,8 @@ export function planWorldAnomalies(
       if (kind === 'door') out.push({ id, kind, slot, late });
       else {
         // Cuanto más avanzada la fase, más directa la frase
-        const lo = Math.min(WRITINGS.length - 2, phase * 2 - 2);
-        const lines = WRITINGS[rng.int(Math.max(0, lo), WRITINGS.length - 1)] as readonly string[];
+        const lo = Math.min(WRITING_COUNT - 2, phase * 2 - 2);
+        const lines = writings()[rng.int(Math.max(0, lo), WRITING_COUNT - 1)] as readonly string[];
         out.push({ id, kind, slot, lines, late });
       }
     } else if (kind === 'blackout') {

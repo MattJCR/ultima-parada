@@ -1,5 +1,5 @@
 {
-  "_nota": "Textos de la megafonía. `local` es lo que se dice, en el idioma de la estación y en su escritura; `es` es la traducción del subtítulo. En `strange`, `from` es la fase desde la que puede sonar, `fx` un efecto de voz (slow, echo, stutter) y `alt` la segunda voz. `personal` habla de lo que lleva o ha hecho el jugador (`when`) y `readNote` va seguida del título de la última nota leída. Cambiar un texto exige regenerar los clips: npm run audio:pa",
+  "_nota": "Textos de la megafonía. `local` es lo que se dice, en el idioma de la estación y en su escritura; `es` es la traducción del subtítulo. En `strange`, `from` es la fase desde la que puede sonar, `fx` un efecto de voz (slow, echo, stutter) y `alt` la segunda voz. `personal` habla de lo que lleva o ha hecho el jugador (`when`) y `readNote` va seguida del título de la última nota leída. Cada frase puede traer, junto a `es`, su traducción a los demás idiomas del juego (`en`, `en-gb`, `ja`, `ru`): es el subtítulo que ve quien juega en ese idioma (si falta, se usa `es`). Las frases dirigidas al jugador (`address`, `personal` y `readNote`, esta con `readNoteTr`) se dicen en español y, cuando traen todas el campo de un idioma, se dicen en ese idioma para quien lo juega (`addressLang`). Cambiar un texto exige regenerar los clips: npm run audio:pa",
   "styles": {
     "us": {
       "lang": "en",

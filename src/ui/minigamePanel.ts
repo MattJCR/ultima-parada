@@ -14,11 +14,12 @@ import {
   KEYPAD,
   LOADS,
   RECORDINGS,
-  SECTOR_SWITCHES,
+  sectorSwitches,
   type ControlGame,
   type SectorBoard,
 } from '../gen/controlRooms';
 import { lineWidth, paintText } from '../world/signFont';
+import { stationName, t, td } from '../i18n';
 
 /**
  * Pantalla de los minipuzles: un lienzo de 240×160 ampliado sin suavizar. Con el ratón capturado
@@ -62,25 +63,11 @@ type Game = Minigame | ControlGame;
 /** La fuente de píxeles no pinta tildes ni eñes. */
 const caps = (text: string): string => text.toUpperCase();
 
-const TITLES: Record<Game['kind'], { title: string; help: string }> = {
-  cables: { title: 'Cables sueltos', help: 'Une cada cabo con su borne' },
-  switches: { title: 'Cuadro de luces', help: 'Enciende las nueve: cada tecla cambia sus vecinas' },
-  pipes: { title: 'Tuberías', help: 'Gira los tramos hasta que el agua salga por el otro lado' },
-  tune: { title: 'Interfono', help: 'Ajusta la onda hasta calcar la de fondo' },
-  lock: { title: 'Cerradura', help: 'Pulsa cuando la aguja pase por la marca' },
-  sequence: { title: 'Botonera', help: 'Mira la secuencia y repítela' },
-  order: { title: 'Purga de válvulas', help: 'Pulsa del 1 al 10 en orden' },
-  tickets: { title: 'Billetes perdidos', help: 'Cada billete, a la caja de su marca' },
-  code: { title: 'Sala de control', help: 'Introduce el código de cuatro cifras' },
-  stations: { title: 'Sala de control', help: 'Pulsa las estaciones de la línea en su orden' },
-  energy: { title: 'Sala de control', help: 'Reparte los tres fusibles: las cuatro luces' },
-  observe: { title: 'Sala de control', help: 'Una grabación no es como el parte: ese es el andén' },
-  cab: { title: 'Cabina del tren de mantenimiento', help: 'Elige destino: arranca al momento' },
-  sector: {
-    title: 'Mapa del sector',
-    help: '◀ estás aquí · ▼ bajada · Lo que acciones se queda así',
-  },
-};
+/** Título y ayuda de cada panel (`minigame.<clase>.title` / `.help`). */
+const titleOf = (kind: Game['kind']): { title: string; help: string } => ({
+  title: td(`minigame.${kind}.title`),
+  help: td(`minigame.${kind}.help`),
+});
 
 const WIRE = ['#e0483a', '#e8c53a', '#3f7ae0', '#46c060'];
 const PAD_COLORS = [
@@ -188,9 +175,16 @@ export class MinigamePanel {
     if (game.kind === 'sequence') game.replay();
     this.focus = 0;
     this.pointAt(0);
-    this.title.textContent = TITLES[game.kind].title;
-    this.help.textContent = TITLES[game.kind].help;
-    this.foot.textContent = `Ratón o [${keyLabel('left')}][${keyLabel('forward')}][${keyLabel('back')}][${keyLabel('right')}] elegir  ·  [${keyLabel('interact')}] o clic pulsar  ·  [${keyLabel('inventory')}] salir`;
+    const titles = titleOf(game.kind);
+    this.title.textContent = titles.title;
+    this.help.textContent = titles.help;
+    this.foot.textContent = [
+      t('minigame.pick', {
+        keys: `[${keyLabel('left')}][${keyLabel('forward')}][${keyLabel('back')}][${keyLabel('right')}]`,
+      }),
+      t('minigame.press', { key: `[${keyLabel('interact')}]` }),
+      t('minigame.leave', { key: `[${keyLabel('inventory')}]` }),
+    ].join('  ·  ');
     this.root.classList.add('on');
     this.draw();
   }
@@ -405,7 +399,7 @@ export class MinigamePanel {
     const state = info.state();
     const [light, shutters, master] = state;
     const rowY = (i: number): number => 16 + i * 17;
-    this.text(`SECTOR -${info.level}`, W / 2, 4);
+    this.text(t('minigame.sectorTitle', { level: info.level }), W / 2, 4);
     const lineX = (l: number): number => 176 + l * 20;
     info.lines.forEach((stops, l) => {
       const color = WIRE[l % WIRE.length]!;
@@ -419,16 +413,18 @@ export class MinigamePanel {
       // La luz y las persianas de la estación
       this.icon('bulb', 6, y + 1, light ? '#ffe060' : '#6a3428');
       this.icon(shutters ? 'open' : 'closed', 17, y + 1, shutters ? '#6aec8a' : '#6a3428');
-      paintLeft(this.ctx, caps(s.name), 28, y + 1, s.here ? '#fff6c0' : '#b8ae84');
-      if (s.here) this.icon('here', 28 + lineWidth(caps(s.name)) + 4, y + 1, '#fff6c0');
+      paintLeft(this.ctx, caps(stationName(s.name)), 28, y + 1, s.here ? '#fff6c0' : '#b8ae84');
+      if (s.here)
+        this.icon('here', 28 + lineWidth(caps(stationName(s.name))) + 4, y + 1, '#fff6c0');
       // La bajada: a donde llevan los trenes de la palanca maestra
       if (s.target) this.icon('down', 162, y + 1, master ? '#ff5a3a' : '#9a4030');
     });
+    const switches = sectorSwitches();
     rects.forEach((r, i) => {
       const on = state[i];
       const red = i === 2;
       this.button(r, on ? (red ? '#8a1c14' : '#1c5c2e') : red ? '#4a1410' : '#2a2618');
-      this.text(SECTOR_SWITCHES[i]!, r.x + r.w / 2, r.y + 9, on ? '#fff' : '#e8dfae');
+      this.text(switches[i]!, r.x + r.w / 2, r.y + 9, on ? '#fff' : '#e8dfae');
     });
   }
 
@@ -550,7 +546,7 @@ export class MinigamePanel {
           this.button(r, done ? '#1c5c2e' : '#2a2618');
           this.text(String(n), r.x + r.w / 2, r.y + 15, done ? '#6aec8a' : '#e8dfae');
         });
-        this.text(`SIGUE ${Math.min(g.next, ORDER_COUNT)}`, W / 2, 12);
+        this.text(t('minigame.orderNext', { n: Math.min(g.next, ORDER_COUNT) }), W / 2, 12);
         break;
       case 'tickets': {
         this.text(`${g.done}/${TICKET_COUNT}`, W / 2, 8);
@@ -581,11 +577,16 @@ export class MinigamePanel {
         break;
       }
       case 'stations': {
-        this.text(`LÍNEA ${caps(g.line)}`, W / 2, 10);
+        this.text(t('minigame.line', { line: caps(g.line) }), W / 2, 10);
         rects.forEach((r, i) => {
           const at = g.pressed.indexOf(i);
           this.button(r, at >= 0 ? '#1c5c2e' : '#2a2618');
-          this.text(caps(g.names[i]!), r.x + r.w / 2, r.y + 6, at >= 0 ? '#6aec8a' : '#e8dfae');
+          this.text(
+            caps(stationName(g.names[i]!)),
+            r.x + r.w / 2,
+            r.y + 6,
+            at >= 0 ? '#6aec8a' : '#e8dfae',
+          );
           if (at >= 0) this.text(String(at + 1), r.x + 10, r.y + 6, '#6aec8a');
         });
         break;
@@ -595,12 +596,17 @@ export class MinigamePanel {
         rects.forEach((r, i) => {
           const chosen = g.chosen === g.stops[i]!.id;
           this.button(r, chosen ? '#1c5c2e' : '#2a2618');
-          this.text(caps(g.stops[i]!.name), r.x + r.w / 2, r.y + 6, chosen ? '#6aec8a' : '#e8dfae');
+          this.text(
+            caps(stationName(g.stops[i]!.name)),
+            r.x + r.w / 2,
+            r.y + 6,
+            chosen ? '#6aec8a' : '#e8dfae',
+          );
         });
         break;
       }
       case 'energy': {
-        this.text(`FUSIBLES ${ENERGY_FUSES - g.used}`, W / 2, 8);
+        this.text(t('minigame.fuses', { count: ENERGY_FUSES - g.used }), W / 2, 8);
         for (let i = 0; i < LOADS; i++) {
           const x = 62 + i * 34;
           const on = (g.lit & (1 << i)) !== 0;
@@ -623,7 +629,11 @@ export class MinigamePanel {
       case 'observe': {
         this.fill('#0a1a10', 6, 6, 228, 68);
         this.text(
-          g.channel < 0 ? '...' : g.channel === 0 ? 'PARTE OFICIAL' : `GRABACION ${g.channel}`,
+          g.channel < 0
+            ? '...'
+            : g.channel === 0
+              ? t('minigame.bulletin')
+              : t('minigame.recording', { n: g.channel }),
           W / 2,
           12,
           '#6aff9a',
@@ -631,7 +641,12 @@ export class MinigamePanel {
         g.playing.forEach((line, i) => this.text(line, W / 2, 30 + i * 13));
         rects.forEach((r, i) => {
           this.button(r, i === g.channel ? '#1c5c2e' : '#2a2618');
-          const label = i === 0 ? 'PARTE' : i <= RECORDINGS ? `OIR ${i}` : `VIA ${i - RECORDINGS}`;
+          const label =
+            i === 0
+              ? t('minigame.report')
+              : i <= RECORDINGS
+                ? t('minigame.listen', { n: i })
+                : t('minigame.track', { n: i - RECORDINGS });
           this.text(label, r.x + r.w / 2, r.y + 11);
         });
         break;
@@ -655,7 +670,7 @@ export class MinigamePanel {
     }
     if (g.solved) {
       this.fill('#0d0c08', 70, 68, 100, 24);
-      this.text(g.kind === 'cab' ? 'EN MARCHA' : 'ABIERTO', W / 2, 76, '#6aec8a');
+      this.text(t(g.kind === 'cab' ? 'minigame.running' : 'minigame.open'), W / 2, 76, '#6aec8a');
     } else if (g.kind !== 'lock') {
       const { x, y } = this.cursor;
       this.fill('#000', x - 1, y - 1, 5, 9);

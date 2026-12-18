@@ -1,3 +1,5 @@
+import { t, td } from '../i18n';
+
 /** Acciones del juego (GDD: "Controles") y las teclas que las disparan. Reasignables en opciones. */
 export type Action =
   | 'forward'
@@ -34,21 +36,8 @@ export const defaultBindings: Readonly<Bindings> = {
 
 export const ACTIONS = Object.keys(defaultBindings) as Action[];
 
-export const ACTION_LABEL: Record<Action, string> = {
-  forward: 'Avanzar',
-  back: 'Retroceder',
-  left: 'Izquierda',
-  right: 'Derecha',
-  run: 'Correr',
-  crouch: 'Agacharse',
-  interact: 'Interactuar',
-  flashlight: 'Linterna',
-  inventory: 'Inventario',
-  battery: 'Usar pila',
-  flare: 'Encender bengala',
-  journal: 'Diario y mapa',
-  watch: 'Mirar el reloj',
-};
+/** Cómo se llama cada acción en la pantalla de controles. */
+export const actionLabel = (a: Action): string => td(`action.${a}`);
 
 export const copyBindings = (b: Readonly<Bindings>): Bindings =>
   Object.fromEntries(ACTIONS.map((a) => [a, [...b[a]]])) as Bindings;
@@ -73,26 +62,32 @@ export function rebind(b: Readonly<Bindings>, action: Action, code: string): Bin
   return next;
 }
 
-const NAMES: Record<string, string> = {
+/** Teclas con nombre propio: símbolo o clave del catálogo (`key.<código>`). */
+const SYMBOLS: Record<string, string> = {
   ArrowUp: '↑',
   ArrowDown: '↓',
   ArrowLeft: '←',
   ArrowRight: '→',
-  ShiftLeft: 'Shift',
-  ShiftRight: 'Shift der.',
-  ControlLeft: 'Ctrl',
-  ControlRight: 'Ctrl der.',
-  AltLeft: 'Alt',
-  AltRight: 'Alt Gr',
-  Space: 'Espacio',
-  Enter: 'Intro',
-  Backspace: 'Retroceso',
-  CapsLock: 'Bloq Mayús',
 };
+const NAMED = [
+  'ShiftLeft',
+  'ShiftRight',
+  'ControlLeft',
+  'ControlRight',
+  'AltLeft',
+  'AltRight',
+  'Space',
+  'Enter',
+  'Backspace',
+  'CapsLock',
+];
 
 /** Nombre legible de un código de tecla (`KeyE` → `E`). */
 export const keyName = (code: string): string =>
-  NAMES[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
+  SYMBOLS[code] ??
+  (NAMED.includes(code)
+    ? td(`key.${code}`)
+    : code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, `${t('key.numpad')} `));
 
 /** Teclas que están en uso ahora. La entrada y los textos de ayuda leen de aquí. */
 export const activeBindings: Bindings = copyBindings(defaultBindings);

@@ -65,15 +65,3 @@ export function controlPuzzle(
       return null;
   }
 }
-
-/** Lo que se apunta en el diario al dar con un panel que no se sabe abrir. */
-export const CONTROL_HINTS: Record<ControlRoom['kind'], string> = {
-  code: 'El panel pide cuatro cifras. Alguien las tendrá apuntadas en alguna parte de este nivel.',
-  stations:
-    'El panel quiere las estaciones de una línea en su orden. El orden se aprende viajando: el mapa del diario lo va dibujando.',
-  energy:
-    'Cinco circuitos y solo tres fusibles. Cada circuito cambia unas luces: hay que dejar las cuatro encendidas.',
-  slot: 'Falta la manivela en su eje. Tiene que estar en otra estación de este nivel.',
-  observe:
-    'Cuatro grabaciones y un parte oficial. Una no dice lo mismo: esa es la del andén de verdad.',
-};

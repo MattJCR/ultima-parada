@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /**
  * Menú de listas con estética PS1 (GDD: «cajas con borde, sonido de cursor»). Se maneja con ratón,
  * teclado (flechas o WASD, Intro, Esc) y mando (cruceta, A y B). No sabe nada del juego: las
@@ -12,12 +14,16 @@ export type MenuItem =
   | { kind: 'key'; label: string; text(): string; capture(code: string): void }
   | { kind: 'input'; label: string; placeholder: string; value(): string; set(v: string): void };
 
+/** Un valor fijo o una función que lo da (los textos cambian con el idioma). */
+type Lazy<T> = T | (() => T);
+const resolve = <T>(v: Lazy<T>): T => (typeof v === 'function' ? (v as () => T)() : v);
+
 export interface MenuScreen {
   /** Cabecera: un texto o un elemento ya pintado (el logotipo). */
-  heading: string | HTMLElement;
-  text?: string[];
+  heading: Lazy<string | HTMLElement>;
+  text?: Lazy<string[]>;
   items(): MenuItem[];
-  foot?: string;
+  foot?: Lazy<string>;
 }
 
 export type MenuSound = 'move' | 'select';
@@ -123,23 +129,29 @@ export class Menu {
     this.render();
   }
 
+  /** Redibuja la pantalla actual (p. ej. al cambiar de idioma), sin mover el cursor. */
+  refresh(): void {
+    this.render();
+  }
+
   private render(): void {
     const screen = this.stack[this.stack.length - 1];
     if (!screen) return;
     this.items = screen.items();
     this.index = Math.min(this.index, this.items.length - 1);
 
+    const heading = resolve(screen.heading);
     const head =
-      typeof screen.heading === 'string'
-        ? Object.assign(document.createElement('h2'), { textContent: screen.heading })
-        : screen.heading;
-    const text = (screen.text ?? []).map((t) =>
-      Object.assign(document.createElement('p'), { textContent: t }),
+      typeof heading === 'string'
+        ? Object.assign(document.createElement('h2'), { textContent: heading })
+        : heading;
+    const text = resolve(screen.text ?? []).map((line) =>
+      Object.assign(document.createElement('p'), { textContent: line }),
     );
     const rows = this.items.map((item, i) => this.row(item, i));
     const foot = Object.assign(document.createElement('div'), {
       className: 'foot',
-      textContent: screen.foot ?? '',
+      textContent: resolve(screen.foot ?? ''),
     });
     this.box.replaceChildren(head, ...text, ...rows, this.notice, foot);
     const focused = rows[this.index]?.querySelector('input');
@@ -157,7 +169,7 @@ export class Menu {
         item.kind === 'value'
           ? `‹ ${item.text()} ›`
           : this.waiting === i
-            ? 'Pulsa una tecla…'
+            ? t('menu.pressKey')
             : item.text();
       row.append(Object.assign(document.createElement('span'), { textContent: value }));
     } else if (item.kind === 'input') {

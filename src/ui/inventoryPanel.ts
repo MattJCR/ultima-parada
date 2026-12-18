@@ -1,6 +1,7 @@
 import type { ItemId } from '../gen/types';
 
 import { keyLabel } from '../core/bindings';
+import { t } from '../i18n';
 
 /**
  * Pantalla de inventario (GDD: tecla Tab / Y; no pausa el reloj): las 6 casillas, el llavero
@@ -207,7 +208,7 @@ export class InventoryPanel {
     if (sig === this.signature) return;
     this.signature = sig;
 
-    const h = Object.assign(document.createElement('h2'), { textContent: 'Inventario' });
+    const h = Object.assign(document.createElement('h2'), { textContent: t('inventory.title') });
     const grid = document.createElement('div');
     grid.className = 'slots';
     for (let i = 0; i < s.capacity; i++) {
@@ -234,14 +235,25 @@ export class InventoryPanel {
       textContent: info?.description ?? '',
     });
     const keys = Object.assign(document.createElement('div'), { className: 'row' });
-    keys.innerHTML = '<b>Llavero</b>: ';
+    keys.append(
+      Object.assign(document.createElement('b'), { textContent: t('inventory.keyring') }),
+      ': ',
+    );
     keys.append(s.keys.length ? s.keys.join(', ') : '—');
     const light = Object.assign(document.createElement('div'), { className: 'row' });
-    light.innerHTML = '<b>Linterna</b>: ';
+    light.append(
+      Object.assign(document.createElement('b'), { textContent: t('inventory.flashlight') }),
+      ': ',
+    );
     light.append(`${pct} %`);
     const foot = Object.assign(document.createElement('div'), {
       className: 'foot',
-      textContent: `[${keyLabel('left')}]/[${keyLabel('right')}] elegir${info?.usable ? `  ·  [${keyLabel('interact')}] usar` : ''}  ·  [${keyLabel('battery')}] pila  ·  [${keyLabel('inventory')}] cerrar`,
+      textContent: [
+        t('inventory.pick', { keys: `[${keyLabel('left')}]/[${keyLabel('right')}]` }),
+        ...(info?.usable ? [t('inventory.use', { key: `[${keyLabel('interact')}]` })] : []),
+        t('inventory.battery', { key: `[${keyLabel('battery')}]` }),
+        t('inventory.close', { key: `[${keyLabel('inventory')}]` }),
+      ].join('  ·  '),
     });
     this.box.replaceChildren(h, grid, desc, keys, light, foot);
   }

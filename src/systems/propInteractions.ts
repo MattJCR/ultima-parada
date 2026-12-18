@@ -21,6 +21,7 @@ import type { SoundName } from '../audio/synth';
 import type { Interactable } from './interaction';
 import type { PropLock } from './stationInteractions';
 import type { Hud } from '../ui/hud';
+import { hasKey, t, tList, type ListKey } from '../i18n';
 
 /**
  * El mobiliario que se puede tocar: abre puertas y cajones, da agua, echa a andar máquinas… No
@@ -84,7 +85,6 @@ const HUM_PIECES: Partial<Record<PieceName, { kind: LoopKind; at: Vec }>> = {
 };
 /** La hora a la que empieza la run, en minutos desde medianoche (23:40). */
 const START_MINUTES = 23 * 60 + 40;
-const NO_POWER = 'No hay corriente';
 /** Cuántas máquinas de bebidas dan además algo de comer, y cuántas neveras guardan un bocadillo. */
 const SNACK_CHANCE = { vending: 0.35, fridge: 0.45 } as const;
 const URINE = 0xc8b050;
@@ -93,67 +93,11 @@ const WATER = 0x9ab8c4;
 /** En las profundidades el agua sale con óxido. */
 const RUSTY = 0x8a5a3c;
 
-const LOOK: Partial<Record<PieceName, readonly string[]>> = {
-  counter_ledger: [
-    'La última anotación se corta a media palabra',
-    'Columnas de objetos perdidos. Nadie vino a por ninguno',
-  ],
-  counter_papers: [
-    'Periódicos de fechas distintas, todos con la misma portada',
-    'El titular habla de un tren que no llegó',
-  ],
-  counter_scale: ['La aguja marca once kilos. El plato está vacío'],
-  counter_jars: ['Caramelos pegados unos a otros', 'Botones, monedas viejas y un diente'],
-  counter_cups: ['El café se secó hace mucho. Una taza aún está tibia'],
-  hazard_sign: ['PELIGRO DE MUERTE · ALTA TENSIÓN'],
+/** Qué se ve al mirar o rebuscar en cada pieza: lista del catálogo (`look.<pieza>` / `rummage.<pieza>`). */
+const linesFor = (use: 'look' | 'rummage', piece: PieceName): readonly string[] => {
+  const key = `${use}.${piece}`;
+  return hasKey(key) ? tList(key as ListKey) : [t('look.nothing')];
 };
-
-const RUMMAGE: Partial<Record<PieceName, readonly string[]>> = {
-  bin: [
-    'Billetes rotos y un vaso aplastado',
-    'Un periódico mojado, nada más',
-    'Algo blando. Mejor no',
-    'Un guante de niño',
-  ],
-  shelf: ['Cajas de formularios en blanco', 'Bombillas fundidas y cinta aislante', 'Polvo. Mucho'],
-  luggage_pile: [
-    'Las maletas pesan y están cerradas con llave',
-    'Una etiqueta con tu letra. No recuerdas haberla escrito',
-    'Ropa doblada que huele a humedad',
-  ],
-  toolbench: ['Llaves fijas, una lima y limaduras', 'Falta justo la herramienta del panel'],
-  gasmask_rack: [
-    'Los filtros caducaron hace décadas',
-    'Una de las máscaras está empañada por dentro',
-  ],
-  mop_cart: ['El agua del cubo está negra'],
-  coat_hooks: ['En un bolsillo hay un billete usado', 'El abrigo aún conserva calor'],
-  magazine_rack: [
-    'Una revista de crucigramas, todos resueltos con la misma palabra',
-    'Publicidad de un viaje que ya no existe',
-    'Las páginas están pegadas por la humedad',
-  ],
-  table: ['Migas, cercos de vasos y un solitario a medias'],
-  table_chairs: [
-    'Alguien dejó la comida a medias',
-    'Una silla está apartada, como si se acabaran de levantar',
-  ],
-};
-
-const NOTICES = [
-  '«Último servicio: 00:12. No se admiten reclamaciones.»',
-  '«Se ruega no dormir en los andenes.»',
-  '«Turno de noche: revisar las puertas. TODAS las puertas.»',
-  '«Objetos abandonados serán retirados. Personas, también.»',
-  '«Si oye su nombre por megafonía, no acuda.»',
-];
-
-const POSTERS = [
-  '«Llegue a casa antes. Viaje en metro.»',
-  '«Ahora más cerca de usted: nueva línea.»',
-  '«Refresque su noche.» La cara del anuncio está arañada',
-  '«Cuide su equipaje y a sus acompañantes.»',
-];
 
 /** Cada pieza móvil (puerta o cajón) con su estado. */
 interface Moving {
@@ -320,7 +264,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
 
     const toggle = (): void => {
       if (!mover.open && lock?.locked() && !lock.unlock())
-        return ctx.hud.toast(`Cerrada con llave. En la chapa pone ${lock.number}`);
+        return ctx.hud.toast(t('prop.lockedWithKey', { number: lock.number }));
       mover.open = !mover.open;
       if (mover.open) opened.add(inst.id);
       else opened.delete(inst.id);
@@ -335,7 +279,16 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
     };
     add(inst, {
       prompt: () =>
-        `${mover.open ? 'Cerrar' : 'Abrir'} ${def.label}${lock ? ` ${lock.number}` : ''}`,
+        t(
+          mover.open
+            ? lock
+              ? 'prop.closeNumbered'
+              : 'prop.close'
+            : lock
+              ? 'prop.openNumbered'
+              : 'prop.open',
+          { label: t(def.label), number: lock?.number ?? '' },
+        ),
       state: () => (lock?.locked() && !lock.hasKey() ? 'locked' : 'ready'),
       use: toggle,
     });
@@ -380,7 +333,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
     /** Altura en la pieza, en la estación. */
     const height = (y: number): number => p.y + y * (p.sy ?? 1);
     let turn = 0;
-    const simple = (use: () => void, prompt: () => string = () => def.prompt): void =>
+    const simple = (use: () => void, prompt: () => string = () => t(def.prompt)): void =>
       add(inst, {
         prompt,
         state: () => 'ready',
@@ -391,7 +344,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
     /** Avisa y devuelve `true` si la estación está sin corriente. */
     const dead = (): boolean => {
       if (ctx.powered()) return false;
-      say(NO_POWER, 2.5);
+      say(t('toast.noPower'), 2.5);
       return true;
     };
     /** Esta máquina (o nevera) en concreto, ¿tiene algo de comer? */
@@ -458,10 +411,15 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
             ctx.sound('pipe-turn', at);
             flowing.on = !flowing.on;
             if (flowing.on && water === RUSTY && turn++ === 0)
-              say('El agua sale marrón, con óxido');
+              say(t('prop.say.el_agua_sale_marron_con_oxido'));
             flow();
           },
-          () => (flowing.on ? (shower ? 'Cerrar la ducha' : 'Cerrar el grifo') : def.prompt),
+          () =>
+            flowing.on
+              ? shower
+                ? t('prop.say.cerrar_la_ducha')
+                : t('prop.say.cerrar_el_grifo')
+              : t(def.prompt),
         );
         break;
       }
@@ -511,12 +469,12 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
                 pee.on = false;
                 stream.stop(0.4);
                 ctx.needs.bladder = false;
-                say('Te sientes aliviado', 2.5);
+                say(t('prop.say.te_sientes_aliviado'), 2.5);
                 flush();
               },
             );
           },
-          () => (ctx.needs.bladder ? 'Orinar' : def.prompt),
+          () => (ctx.needs.bladder ? t('prop.say.orinar') : t(def.prompt)),
         );
         break;
       }
@@ -534,10 +492,10 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
                 () => undefined,
                 () => {
                   // Quien se levanta antes de acabar se queda con las ganas
-                  if (!ctx.seated()) return say('Te has levantado sin terminar', 2.5);
+                  if (!ctx.seated()) return say(t('prop.say.te_has_levantado_sin_terminar'), 2.5);
                   ctx.needs.bowel = false;
                   ctx.needs.bladder = false;
-                  say('Te sientes aliviado', 2.5);
+                  say(t('prop.say.te_sientes_aliviado'), 2.5);
                   flush();
                 },
               );
@@ -551,7 +509,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
                 () => {
                   stream.stop(0.4);
                   ctx.needs.bladder = false;
-                  say('Te sientes aliviado', 2.5);
+                  say(t('prop.say.te_sientes_aliviado'), 2.5);
                   flush();
                 },
               );
@@ -559,7 +517,12 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
             }
             work(6, flush, () => undefined);
           },
-          () => (ctx.needs.bowel ? 'Sentarte' : ctx.needs.bladder ? 'Orinar' : def.prompt),
+          () =>
+            ctx.needs.bowel
+              ? t('prop.say.sentarte')
+              : ctx.needs.bladder
+                ? t('prop.say.orinar')
+                : t(def.prompt),
         );
         break;
       }
@@ -637,9 +600,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
             () => {
               sound.stop(0.3);
               steam.on = false;
-              say(
-                pick(['El café sale tibio y muy negro', 'Huele a café quemado'], inst.id, turn++),
-              );
+              say(pick(tList('prop.coffeeSays'), inst.id, turn++));
             },
           );
         };
@@ -651,7 +612,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
             ctx.sound('drink', spout);
             ctx.drink();
           },
-          () => (cup.visible && !busy ? 'Beber el café' : def.prompt),
+          () => (cup.visible && !busy ? t('prop.say.beber_el_cafe') : t(def.prompt)),
         );
         break;
       }
@@ -727,7 +688,12 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
               },
             );
           },
-          () => (can.visible ? 'Beber la lata' : bar.visible ? 'Comer la chocolatina' : def.prompt),
+          () =>
+            can.visible
+              ? t('prop.say.beber_la_lata')
+              : bar.visible
+                ? t('prop.say.comer_la_chocolatina')
+                : t(def.prompt),
         );
         break;
       }
@@ -741,7 +707,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
           mesh.rotation.y = p.yaw + Math.PI / 4;
         }
         add(inst, {
-          prompt: () => def.prompt,
+          prompt: () => t(def.prompt),
           state: () => 'ready',
           enabled: () => bread.visible && opened.has(inst.behind!),
           use: () => {
@@ -780,8 +746,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
             if (ticket.visible) {
               ticket.visible = false;
               ctx.sound('paper', at);
-              if (ctx.hasTicket())
-                say(`Billete sencillo · ${ctx.stationName} · validez: esta noche`);
+              if (ctx.hasTicket()) say(t('prop.ticketRead', { stationName: ctx.stationName }));
               else ctx.takeTicket();
               return;
             }
@@ -799,7 +764,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
               },
             );
           },
-          () => (ticket.visible ? 'Coger el billete' : def.prompt),
+          () => (ticket.visible ? t('prop.say.coger_el_billete') : t(def.prompt)),
         );
         break;
       }
@@ -820,7 +785,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
           inst.id,
         );
         simple(() => {
-          if (turn >= 3) return say('Ya no queda presión');
+          if (turn >= 3) return say(t('prop.say.ya_no_queda_presion'));
           work(
             1.5,
             () => {
@@ -921,15 +886,15 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
               ctx.sound('breaker', at);
               return say(
                 kind === 'generator'
-                  ? 'No arranca. Falta el cuadro de arranque de la pared'
-                  : NO_POWER,
+                  ? t('prop.say.no_arranca_falta_el_cuadro_de_arranq')
+                  : t('toast.noPower'),
               );
             }
             engine.on = !engine.on;
             ctx.sound(engine.on ? 'lever' : 'motor-stop', at);
             show();
           },
-          () => (engine.on ? 'Parar' : def.prompt),
+          () => (engine.on ? t('prop.say.parar') : t(def.prompt)),
         );
         break;
       }
@@ -985,9 +950,13 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
           const zap = shock || turn % 3 === 2;
           turn++;
           ctx.sound(zap ? 'zap' : 'breaker', at);
-          if (!zap) return say('Ese circuito está muerto', 2);
+          if (!zap) return say(t('prop.say.ese_circuito_esta_muerto'), 2);
           burstOf(sparks, 0.25);
-          say(shock ? 'Te da un calambrazo y retiras la mano' : 'Salta un chispazo');
+          say(
+            shock
+              ? t('prop.say.te_da_un_calambrazo_y_retiras_la_man')
+              : t('prop.say.salta_un_chispazo'),
+          );
         });
         break;
       }
@@ -996,7 +965,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
           work(
             4.6,
             () => ctx.sound('phone-dial', at),
-            () => say('No hay línea'),
+            () => say(t('prop.say.no_hay_linea')),
           ),
         );
         break;
@@ -1005,7 +974,7 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
           work(
             4,
             () => ctx.sound('intercom', at),
-            () => say('Nadie contesta. Al otro lado, alguien respira'),
+            () => say(t('prop.say.nadie_contesta_al_otro_lado_alguien')),
           ),
         );
         break;
@@ -1013,17 +982,19 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
         simple(() => {
           const minutes = (START_MINUTES + Math.floor(ctx.elapsed() / 60)) % (24 * 60);
           const two = (v: number): string => String(v).padStart(2, '0');
-          say(`El reloj marca las ${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`);
+          say(
+            t('prop.clockReads', { time: `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}` }),
+          );
         });
         break;
       case 'notice':
         simple(() => {
           ctx.sound('paper', at);
-          say(pick(NOTICES, inst.id, turn++), 5);
+          say(pick(tList('notice.list'), inst.id, turn++), 5);
         });
         break;
       case 'poster':
-        simple(() => say(pick(POSTERS, inst.id, p.variant ?? 0), 4));
+        simple(() => say(pick(tList('poster.list'), inst.id, p.variant ?? 0), 4));
         break;
       case 'map':
         simple(() => {
@@ -1034,14 +1005,12 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
       case 'knock':
         simple(() => {
           ctx.sound('knock-wood', at);
-          say(
-            pick(['Suena a hueco', 'Está llena hasta arriba', 'Dentro algo se mueve'], inst.id, 0),
-          );
+          say(pick(tList('prop.knockSays'), inst.id, 0));
         });
         break;
       case 'look':
       case 'rummage': {
-        const lines = (def.use === 'look' ? LOOK : RUMMAGE)[p.piece] ?? ['No hay nada útil'];
+        const lines = linesFor(def.use === 'look' ? 'look' : 'rummage', p.piece);
         simple(() =>
           work(
             def.use === 'look' ? 0.3 : 1.4,

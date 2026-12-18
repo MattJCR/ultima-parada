@@ -1,4 +1,5 @@
-import { ACTIONS, ACTION_LABEL, keyName, rebind, type Bindings } from '../core/bindings';
+import { ACTIONS, actionLabel, keyName, rebind, type Bindings } from '../core/bindings';
+import { AVAILABLE_LANGS, LANG_NAMES, getLang, t } from '../i18n';
 import {
   PIXEL_HEIGHTS,
   RANGES,
@@ -35,9 +36,9 @@ export interface GameMenus {
   end(lines: string[]): void;
 }
 
-/** «ÚLTIMA PARADA» con la fuente de píxeles de los carteles. */
+/** El título del juego con la fuente de píxeles de los carteles. */
 function logo(): HTMLCanvasElement {
-  const text = 'ÚLTIMA PARADA';
+  const text = t('game.title');
   const canvas = Object.assign(document.createElement('canvas'), {
     width: lineWidth(text) + 1,
     height: 10,
@@ -56,12 +57,12 @@ function logo(): HTMLCanvasElement {
 export function createGameMenus(ctx: GameMenusContext): GameMenus {
   const { menu, settings } = ctx;
   const button = (label: string, run: () => void): MenuItem => ({ kind: 'button', label, run });
-  const back = button('Volver', () => menu.back());
+  const back = (): MenuItem => button(t('menu.back'), () => menu.back());
 
   const toggle = (label: string, get: () => boolean, set: (v: boolean) => void): MenuItem => ({
     kind: 'value',
     label,
-    text: () => (get() ? 'Sí' : 'No'),
+    text: () => (get() ? t('menu.yes') : t('menu.no')),
     step: () => {
       set(!get());
       ctx.changed();
@@ -93,11 +94,11 @@ export function createGameMenus(ctx: GameMenusContext): GameMenus {
     );
 
   const video: MenuScreen = {
-    heading: 'Gráficos',
+    heading: () => t('menu.video'),
     items: () => [
       {
         kind: 'value',
-        label: 'Escala de píxel',
+        label: t('menu.pixelScale'),
         text: () => `${settings.video.internalHeight}p`,
         step: (delta) => {
           const list = PIXEL_HEIGHTS as readonly number[];
@@ -107,46 +108,46 @@ export function createGameMenus(ctx: GameMenusContext): GameMenus {
         },
       },
       toggle(
-        'Temblor de vértices',
+        t('menu.jitter'),
         () => settings.video.jitter,
         (v) => (settings.video.jitter = v),
       ),
       toggle(
-        'Texturas deformadas',
+        t('menu.affine'),
         () => settings.video.affine,
         (v) => (settings.video.affine = v),
       ),
       toggle(
-        'Suavizado a lo lejos',
+        t('menu.mipmaps'),
         () => settings.video.mipmaps,
         (v) => (settings.video.mipmaps = v),
       ),
       toggle(
-        'Tramado (dithering)',
+        t('menu.dithering'),
         () => settings.video.dithering,
         (v) => (settings.video.dithering = v),
       ),
-      back,
+      back(),
     ],
   };
 
   const audio: MenuScreen = {
-    heading: 'Audio',
+    heading: () => t('menu.audio'),
     items: () => [
-      volume('Volumen general', 'master'),
-      volume('Zumbido de fondo', 'hum'),
-      volume('Tren lejano', 'distantTrain'),
-      back,
+      volume(t('menu.volumeMaster'), 'master'),
+      volume(t('menu.volumeHum'), 'hum'),
+      volume(t('menu.volumeTrain'), 'distantTrain'),
+      back(),
     ],
   };
 
   const controls: MenuScreen = {
-    heading: 'Controles',
-    foot: 'Elige una acción y pulsa la tecla nueva · Esc cancela',
+    heading: () => t('menu.controls'),
+    foot: () => t('menu.controlsFoot'),
     items: () => [
       ...ACTIONS.map((a): MenuItem => ({
         kind: 'key',
-        label: ACTION_LABEL[a],
+        label: actionLabel(a),
         text: () => settings.controls.bindings[a].map(keyName).join(' / '),
         capture: (code) => {
           settings.controls.bindings = rebind(settings.controls.bindings, a, code);
@@ -154,140 +155,147 @@ export function createGameMenus(ctx: GameMenusContext): GameMenus {
         },
       })),
       slider(
-        'Sensibilidad del ratón',
+        t('menu.mouseSensitivity'),
         RANGES.mouseSensitivity,
         () => settings.controls.mouseSensitivity,
         (v) => (settings.controls.mouseSensitivity = v),
         () => percent(settings.controls.mouseSensitivity),
       ),
       toggle(
-        'Invertir eje vertical',
+        t('menu.invertY'),
         () => settings.controls.invertY,
         (v) => (settings.controls.invertY = v),
       ),
-      button('Teclas por defecto', () => {
+      button(t('menu.defaultKeys'), () => {
         settings.controls.bindings = defaultSettings().controls.bindings;
         ctx.changed();
         // Se vuelve a entrar para redibujar la lista
         menu.back();
         menu.push(controls);
       }),
-      back,
+      back(),
     ],
   };
 
   const access: MenuScreen = {
-    heading: 'Accesibilidad',
+    heading: () => t('menu.access'),
     items: () => [
       slider(
-        'Brillo mínimo',
+        t('menu.minBrightness'),
         RANGES.minBrightness,
         () => settings.access.minBrightness,
         (v) => (settings.access.minBrightness = v),
         () => percent(settings.access.minBrightness / RANGES.minBrightness.max),
       ),
       toggle(
-        'Balanceo al caminar',
+        t('menu.headBob'),
         () => settings.access.headBob,
         (v) => (settings.access.headBob = v),
       ),
       slider(
-        'Estática y mareo',
+        t('menu.shadowStatic'),
         RANGES.shadowStatic,
         () => settings.access.shadowStatic,
         (v) => (settings.access.shadowStatic = v),
         () => percent(settings.access.shadowStatic),
       ),
-      back,
+      back(),
     ],
   };
 
   const options: MenuScreen = {
-    heading: 'Opciones',
+    heading: () => t('menu.options'),
     items: () => [
-      button('Gráficos', () => menu.push(video)),
-      button('Audio', () => menu.push(audio)),
-      button('Controles', () => menu.push(controls)),
-      button('Accesibilidad', () => menu.push(access)),
-      back,
+      {
+        kind: 'value',
+        label: t('menu.language'),
+        text: () => LANG_NAMES[getLang()],
+        step: (delta) => {
+          const i = AVAILABLE_LANGS.indexOf(getLang());
+          const next =
+            AVAILABLE_LANGS[(i + delta + AVAILABLE_LANGS.length) % AVAILABLE_LANGS.length];
+          if (next) settings.language = next;
+          ctx.changed();
+        },
+      },
+      button(t('menu.video'), () => menu.push(video)),
+      button(t('menu.audio'), () => menu.push(audio)),
+      button(t('menu.controls'), () => menu.push(controls)),
+      button(t('menu.access'), () => menu.push(access)),
+      back(),
     ],
   };
 
   const credits: MenuScreen = {
-    heading: 'Créditos',
-    text: [
-      'Última Parada',
-      'Hecho con Three.js, Rapier, TypeScript y Vite.',
-      'Sonido sintetizado con Web Audio; megafonía con voces neuronales (Kokoro y Piper).',
-      'Con la vista puesta en Silent Hill, Clock Tower, Koudelka y The Exit 8.',
-    ],
-    items: () => [back],
+    heading: () => t('menu.credits'),
+    text: () => [t('game.name'), t('credits.tech'), t('credits.audio'), t('credits.inspiration')],
+    items: () => [back()],
   };
 
   let seed = '';
   const newGame = (): MenuScreen => ({
-    heading: 'Nueva partida',
-    text: ctx.hasProgress()
-      ? ['Se borrará la partida guardada: llaves, atajos, diario y mapa.', 'No se puede deshacer.']
-      : ['La semilla decide la red de metro. Déjala vacía para una al azar.'],
+    heading: () => t('menu.newGame'),
+    text: () =>
+      ctx.hasProgress()
+        ? [t('menu.newGameWarning'), t('menu.newGameIrreversible')]
+        : [t('menu.newGameSeedHelp')],
     items: () => [
       {
         kind: 'input',
-        label: 'Semilla',
-        placeholder: 'al azar',
+        label: t('menu.seed'),
+        placeholder: t('menu.seedRandom'),
         value: () => seed,
         set: (v) => (seed = v),
       },
-      button(ctx.hasProgress() ? 'Borrar y empezar' : 'Empezar', () => ctx.newGame(seed)),
-      back,
+      button(ctx.hasProgress() ? t('menu.eraseAndStart') : t('menu.start'), () =>
+        ctx.newGame(seed),
+      ),
+      back(),
     ],
   });
 
   const title: MenuScreen = {
-    heading: logo(),
-    foot: 'Flechas o WASD para elegir · Intro para aceptar',
+    heading: logo,
+    foot: () => t('menu.titleFoot'),
     items: () => [
-      ...(ctx.hasProgress() ? [button('Continuar', () => ctx.play())] : []),
-      button('Nueva partida', () => menu.push(newGame())),
-      button('Opciones', () => menu.push(options)),
-      button('Créditos', () => menu.push(credits)),
+      ...(ctx.hasProgress() ? [button(t('menu.continue'), () => ctx.play())] : []),
+      button(t('menu.newGame'), () => menu.push(newGame())),
+      button(t('menu.options'), () => menu.push(options)),
+      button(t('menu.credits'), () => menu.push(credits)),
     ],
   };
 
   const quit: MenuScreen = {
-    heading: 'Salir al título',
-    text: [
-      'La run en curso se pierde: despertarás otra vez en el banco.',
-      'Las llaves, el diario y el mapa se conservan.',
-    ],
-    items: () => [back, button('Salir', () => ctx.quitToTitle())],
+    heading: () => t('menu.quit'),
+    text: () => [t('menu.quitWarning'), t('menu.quitKept')],
+    items: () => [back(), button(t('menu.exit'), () => ctx.quitToTitle())],
   };
 
   const pause: MenuScreen = {
-    heading: 'Pausa',
-    foot: `Semilla ${ctx.worldSeed}`,
+    heading: () => t('menu.pause'),
+    foot: () => t('menu.seedFoot', { seed: ctx.worldSeed }),
     items: () => [
-      button('Seguir', () => ctx.play()),
-      button('Opciones', () => menu.push(options)),
-      button('Salir al título', () => menu.push(quit)),
+      button(t('menu.resume'), () => ctx.play()),
+      button(t('menu.options'), () => menu.push(options)),
+      button(t('menu.quit'), () => menu.push(quit)),
     ],
   };
 
   const ready: MenuScreen = {
-    heading: logo(),
-    foot: `Semilla ${ctx.worldSeed}`,
+    heading: logo,
+    foot: () => t('menu.seedFoot', { seed: ctx.worldSeed }),
     items: () => [
-      button('Empezar', () => ctx.play()),
-      button('Opciones', () => menu.push(options)),
+      button(t('menu.start'), () => ctx.play()),
+      button(t('menu.options'), () => menu.push(options)),
     ],
   };
 
   const end = (lines: string[]): MenuScreen => ({
-    heading: 'Fin',
+    heading: () => t('menu.end'),
     text: lines,
     items: () => [
-      button('Créditos', () => menu.push(credits)),
-      button('Volver al título', () => ctx.quitToTitle()),
+      button(t('menu.credits'), () => menu.push(credits)),
+      button(t('menu.backToTitle'), () => ctx.quitToTitle()),
     ],
   });
 
@@ -302,10 +310,16 @@ export function createGameMenus(ctx: GameMenusContext): GameMenus {
 /** Línea de ayuda que se ve antes del primer clic al entrar sin menú (depuración). */
 export function controlsHint(bindings: Readonly<Bindings>, debug = false): string {
   const k = (a: keyof Bindings): string => keyName(bindings[a][0] ?? '?');
-  return (
-    `Clic para jugar · ${k('forward')}${k('left')}${k('back')}${k('right')} mover · ` +
-    `${k('run')} correr · ${k('crouch')} agacharse · ${k('interact')} interactuar · ` +
-    `${k('flashlight')} linterna · ${k('battery')} pila · ${k('flare')} bengala · ${k('inventory')} inventario · ` +
-    `${k('journal')} diario · ${k('watch')} reloj${debug ? ' · F1 debug' : ''}`
-  );
+  return t(debug ? 'hint.controlsDebug' : 'hint.controls', {
+    move: `${k('forward')}${k('left')}${k('back')}${k('right')}`,
+    run: k('run'),
+    crouch: k('crouch'),
+    interact: k('interact'),
+    flashlight: k('flashlight'),
+    battery: k('battery'),
+    flare: k('flare'),
+    inventory: k('inventory'),
+    journal: k('journal'),
+    watch: k('watch'),
+  });
 }

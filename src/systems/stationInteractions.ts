@@ -15,7 +15,6 @@ import { createControlPanel } from '../world/controlPanel';
 import { createCab } from '../world/cabMesh';
 import { CabSelector, cabStops } from '../gen/cab';
 import {
-  CONTROL_HINTS,
   controlFlag,
   controlPuzzle,
   gatesFlag,
@@ -41,11 +40,19 @@ import { kitMaterial } from '../world/kitMaterials';
 import { createGateFlaps } from '../world/gateFlaps';
 import { BLUEPRINTS } from '../gen/blueprints';
 import type { PieceName } from '../world/kitSpec';
-import { ITEM_LABEL, KEY_LABEL, checkDescend, checkKeyPickup, verticalEdge } from './access';
+import {
+  itemName,
+  KEY_LABEL,
+  KEY_THE,
+  checkDescend,
+  checkKeyPickup,
+  keyRef,
+  verticalEdge,
+} from './access';
 import { DEPOT_PUZZLE, isAligned, planDepotPuzzle, turnCrank } from '../gen/puzzles';
 import type { PanelLayout } from '../world/stationGeometry';
 import { addItem, countItem, grantKey, hasKey, removeItems } from './inventory';
-import { addToJournal } from './journal';
+import { addRefToJournal } from './journal';
 import { keyLabel } from '../core/bindings';
 import { shortcutNote } from './shortcuts';
 import { createTallyMarks, benchThing } from '../world/benchThings';
@@ -63,6 +70,7 @@ import {
 } from './pickups';
 import type { Interactable } from './interaction';
 import type { Hud } from '../ui/hud';
+import { t, type MsgRef } from '../i18n';
 
 /**
  * Lo que se puede tocar en una estación: llaves en sus salas, fusibles sueltos (Nivel -3),
@@ -204,16 +212,16 @@ export function createStationInteractions(
     disposables.push(mesh.geometry, mesh.material as THREE.Material);
     return mesh;
   };
-  const spin = (mesh: THREE.Mesh, baseY: number) => (dt: number, t: { v: number }) => {
-    t.v += dt;
+  const spin = (mesh: THREE.Mesh, baseY: number) => (dt: number, clock: { v: number }) => {
+    clock.v += dt;
     mesh.rotation.y += dt * 1.2;
-    mesh.position.y = baseY + Math.sin(t.v * 2) * 0.04;
+    mesh.position.y = baseY + Math.sin(clock.v * 2) * 0.04;
   };
 
   /** Avisa y devuelve `true` si la estación está sin corriente. */
   const dead = (): boolean => {
     if (ctx.powered()) return false;
-    ctx.hud.toast('No hay corriente', 2.5);
+    ctx.hud.toast(t('toast.noPower'), 2.5);
     return true;
   };
 
@@ -265,7 +273,7 @@ export function createStationInteractions(
         id: `crank:${g}`,
         position: at.clone(),
         enabled: () => !solved(),
-        prompt: () => 'Girar la manivela',
+        prompt: () => t('prompt.crank'),
         state: () => 'ready',
         use: () => {
           if (dead()) return;
@@ -273,7 +281,7 @@ export function createStationInteractions(
           turns[g] = (turns[g] as number) + 1;
           if (isAligned(state())) {
             run.solved.push(DEPOT_PUZZLE);
-            ctx.hud.toast('Las compuertas se alinean', 4);
+            ctx.hud.toast(t('toast.gatesAlign'), 4);
           }
         },
         update: (dt) => {
@@ -287,18 +295,13 @@ export function createStationInteractions(
   };
 
   /** Apunta una pista o un código en el diario (una vez). */
-  const jot = (
-    id: string,
-    title: string,
-    text: string,
-    kind: 'hint' | 'code' = 'hint',
-  ): boolean => {
-    const fresh = addToJournal(ctx.runs.save, { id, title, text }, ctx.runs.run.runNumber, kind);
+  const jot = (id: string, ref: MsgRef, kind: 'hint' | 'code' = 'hint'): boolean => {
+    const fresh = addRefToJournal(ctx.runs.save, id, ref, ctx.runs.run.runNumber, kind);
     if (fresh) writeSave(ctx.runs.save);
     return fresh;
   };
   /** Para los avisos: « Apuntado en el diario (M)». */
-  const noted = (): string => ` Apuntado en el diario (${keyLabel('journal')})`;
+  const noted = (): string => t('hud.noted', { key: keyLabel('journal') });
 
   // --- Salas: llave sobre el pedestal, o el panel de la salida ---
   for (const room of built.geometry.rooms) {
@@ -313,7 +316,7 @@ export function createStationInteractions(
       items.push({
         id: `exit:${station.id}`,
         position: at.clone(),
-        prompt: () => 'Abrir la salida',
+        prompt: () => t('prompt.exit'),
         state: () => 'ready',
         use: () => ctx.finish(),
         update: (dt) => (panel.rotation.y += dt * 0.6),
@@ -324,39 +327,51 @@ export function createStationInteractions(
     const placement = net.keys.find((k) => k.station === station.id && k.room === room.kind);
     if (!placement) continue;
     const mesh = mount(keyMesh(placement.key), at);
-    const t = { v: 0 };
+    const clock = { v: 0 };
     const animate = spin(mesh, at.y);
     const owned = () => hasKey(ctx.runs.save, placement.key);
     items.push({
       id: `key:${placement.key}`,
       position: at.clone(),
       enabled: () => !owned(),
-      prompt: () => `Coger ${KEY_LABEL[placement.key]}`,
+      prompt: () => t('prompt.take', { item: KEY_LABEL[placement.key] }),
       state: () => (checkKeyPickup(placement, ctx.runs.save, ctx.runs.run).ok ? 'ready' : 'locked'),
       use: () => {
         const access = checkKeyPickup(placement, ctx.runs.save, ctx.runs.run);
         if (!access.ok) {
-          const fresh = jot(
-            `hint:key:${placement.key}`,
-            'Algo cerrado',
-            `En ${station.name} (-${station.level}) está la ${KEY_LABEL[placement.key]}. ${access.message}.`,
+          const fresh = jot(`hint:key:${placement.key}`, {
+            key: 'journal.keyClosed',
+            params: {
+              station: station.name,
+              level: station.level,
+              key: keyRef(placement.key),
+              reason: access.ref,
+            },
+          });
+          return ctx.hud.toast(
+            fresh
+              ? t('toast.refusedNoted', { message: access.message, noted: noted() })
+              : access.message,
+            4,
           );
-          return ctx.hud.toast(fresh ? `${access.message}.${noted()}` : access.message, 4);
         }
         if (access.consumes) removeItems(ctx.runs.run, access.consumes.item, access.consumes.count);
         grantKey(ctx.runs.save, placement.key);
         writeSave(ctx.runs.save); // las tarjetas y pases persisten entre runs
         const note = shortcutNote(net, placement.key);
-        if (note && addToJournal(ctx.runs.save, note, ctx.runs.run.runNumber))
+        if (note && addRefToJournal(ctx.runs.save, note.id, note.ref, ctx.runs.run.runNumber))
           writeSave(ctx.runs.save);
         ctx.hud.toast(
-          `Has cogido: ${KEY_LABEL[placement.key]}${note ? `. Apuntado en el diario (${keyLabel('journal')})` : ''}`,
+          t(note ? 'toast.tookKeyNoted' : 'toast.tookKey', {
+            key: KEY_LABEL[placement.key],
+            noted: note ? noted() : '',
+          }),
           4,
         );
       },
       update: (dt) => {
         mesh.visible = !owned();
-        animate(dt, t);
+        animate(dt, clock);
       },
     });
   }
@@ -369,23 +384,25 @@ export function createStationInteractions(
       new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.28, 8), glow(FUSE_COLOR)),
       at,
     );
-    const t = { v: 0 };
+    const clock = { v: 0 };
     const animate = spin(mesh, at.y);
     const taken = () => ctx.runs.run.collected.includes(f.id);
     items.push({
       id: f.id,
       position: at.clone(),
       enabled: () => !taken(),
-      prompt: () => `Coger ${ITEM_LABEL[f.item]}`,
+      prompt: () => t('prompt.take', { item: itemName(f.item) }),
       state: () => 'ready',
       use: () => {
-        if (!addItem(ctx.runs.run, f.item)) return ctx.hud.toast('Inventario lleno');
+        if (!addItem(ctx.runs.run, f.item)) return ctx.hud.toast(t('toast.inventoryFull'));
         ctx.runs.run.collected.push(f.id);
-        ctx.hud.toast(`${ITEM_LABEL[f.item]} (${countItem(ctx.runs.run, f.item)})`);
+        ctx.hud.toast(
+          t('toast.itemCount', { item: itemName(f.item), count: countItem(ctx.runs.run, f.item) }),
+        );
       },
       update: (dt) => {
         mesh.visible = !taken();
-        animate(dt, t);
+        animate(dt, clock);
       },
     });
   }
@@ -402,8 +419,7 @@ export function createStationInteractions(
   ): void => {
     const at = new THREE.Vector3(p.x, p.y + lift, p.z);
     const mesh = mount(supplyMesh(item), at);
-    const name = ITEM_LABEL[item] as string;
-    const t = { v: 0 };
+    const clock = { v: 0 };
     const animate = spin(mesh, at.y);
     const taken = () => ctx.runs.run.collected.includes(id);
     const inSight = whileShown(shown);
@@ -412,12 +428,12 @@ export function createStationInteractions(
       position: at.clone(),
       tolerance,
       enabled: () => shown() && !taken(),
-      prompt: () => `Coger ${name}`,
+      prompt: () => t('prompt.take', { item: itemName(item) }),
       state: () => 'ready',
       use: () => takeSupply(ctx.runs.run, ctx.hud, id, item),
       update: (dt) => {
         mesh.visible = inSight(dt) && !taken();
-        animate(dt, t);
+        animate(dt, clock);
       },
     });
   };
@@ -455,7 +471,7 @@ export function createStationInteractions(
     const lift = tolerance ? 0.14 : 0.28;
     const halo = mount(haloMesh(), new THREE.Vector3(p.x, at.y + lift, p.z));
     const inSight = whileShown(shown);
-    const t = { v: 0 };
+    const clock = { v: 0 };
     items.push({
       id,
       position: new THREE.Vector3(p.x, p.y + (tolerance ? 0.08 : 0.3), p.z),
@@ -465,8 +481,8 @@ export function createStationInteractions(
       state: () => 'ready',
       use: () => ctx.read(lore, card),
       update: (dt) => {
-        t.v += dt;
-        halo.position.y = at.y + lift + Math.sin(t.v * 2) * 0.03;
+        clock.v += dt;
+        halo.position.y = at.y + lift + Math.sin(clock.v * 2) * 0.03;
         mesh.visible = halo.visible = inSight(dt);
       },
     });
@@ -518,24 +534,24 @@ export function createStationInteractions(
   if (lockerKey?.at.station === station.id) {
     const at = new THREE.Vector3(lockerKey.at.x, lockerKey.at.y + 0.3, lockerKey.at.z);
     const mesh = mount(lockerKeyMesh(), at);
-    const t = { v: 0 };
+    const clock = { v: 0 };
     const animate = spin(mesh, at.y);
     const taken = () => ctx.runs.run.collected.includes('key:locker');
     items.push({
       id: 'key:locker',
       position: at.clone(),
       enabled: () => !taken(),
-      prompt: () => `Coger ${ITEM_LABEL.locker_key}`,
+      prompt: () => t('prompt.take', { item: itemName('locker_key') }),
       state: () => 'ready',
       use: () => {
-        if (!addItem(ctx.runs.run, 'locker_key')) return ctx.hud.toast('Inventario lleno');
+        if (!addItem(ctx.runs.run, 'locker_key')) return ctx.hud.toast(t('toast.inventoryFull'));
         ctx.runs.run.collected.push('key:locker');
         const where = net.stations.find((s) => s.id === lockerKey.station)!.name;
-        ctx.hud.toast(`Una llave de taquilla. En la chapa: «${lockerKey.number} · ${where}»`, 6);
+        ctx.hud.toast(t('toast.lockerKey', { number: lockerKey.number, stationWhere: where }), 6);
       },
       update: (dt) => {
         mesh.visible = !taken();
-        animate(dt, t);
+        animate(dt, clock);
       },
     });
   }
@@ -601,7 +617,7 @@ export function createStationInteractions(
       items.push({
         id: 'bench:marks',
         position: onBench(0, 0.05, 1.28),
-        prompt: () => 'Mirar las marcas de la pared',
+        prompt: () => t('prompt.benchMarks'),
         state: () => 'ready',
         use: () => ctx.hud.toast(plan.marksText, 6),
       });
@@ -750,33 +766,29 @@ export function createStationInteractions(
       if (lock.kind === 'card')
         return hasKey(ctx.runs.save, 'card_blue')
           ? null
-          : `Cerrado: hace falta la ${KEY_LABEL.card_blue}`;
-      return unbolted() || onBoltSide() ? null : 'Atrancada desde el otro lado';
+          : t('access.closedNeeds', { key: KEY_THE.card_blue });
+      return unbolted() || onBoltSide() ? null : t('door.barred');
     };
     const toggle = (): void => {
-      if (open && inDoorway()) return ctx.hud.toast('Apártate del umbral para cerrar');
+      if (open && inDoorway()) return ctx.hud.toast(t('toast.clearDoorway'));
       const no = barred();
       if (no) {
         const fresh =
           door.id === 'shortcut'
-            ? jot(
-                `hint:${flag}`,
-                'Una puerta de servicio',
-                lock!.kind === 'card'
-                  ? `En ${station.name} hay una puerta de mantenimiento que se abre con la tarjeta azul. Ahorra un rodeo.`
-                  : `En ${station.name} hay una puerta atrancada desde el otro lado. Si la abro por allí, no se volverá a cerrar el cerrojo.`,
-              )
-            : jot(
-                `hint:door:${station.id}`,
-                'Una puerta azul',
-                `En ${station.name} (-${station.level}), la puerta del puesto de mando tiene un lector: pide la tarjeta azul.`,
-              );
+            ? jot(`hint:${flag}`, {
+                key: lock!.kind === 'card' ? 'journal.door.card' : 'journal.door.bolt',
+                params: { station: station.name },
+              })
+            : jot(`hint:door:${station.id}`, {
+                key: 'journal.door.blue',
+                params: { station: station.name, level: station.level },
+              });
         return ctx.hud.toast(`${no}${fresh ? noted() : ''}`, 4);
       }
       if (lock?.kind === 'bolt' && !unbolted()) {
         ctx.runs.save.persistentUnlocks.push(flag);
         writeSave(ctx.runs.save);
-        ctx.hud.toast('Quitas el cerrojo. Ya no se volverá a atrancar', 4);
+        ctx.hud.toast(t('toast.boltRemoved'), 4);
       }
       open = !open;
       built.physics.setDoor(door.id, open);
@@ -805,12 +817,22 @@ export function createStationInteractions(
       built.physics.setDoor(door.id, true);
       aim();
     }
-    const what = door.kind === 'counter' ? 'la puertecilla' : 'la puerta';
+    const counter = door.kind === 'counter';
     targets.forEach((position, k) =>
       items.push({
         id: `${door.id}:${k}`,
         position,
-        prompt: () => barred() ?? `${open ? 'Cerrar' : 'Abrir'} ${what}`,
+        prompt: () =>
+          barred() ??
+          t(
+            open
+              ? counter
+                ? 'prompt.closeCounterDoor'
+                : 'prompt.closeDoor'
+              : counter
+                ? 'prompt.openCounterDoor'
+                : 'prompt.openDoor',
+          ),
         state: () => (barred() ? 'locked' : 'ready'),
         use: toggle,
         update:
@@ -880,7 +902,7 @@ export function createStationInteractions(
       id: cache.id,
       position: new THREE.Vector3(site.use.x, site.use.y, site.use.z),
       enabled: () => !open(),
-      prompt: () => (gate ? 'Usar el panel de la persiana' : 'Usar el panel de la taquilla'),
+      prompt: () => (gate ? t('prompt.shutterPanel') : t('prompt.lockerPanel')),
       state: () => 'ready',
       use: () => {
         if (dead()) return;
@@ -889,7 +911,7 @@ export function createStationInteractions(
           run.solved.push(cache.id);
           release();
           ctx.opened(gate ? 'gate' : 'locker', { x: site.x, y: site.y + 1.5, z: site.z });
-          ctx.hud.toast(gate ? 'La persiana se levanta' : 'La taquilla se abre', 3);
+          ctx.hud.toast(gate ? t('toast.shutterUp') : t('toast.lockerOpens'), 3);
         });
       },
       update: (dt) => {
@@ -909,9 +931,9 @@ export function createStationInteractions(
         site.z + site.normal.z * out,
       ),
       enabled: () => !open(),
-      prompt: () => 'Cerrada: se abre desde el panel de al lado',
+      prompt: () => t('prompt.shutterLocked'),
       state: () => 'locked',
-      use: () => ctx.hud.toast('Hay un panel en la pared, a un lado'),
+      use: () => ctx.hud.toast(t('toast.panelAside')),
     });
 
     const p = new THREE.Vector3(site.item.x, site.item.y, site.item.z);
@@ -947,17 +969,23 @@ export function createStationInteractions(
       id: `descend:${station.id}>${v.peer}`,
       position: at,
       prompt: () =>
-        checkDescend(edge, net, ctx.runs.save).ok ? `Bajar al nivel -${level}` : 'Cerrado',
+        checkDescend(edge, net, ctx.runs.save).ok
+          ? t('prompt.descend', { level })
+          : t('prompt.closed'),
       state: () => (checkDescend(edge, net, ctx.runs.save).ok ? 'ready' : 'locked'),
       use: () => {
         const access = checkDescend(edge, net, ctx.runs.save);
         if (!access.ok) {
-          const fresh = jot(
-            `hint:descend:${station.id}>${v.peer}`,
-            'Paso cerrado',
-            `En ${station.name} hay un paso al nivel -${level}. ${access.message}.`,
+          const fresh = jot(`hint:descend:${station.id}>${v.peer}`, {
+            key: 'journal.descend',
+            params: { station: station.name, level, reason: access.ref },
+          });
+          return ctx.hud.toast(
+            fresh
+              ? t('toast.refusedNoted', { message: access.message, noted: noted() })
+              : access.message,
+            4,
           );
-          return ctx.hud.toast(fresh ? `${access.message}.${noted()}` : access.message, 4);
         }
         ctx.descend(v.peer);
       },
@@ -1007,22 +1035,21 @@ export function createStationInteractions(
       throw: (i) => {
         if (i === 0) {
           run.solved.push(lightFlag(level));
-          ctx.hud.toast('La luz vuelve a todo el sector', 4);
+          ctx.hud.toast(t('toast.sectorLight'), 4);
         } else if (i === 1) {
           run.solved.push(gatesFlag(level));
           for (const c of planCaches(net, run.runSeed))
             if (inSector.some((s) => s.id === c.station) && !run.solved.includes(c.id))
               run.solved.push(c.id);
-          ctx.hud.toast('En alguna parte se levantan persianas y se abren taquillas', 4);
+          ctx.hud.toast(t('toast.sectorGates'), 4);
         } else {
           grantMaster(ctx.runs.save, level);
           writeSave(ctx.runs.save);
-          jot(
-            `hint:master:${level}`,
-            'Palanca maestra',
-            `Bajada la del sector -${level}: desde ${station.name} salen trenes directos a ${nameOf(room.target)}.`,
-          );
-          ctx.hud.toast(`Las agujas cambian para siempre.${noted()}`, 5);
+          jot(`hint:master:${level}`, {
+            key: 'journal.master',
+            params: { level, station: station.name, stationTarget: nameOf(room.target) },
+          });
+          ctx.hud.toast(t('toast.masterLever', { noted: noted() }), 5);
         }
         ctx.thrown(i === 2 ? 'master' : 'switch');
         paint();
@@ -1044,21 +1071,20 @@ export function createStationInteractions(
     items.push({
       id: `control:${level}`,
       position: at,
-      prompt: () => (unlocked() ? 'Mapa del sector y mandos' : 'Usar el panel de control'),
+      prompt: () => (unlocked() ? t('prompt.sectorBoard') : t('prompt.controlPanel')),
       state: () => 'ready',
       use: () => {
         if (dead()) return;
         if (unlocked()) return openBoard();
-        const fresh = jot(
-          `hint:control:${level}`,
-          `Sala de control del sector -${level}`,
-          `Está en ${station.name}. ${CONTROL_HINTS[room.kind]}`,
-        );
+        const fresh = jot(`hint:control:${level}`, {
+          key: `journal.control.${room.kind}`,
+          params: { level, station: station.name },
+        });
         if (room.kind === 'slot') {
           if (!removeItems(run, 'crank', 1))
-            return ctx.hud.toast(`Falta una manivela en el eje.${fresh ? noted() : ''}`, 4);
+            return ctx.hud.toast(t('toast.needCrank', { noted: fresh ? noted() : '' }), 4);
           unlock();
-          ctx.hud.toast('La manivela encaja y el panel se enciende', 4);
+          ctx.hud.toast(t('toast.crankFits'), 4);
           return openBoard();
         }
         if (fresh) ctx.hud.toast(noted().trim(), 3);
@@ -1080,18 +1106,20 @@ export function createStationInteractions(
     if (room.kind === 'code') {
       const code = controlCode(net.worldSeed);
       addLore('clue:code', CODE_CARD, p, () => true, {
-        back: [`SECTOR -${room.level}`, code],
+        back: [t('card.sectorBack', { level: room.level }), code],
         onBack: () => {
           const where = net.stations.find((s) => s.id === room.station)?.name ?? '?';
           if (
             jot(
               `code:control:${room.level}`,
-              'Código apuntado',
-              `Sala de control de ${where} (-${room.level}): ${code}`,
+              {
+                key: 'journal.code',
+                params: { stationWhere: where, level: room.level, code },
+              },
               'code',
             )
           )
-            ctx.hud.toast(`Código ${code}.${noted()}`, 5);
+            ctx.hud.toast(t('toast.codeNoted', { code, noted: noted() }), 5);
         },
       });
     } else {
@@ -1101,23 +1129,23 @@ export function createStationInteractions(
       const mesh = mount(crankMesh(), at);
       for (const child of mesh.children as THREE.Mesh[])
         disposables.push(child.geometry, child.material as THREE.Material);
-      const t = { v: 0 };
+      const clock = { v: 0 };
       const animate = spin(mesh, at.y);
       const taken = (): boolean => run.collected.includes(id);
       items.push({
         id: `fuse:crank:${room.level}`,
         position: at.clone(),
         enabled: () => !taken(),
-        prompt: () => `Coger ${ITEM_LABEL.crank}`,
+        prompt: () => t('prompt.take', { item: itemName('crank') }),
         state: () => 'ready',
         use: () => {
-          if (!addItem(run, 'crank')) return ctx.hud.toast('Inventario lleno');
+          if (!addItem(run, 'crank')) return ctx.hud.toast(t('toast.inventoryFull'));
           run.collected.push(id);
-          ctx.hud.toast('Una manivela de maniobra');
+          ctx.hud.toast(t('toast.crankTaken'));
         },
         update: (dt) => {
           mesh.visible = !taken();
-          animate(dt, t);
+          animate(dt, clock);
         },
       });
     }
@@ -1139,17 +1167,16 @@ export function createStationInteractions(
     items.push({
       id: 'cab',
       position: at,
-      prompt: () => (open() ? 'Subir a la cabina' : 'Cabina cerrada'),
+      prompt: () => (open() ? t('prompt.cabEnter') : t('prompt.cabLocked')),
       state: () => (open() ? 'ready' : 'locked'),
       use: () => {
         if (!open()) {
-          const fresh = jot(
-            'hint:cab',
-            'El tren de mantenimiento',
-            `En ${station.name} hay una locomotora de maniobras con la cabina cerrada. El lector es de la tarjeta roja.`,
-          );
+          const fresh = jot('hint:cab', {
+            key: 'journal.cab',
+            params: { station: station.name },
+          });
           return ctx.hud.toast(
-            `Cerrada: hace falta la ${KEY_LABEL.card_red}.${fresh ? noted() : ''}`,
+            t('toast.cabNeedsKey', { key: KEY_THE.card_red, noted: fresh ? noted() : '' }),
             4,
           );
         }
@@ -1179,9 +1206,9 @@ export function createStationInteractions(
         id: `hint:turnstile:${k}`,
         position: new THREE.Vector3(lane.box.x, line.y + 0.85, lane.box.z),
         enabled: () => !open(),
-        prompt: () => 'Cerrado: hay una apertura de emergencia en los postes rojos',
+        prompt: () => t('prompt.turnstileLocked'),
         state: () => 'locked',
-        use: () => ctx.hud.toast('El pulsador está en el poste rojo, junto a la caseta'),
+        use: () => ctx.hud.toast(t('toast.turnstileButton')),
       }),
     );
     line.buttons.forEach((b, k) => {
@@ -1196,22 +1223,18 @@ export function createStationInteractions(
         id: `gatebtn:${k}`,
         position: at.clone(),
         enabled: () => !open(),
-        prompt: () => 'Apertura de emergencia de los tornos',
+        prompt: () => t('prompt.turnstileEmergency'),
         state: () => (ctx.powered() && hasTicket() ? 'ready' : 'locked'),
         use: () => {
           if (dead()) return;
           if (!hasTicket()) {
-            const fresh = jot(
-              'hint:ticket',
-              'El billete',
-              'La apertura de emergencia de los tornos pide un billete. Se sacan en las máquinas, a los dos lados de la línea.',
-            );
-            return ctx.hud.toast(`El poste pide un billete.${fresh ? noted() : ''}`, 4);
+            const fresh = jot('hint:ticket', { key: 'journal.ticketHint' });
+            return ctx.hud.toast(t('toast.needTicket', { noted: fresh ? noted() : '' }), 4);
           }
           run.solved.push(gateId);
           built.physics.openTurnstiles();
           ctx.opened('turnstiles', { x: b.x, y: b.y, z: b.z });
-          ctx.hud.toast('Los tornos se abren', 3);
+          ctx.hud.toast(t('toast.turnstilesOpen'), 3);
         },
         update: (dt) => {
           knob.visible = !open();
@@ -1280,7 +1303,7 @@ export function createStationInteractions(
       id: `motor:${station.id}`,
       position: at(0.22, 1.1, 0.5),
       enabled: () => !running(),
-      prompt: () => 'Arrancar el motor de la estación',
+      prompt: () => t('prompt.motor'),
       state: () => 'ready',
       tolerance: 0.6,
       use: () => {
@@ -1305,14 +1328,14 @@ export function createStationInteractions(
     items.push({
       id: `${s.kind}:${k}`,
       position: at,
-      prompt: () => (breaker ? 'Rearmar el cuadro eléctrico' : 'Consultar el horario'),
+      prompt: () => (breaker ? t('prompt.breaker') : t('prompt.schedule')),
       state: () => 'ready',
       use: () => {
         if (!breaker) return ctx.hud.toast(ctx.schedule(), 6);
         if (dead()) return;
-        if (ctx.phase() < 2 || restored()) return ctx.hud.toast('Todos los circuitos están dados');
+        if (ctx.phase() < 2 || restored()) return ctx.hud.toast(t('toast.circuitsOk'));
         ctx.runs.run.solved.push(powerId);
-        ctx.hud.toast('Las luces de la estación vuelven', 3);
+        ctx.hud.toast(t('toast.stationLights'), 3);
       },
     });
   });
@@ -1331,7 +1354,7 @@ export function createStationInteractions(
             unlock: () => {
               if (!removeItems(ctx.runs.run, 'locker_key', 1)) return false;
               ctx.runs.run.collected.push('unlocked:locker');
-              ctx.hud.toast('La llave entra. Se queda puesta', 3);
+              ctx.hud.toast(t('toast.lockerKeyIn'), 3);
               return true;
             },
           }

@@ -32,10 +32,10 @@ import {
   grantKey,
   hasKey,
   INVENTORY_SLOTS,
-  ITEM_INFO,
+  itemInfo,
   removeItems,
 } from './systems/inventory';
-import { addToJournal, journalPages } from './systems/journal';
+import { addRefToJournal, addToJournal, journalPages } from './systems/journal';
 import {
   discoverStation,
   lineEdgesBetween,
@@ -49,6 +49,7 @@ import { Announcer, nextTrainAt } from './systems/announcer';
 import {
   composeAnnouncement,
   composeCarAnnouncement,
+  spokenName,
   type Announcement,
   type CarAnnounceKind,
   type PlayerFact,
@@ -82,6 +83,7 @@ import { createShadowFigure } from './world/shadowFigure';
 import { hasProgress, newSave, writeSave } from './core/save';
 import { setBindings } from './core/bindings';
 import { loadSettings, writeSettings } from './systems/settings';
+import { getLang, resolve, setLang, t, tList, type MsgRef } from './i18n';
 import { Menu } from './ui/menu';
 import { WatchFace } from './ui/watchFace';
 import { watchTime } from './systems/watch';
@@ -171,7 +173,7 @@ async function boot(): Promise<void> {
   const watch = new WatchFace();
   const journalPanel = new JournalPanel();
   const examine = new ExamineView();
-  const inventoryPanel = new InventoryPanel((item) => ITEM_INFO[item] ?? ITEM_INFO.unknown!);
+  const inventoryPanel = new InventoryPanel(itemInfo);
   const minigamePanel = new MinigamePanel();
   const audioEngine = new AudioEngine();
   audioEngine.unlock(); // el navegador solo deja sonar tras un gesto: el primer clic o tecla
@@ -187,6 +189,7 @@ async function boot(): Promise<void> {
   /** Lleva los ajustes a todo lo que los usa. */
   const applySettings = (): void => {
     const { video, controls, access } = settings;
+    setLang(settings.language);
     const resized = psx.settings.internalHeight !== video.internalHeight;
     Object.assign(psx.settings, video, { minBrightness: access.minBrightness });
     if (resized) psx.resize();
@@ -246,9 +249,7 @@ async function boot(): Promise<void> {
   window.addEventListener('beforeunload', (e) => {
     if (started && !leaving && !ended) e.preventDefault();
   });
-  document.addEventListener('pointerlockerror', () =>
-    menu.setNotice('El navegador aún no deja capturar el ratón: espera un segundo.'),
-  );
+  document.addEventListener('pointerlockerror', () => menu.setNotice(t('menu.pointerLockError')));
 
   /** Hasta cuándo (ms de reloj de pared) sigue en pantalla el subtítulo del último anuncio. */
   let paUntil = 0;
@@ -418,16 +419,19 @@ async function boot(): Promise<void> {
         fluorescents.restoreMains();
         switchScreens(true);
         if (powerLights) powerLights.object.visible = false;
-        hud.toast('El motor arranca. Vuelve la luz', 4);
+        hud.toast(t('toast.motorStarts'), 4);
       },
       schedule: () => {
         const now = runs.run.elapsed;
         const next = station.platforms
           .flatMap((p) => planner.arrivals(runs.run.runSeed, p).filter((a) => a.time >= now))
           .sort((a, b) => a.time - b.time)[0];
-        if (!next) return 'No quedan trenes en el horario';
-        const label = next.last ? 'Último tren' : 'Próximo tren';
-        return `${label}: ${next.line.toUpperCase()} a ${stationName(next.legs[0]!.to)}, en ${Math.max(1, Math.round(next.time - now))} s`;
+        if (!next) return t('schedule.none');
+        return t(next.last ? 'schedule.last' : 'schedule.next', {
+          line: next.line.toUpperCase(),
+          stationTo: stationName(next.legs[0]!.to),
+          seconds: Math.max(1, Math.round(next.time - now)),
+        });
       },
       finish: () => {
         ended = true;
@@ -452,7 +456,7 @@ async function boot(): Promise<void> {
         stock: (a) => stockFor(net, a),
         lastTrain: (at) => {
           audio.onProp('train-horn', at);
-          hud.toast('El último tren de la noche', 5);
+          hud.toast(t('toast.lastTrain'), 5);
         },
         player: () => ({ x: player.position.x, y: feetY(), z: player.position.z }),
       },
@@ -469,12 +473,12 @@ async function boot(): Promise<void> {
       drink: () => {
         player.consume('drink');
         needs.bladder = true;
-        hud.toast('Te sientes energizado', 3.5);
+        hud.toast(t('toast.energized'), 3.5);
       },
       eat: () => {
         player.consume('food');
         needs.bowel = true;
-        hud.toast('Te sientes saciado', 3.5);
+        hud.toast(t('toast.sated'), 3.5);
       },
       powered: hasPower,
       hasTicket: () => runs.run.solved.includes(TICKET_FLAG),
@@ -582,7 +586,7 @@ async function boot(): Promise<void> {
         return {
           id: `tv:${i}`,
           position: new THREE.Vector3(at.x, at.y, at.z),
-          prompt: () => 'Apagar el televisor',
+          prompt: () => t('prompt.tvOff'),
           state: () => 'ready' as const,
           enabled: () => sim.units[i]!.show.kind !== 'off',
           ambient: true,
@@ -647,12 +651,16 @@ async function boot(): Promise<void> {
     exhibitView = view;
     built.root.add(view.object);
     const { entry } = site;
-    const what = { poster: 'el cartel', photo: 'la foto', painting: 'el cuadro' }[entry.shape];
+    const what = {
+      poster: 'prompt.examinePoster',
+      photo: 'prompt.examinePhoto',
+      painting: 'prompt.examinePainting',
+    } as const;
     return [
       {
         id: 'exhibit',
         position: view.object.position.clone(),
-        prompt: () => `Examinar ${what}`,
+        prompt: () => t(what[entry.shape]),
         state: () => 'ready' as const,
         tolerance: 0.35,
         use: () => readLore(entry, { art: view.art(), back: entry.back }),
@@ -673,7 +681,7 @@ async function boot(): Promise<void> {
       {
         id: 'radio',
         position: new THREE.Vector3(at.x, at.y, at.z),
-        prompt: () => (sim.on ? 'Apagar la radio' : 'Encender la radio'),
+        prompt: () => t(sim.on ? 'prompt.radioOff' : 'prompt.radioOn'),
         state: () => 'ready' as const,
         ambient: true,
         tolerance: 0.3,
@@ -696,20 +704,21 @@ async function boot(): Promise<void> {
     const out = radioSim.update(dt, distance);
     if (out === 'on') audio.onProp('radio-tune', at);
     else if (out) {
-      const lines = broadcastLines(out, playerName(net.worldSeed));
+      const lang = getLang();
+      const lines = broadcastLines(out, spokenName(lang, playerName(net.worldSeed)), lang);
       const text = lines.join(' ');
       const a: Announcement = {
         kind: 'service',
         style: current.station.style,
-        lang: 'es',
-        parts: lines.map((line) => ({ lang: 'es', text: line })),
+        lang,
+        parts: lines.map((line) => ({ lang, text: line })),
         key: out.id,
         local: text,
-        es: '',
+        translation: '',
         lie: false,
       };
       void pa.play(a, runPhase(runs.run.elapsed), at, true).then((seconds) => {
-        if (seconds && radioSim?.on) hud.announce(text, '', seconds + 1, 'RADIO');
+        if (seconds && radioSim?.on) hud.announce(text, '', seconds + 1, t('hud.radio'));
       });
     }
     const audible = radioSim.on && distance < 16;
@@ -815,20 +824,17 @@ async function boot(): Promise<void> {
       g.spawn,
     ]);
     built.root.add(powerLights.object);
-    const fresh = addToJournal(
+    const fresh = addRefToJournal(
       runs.save,
-      {
-        id: 'hint:power',
-        title: 'Sin corriente',
-        text: 'Hay estaciones con el motor parado: ni tornos ni máquinas ni paneles. Unas balizas verdes en el suelo llevan a la sala de máquinas; allí está la palanca.',
-      },
+      'hint:power',
+      { key: 'journal.power' },
       runs.run.runNumber,
       'hint',
     );
     if (fresh) writeSave(runs.save);
     notice = {
       left: 2.5,
-      text: 'No hay corriente. Las balizas verdes llevan a la sala de máquinas',
+      text: t('toast.powerBeacons'),
     };
   }
 
@@ -836,27 +842,29 @@ async function boot(): Promise<void> {
   function takeTicket(): void {
     runs.run.solved.push(TICKET_FLAG);
     const name = playerName(net.worldSeed);
+    const ref = { key: 'journal.ticket', params: { name } };
     readLore(
       {
         id: 'ticket:name',
         kind: 'object',
         level: 1,
-        title: 'Tu billete',
-        text: `Billete sencillo, válido esta noche. Debajo, en mayúsculas, un nombre: «${name}». Es el tuyo.`,
+        title: resolve(ref, '.title'),
+        text: resolve(ref, '.text'),
         shape: 'ticket',
       },
       {
-        front: ['METRO', 'BILLETE SENCILLO', name.toUpperCase()],
-        back: ['CONSERVE ESTE BILLETE', 'HASTA LA SALIDA'],
+        front: [...tList('examine.ticketNamedFront', { name: name.toUpperCase() })],
+        back: [...tList('examine.ticketBack')],
       },
+      ref,
     );
   }
 
   /** Leer una nota u objeto, esté donde esté. */
-  function readLore(found: LoreEntry, card?: CardBack): void {
+  function readLore(found: LoreEntry, card?: CardBack, ref?: MsgRef): void {
     const name = playerName(net.worldSeed);
     const lore = { ...found, text: withName(found.text, name) };
-    const fresh = addToJournal(runs.save, lore, runs.run.runNumber);
+    const fresh = addToJournal(runs.save, lore, runs.run.runNumber, 'note', ref);
     if (fresh) writeSave(runs.save); // las notas leídas persisten entre runs
     // Los objetos se cogen en la mano y se giran; las notas se leen
     if (!lore.shape) return journalPanel.read(lore.title, lore.text, fresh);
@@ -907,7 +915,7 @@ async function boot(): Promise<void> {
       id: `exit:${k}`,
       position: new THREE.Vector3(d.point.x, d.point.y, d.point.z),
       enabled: () => trip?.doorsOpen === true,
-      prompt: () => 'Bajar del tren',
+      prompt: () => t('prompt.leaveTrain'),
       state: () => 'ready',
       use: () => {
         if (trip?.stopStation) leaveTrain(trip.stopStation);
@@ -968,10 +976,10 @@ async function boot(): Promise<void> {
     world.step();
     hud.toast(
       arrival.last
-        ? 'Las puertas se cierran. No habrá otro'
+        ? t('toast.trainLast')
         : arrival.express
-          ? `Tren directo al Nivel -${arrival.express}`
-          : 'El tren arranca',
+          ? t('toast.trainExpress', { level: arrival.express })
+          : t('toast.trainStarts'),
       3,
     );
   }
@@ -1004,7 +1012,7 @@ async function boot(): Promise<void> {
       {
         style: station?.style ?? 'us',
         phase,
-        next: stationName(leg.sign === 'fake' ? leg.fake : leg.to),
+        next: leg.sign === 'fake' ? leg.fake : leg.to,
         kind,
       },
       announceRng,
@@ -1028,20 +1036,18 @@ async function boot(): Promise<void> {
           markTravelled(edge);
       }
       car.setDoorsOpen(true);
-      hud.toast('El tren se detiene: puertas abiertas', 4);
+      hud.toast(t('toast.trainStops'), 4);
     } else if (ev === 'departed') {
       car.setDoorsOpen(false);
       car.setSign(signFor(trip));
       const other = trip.arrival.express ? undefined : trip.currentLeg.line;
       hud.toast(
-        other
-          ? `Las puertas se cierran · las agujas desvían el tren a la ${other.toUpperCase()}`
-          : 'Las puertas se cierran',
+        other ? t('toast.trainSwitched', { line: other.toUpperCase() }) : t('toast.doorsClose'),
         other ? 5 : 3,
       );
       startCarLeg();
     } else if (ev === 'terminus') {
-      hud.toast('Fin de línea', 3);
+      hud.toast(t('toast.terminus'), 3);
       leaveTrain(trip.currentLeg.to);
     }
   }
@@ -1259,17 +1265,17 @@ async function boot(): Promise<void> {
 
   /** Una pila del inventario recarga la linterna (GDD: consumible, unos 6 min de luz). */
   function useBattery(): void {
-    if (flashlight.battery > 0.95) return hud.toast('La linterna ya está llena');
-    if (!removeItems(runs.run, 'battery', 1)) return hud.toast('No tienes pilas');
+    if (flashlight.battery > 0.95) return hud.toast(t('toast.flashlightFull'));
+    if (!removeItems(runs.run, 'battery', 1)) return hud.toast(t('toast.noBatteries'));
     flashlight.recharge(BATTERY_RECHARGE);
     audio.onInteract('loot:battery:use', false);
-    hud.toast(`Pila colocada (quedan ${countItem(runs.run, 'battery')})`);
+    hud.toast(t('toast.batteryUsed', { left: countItem(runs.run, 'battery') }));
   }
 
   /** Enciende una bengala y la deja en el suelo, un paso por delante. */
   function useFlare(): void {
-    if (!current) return hud.toast('Aquí no');
-    if (!removeItems(runs.run, 'flare', 1)) return hud.toast('No tienes bengalas');
+    if (!current) return hud.toast(t('toast.flareNotHere'));
+    if (!removeItems(runs.run, 'flare', 1)) return hud.toast(t('toast.noFlares'));
     player.camera.getWorldDirection(look);
     const flat = Math.hypot(look.x, look.z) || 1;
     const feet = feetY();
@@ -1299,7 +1305,7 @@ async function boot(): Promise<void> {
     const at = { x, y: floor ? from.y - floor.timeOfImpact : feet, z };
     flares.drop(at, audio.propLoop('flare', at));
     audio.onProp('spark', at);
-    hud.toast(`Bengala encendida (quedan ${countItem(runs.run, 'flare')})`);
+    hud.toast(t('toast.flareLit', { left: countItem(runs.run, 'flare') }));
   }
 
   /** Llavero (persistente) e inventario (de la run), en una línea bajo el HUD. */
@@ -1309,15 +1315,23 @@ async function boot(): Promise<void> {
     const fuses = countItem(runs.run, 'fuse');
     const batteries = countItem(runs.run, 'battery');
     const lights = countItem(runs.run, 'flare');
-    return (
-      `Llavero: ${keys.length ? keys.join(', ') : '—'}\n` +
-      `Inventario: ${runs.run.inventory.length}/${INVENTORY_SLOTS}` +
-      (fuses ? ` · fusibles ${fuses}` : '') +
-      (batteries ? ` · pilas ${batteries}` : '') +
-      (lights ? ` · bengalas ${lights}` : '') +
-      `\nLinterna: ${Math.round(flashlight.battery * 100)} %` +
-      (player.boost === 'drink' ? ' · energizado' : player.boost === 'food' ? ' · saciado' : '')
-    );
+    return [
+      t('status.keyring', { keys: keys.length ? keys.join(', ') : '—' }),
+      [
+        t('status.inventory', { count: runs.run.inventory.length, total: INVENTORY_SLOTS }),
+        ...(fuses ? [t('status.fuses', { count: fuses })] : []),
+        ...(batteries ? [t('status.batteries', { count: batteries })] : []),
+        ...(lights ? [t('status.flares', { count: lights })] : []),
+      ].join(' · '),
+      [
+        t('status.flashlight', { percent: Math.round(flashlight.battery * 100) }),
+        ...(player.boost === 'drink'
+          ? [t('status.energized')]
+          : player.boost === 'food'
+            ? [t('status.sated')]
+            : []),
+      ].join(' · '),
+    ].join('\n');
   };
 
   /** Lo que, al cambiar, vuelve a enseñar la línea de estado: el porcentaje, solo a saltos. */
@@ -1412,7 +1426,7 @@ async function boot(): Promise<void> {
     const event = summons.update(dt, station.id, at);
     if (event === 'entered' && room) {
       // En la Calma todavía no hay nadie
-      if (runPhase(runs.run.elapsed) < 1) return hud.toast('No hay nadie. Te estaban esperando', 5);
+      if (runPhase(runs.run.elapsed) < 1) return hud.toast(t('toast.nobodyThere'), 5);
       if (stalker.figure) return summons.awaitExit(station.id, room);
       stalker.hunt(shadowFrame(dt, false), geometry.standing, routeThrough(geometry));
     } else if (event === 'left') {
@@ -1446,7 +1460,7 @@ async function boot(): Promise<void> {
     paUntil = performance.now() + 60_000; // hasta saber cuánto dura, no se solapan
     const seconds = await pa.play(a, phase, speaker);
     if (!seconds) return; // se ha cambiado de sitio antes de que sonara
-    hud.announce(a.local, a.es, seconds + 1.5);
+    hud.announce(a.local, a.translation, seconds + 1.5);
     paUntil = performance.now() + (seconds + 2) * 1000;
   }
 
@@ -1513,7 +1527,7 @@ async function boot(): Promise<void> {
             else if (item === 'flare') {
               inventoryPanel.close();
               useFlare();
-            } else if (item) hud.toast(ITEM_INFO[item]?.description ?? '');
+            } else if (item) hud.toast(itemInfo(item).description);
           }
           inventoryPanel.update(inventorySnapshot());
         } else {
@@ -1756,7 +1770,7 @@ async function boot(): Promise<void> {
       }
       // Con los ojos ya abiertos, quien lo ha visto antes puede levantarse sin esperar
       if (runs.run.runNumber >= WAKE_SKIPPABLE_FROM && wake.t > 2.9 && wake.t < WAKE_SECONDS)
-        hud.setTarget({ text: 'Levantarse ya', locked: false });
+        hud.setTarget({ text: t('prompt.getUp'), locked: false });
       const pose = wakePose(wake.t, bench, wakeVariant(runs.run.runNumber).mirror);
       player.camera.position.set(pose.x, pose.y, pose.z);
       player.camera.rotation.set(pose.pitch, pose.yaw, pose.roll, 'YXZ');
@@ -2025,7 +2039,5 @@ boot().catch((error: unknown) => {
   // Sin WebGL 2 o sin WebAssembly no hay juego: que se diga en vez de quedarse en «Cargando…»
   console.error(error);
   const hint = document.getElementById('hint');
-  if (hint)
-    hint.textContent =
-      'No se ha podido arrancar el juego. Hace falta un navegador reciente con WebGL 2 y WebAssembly activados.';
+  if (hint) hint.textContent = t('boot.failed');
 });

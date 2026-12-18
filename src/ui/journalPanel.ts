@@ -3,6 +3,7 @@ import type { MapView } from '../systems/map';
 import type { StationId } from '../gen/types';
 import { drawMap, MAP_H, MAP_W } from './mapDrawing';
 import { keyLabel } from '../core/bindings';
+import { t } from '../i18n';
 import { currentUiScale } from './pixelFont';
 
 /**
@@ -39,7 +40,7 @@ const CSS = /* css */ `
 `;
 
 const sectionKeys = (): string => `[${keyLabel('forward')}]/[${keyLabel('back')}]`;
-const closeDiary = (): string => `[${keyLabel('journal')}] cerrar`;
+const closeDiary = (): string => t('journal.close', { key: `[${keyLabel('journal')}]` });
 
 /** Ancho del mapa en píxeles del interfaz: el de la hoja menos sus márgenes. */
 const MAP_PAGE_W = 252;
@@ -72,13 +73,18 @@ export class JournalPanel {
 
   /** Muestra una página suelta (nota recién cogida). */
   read(title: string, body: string, fresh: boolean): void {
-    this.single(title, body, fresh, `[${keyLabel('interact')}] cerrar`);
+    this.single(title, body, fresh, t('journal.close', { key: `[${keyLabel('interact')}]` }));
   }
 
   /** Como `read`, pero dejando ver el objeto que se está examinando. */
   examine(title: string, body: string, fresh: boolean): void {
     const keys = `[${keyLabel('forward')}][${keyLabel('left')}][${keyLabel('back')}][${keyLabel('right')}]`;
-    this.single(title, body, fresh, `Ratón o ${keys} girar  ·  [${keyLabel('interact')}] cerrar`);
+    this.single(
+      title,
+      body,
+      fresh,
+      `${t('journal.turn', { keys })}  ·  ${t('journal.close', { key: `[${keyLabel('interact')}]` })}`,
+    );
     this.root.classList.add('examine');
   }
 
@@ -91,7 +97,7 @@ export class JournalPanel {
     this.mode = 'reading';
     this.section = 'notes';
     this.root.classList.remove('examine');
-    this.render(title, body, fresh ? `Anotado en el diario  ·  ${close}` : close);
+    this.render(title, body, fresh ? `${t('journal.noted')}  ·  ${close}` : close);
   }
 
   /** Abre o cierra el diario. `map` da el mapa descubierto en el momento de dibujarlo. */
@@ -140,16 +146,22 @@ export class JournalPanel {
     const p = this.pages[this.index];
     if (!p) {
       return this.render(
-        'Diario',
-        'Todavía no has leído nada.',
-        `${sectionKeys()} mapa  ·  ${closeDiary()}`,
+        t('journal.title'),
+        t('journal.empty'),
+        `${t('journal.toMap', { keys: sectionKeys() })}  ·  ${closeDiary()}`,
         true,
       );
     }
     this.render(
       p.title,
       p.body,
-      `Página ${this.index + 1} de ${this.pages.length}  ·  run ${p.run}  ·  [${keyLabel('left')}]/[${keyLabel('right')}] pasar  ·  ${sectionKeys()} mapa  ·  ${closeDiary()}`,
+      [
+        t('journal.page', { n: this.index + 1, total: this.pages.length }),
+        t('journal.run', { run: p.run }),
+        t('journal.flip', { keys: `[${keyLabel('left')}]/[${keyLabel('right')}]` }),
+        t('journal.toMap', { keys: sectionKeys() }),
+        closeDiary(),
+      ].join('  ·  '),
       true,
     );
   }
@@ -167,7 +179,9 @@ export class JournalPanel {
     }
     this.show(
       [canvas],
-      `Se dibuja al llegar a un sitio; los trazos, al recorrerlos  ·  ${sectionKeys()} notas  ·  ${closeDiary()}`,
+      [t('journal.mapHelp'), t('journal.toNotes', { keys: sectionKeys() }), closeDiary()].join(
+        '  ·  ',
+      ),
       true,
     );
   }
@@ -188,8 +202,8 @@ export class JournalPanel {
       const bar = document.createElement('div');
       bar.className = 'tabs';
       for (const [id, label] of [
-        ['notes', 'Notas'],
-        ['map', 'Mapa'],
+        ['notes', t('journal.notes')],
+        ['map', t('journal.map')],
       ] as const) {
         bar.append(
           Object.assign(document.createElement('span'), {

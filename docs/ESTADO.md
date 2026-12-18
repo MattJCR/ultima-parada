@@ -19,7 +19,8 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⏸ fuera de la v1 (fase 
 2. ~~Ambiente perturbador~~: **hecho** (abajo), falta jugarlo y oírlo.
 3. **Jugarlo y oírlo** con ratón y altavoces de verdad: es lo único que puede cerrar casi todos los 🟡.
 4. **Probar** en un portátil modesto y en Firefox y Safari.
-5. **Publicar** (itch.io o Cloudflare Pages: **confirmar antes de subir nada**) y allí comprobar HTTPS, Pointer Lock y mando.
+5. **Publicado en GitHub Pages** (2026-12-18, a petición del diseñador): https://mattjcr.github.io/ultima-parada/ (repositorio público https://github.com/MattJCR/ultima-parada, licencia propietaria; `.github/workflows/pages.yml` publica en cada push a `main`). Falta comprobar allí HTTPS, Pointer Lock y mando, y decidir si va también a itch.io.
+6. **Traducción del juego** (en, en-gb, ja, ru; **una tarea por idioma y por sesión**, precedidas de la tarea 0 de infraestructura): reglas y estado en [TRADUCCIONES.md](TRADUCCIONES.md). **Tarea 0 (infraestructura) hecha** (2026-12-18, ver «Traducciones»): el texto del jugador sale de catálogos por idioma, pero solo existe `es`; faltan las tareas por idioma.
 
 **Backlog** (pedido por el usuario): vacío. El último punto, **los trenes por fuera según su metro**, está hecho (2026-12-17; ver «Parque móvil»): falta verlo en movimiento jugando.
 
@@ -160,7 +161,7 @@ Desde el 2026-12-17, 🟡 quiere decir casi siempre lo mismo: está programado y
 | Proyecto y tooling | ✅ |
 | Render PSX | 🟡 (afinar jugando; sin probar en un portátil modesto) |
 | Jugador y entrada | 🟡 (sin probar con ratón ni mando reales) |
-| Run, tiempo y tensión | 🟡 (run de 60 min provisionales; sin medir con jugadores) |
+| Run, tiempo y tensión | 🟡 (run de 60 min, decidido por el diseñador; el ritmo sin medir con jugadores) |
 | Guardado | ✅ |
 | Generación procedural | ✅ (macro y micro) |
 | Mundo, módulos y Blender | 🟡 (tres plantas con plano por estilo, 70 módulos y kit de 164 piezas; la arquitectura sigue siendo de cajas; falta verlo jugando) |
@@ -177,6 +178,7 @@ Desde el 2026-12-17, 🟡 quiere decir casi siempre lo mismo: está programado y
 | Calidad y despliegue | 🟡 (paquete listo y probado en Chrome; sin probar en otros navegadores ni publicar) |
 | Mobiliario con utilidad, electricidad y megafonía con nombre | 🟡 (programado y con tests; falta jugarlo y oírlo) |
 | Ambiente perturbador | 🟡 (programado y con tests; falta jugarlo y oírlo) |
+| Traducciones: infraestructura (tarea 0) | ✅ (catálogo `es`, selector de idioma, texto dibujado parametrizado; faltan los idiomas) |
 
 ## Proyecto y tooling
 
@@ -263,7 +265,8 @@ Simulación en `tools/pacing/model.ts`, no partidas reales: usa los horarios, at
 - ✅ `SaveData` versionado en `localStorage`, ida y vuelta probada, migración preparada
 - ✅ «Continuar» y «Nueva partida» (con semilla opcional y aviso de borrado) en el título. La partida se escribe al terminar una run y al coger llaves, notas o descubrir mapa; una run a medias no se guarda: se vuelve al banco
 - ✅ Persisten las llaves, el diario y el mapa (estaciones descubiertas y conexiones recorridas); se guardan al cogerlas/leerlas/descubrirlas
-- ✅ Ajustes en su propia clave de `localStorage` (`systems/settings.ts`), saneados campo a campo; empezar una partida nueva no los toca
+- ✅ Ajustes en su propia clave de `localStorage` (`systems/settings.ts`), saneados campo a campo; empezar una partida nueva no los toca. El idioma (`Settings.language`) va aquí, no en `SaveData`.
+- ✅ `SAVE_VERSION` 3 (2026-12-18): las entradas del diario pueden llevar `ref` (clave del catálogo + variables) para releerse en el idioma vigente; la migración v2→v3 no cambia nada (las antiguas conservan su texto guardado)
 
 ## Generación procedural (`src/gen`)
 
@@ -587,6 +590,20 @@ Todo el sonido se **sintetiza con Web Audio**: aún no hay ficheros de audio. No
 - 🟡 **Las radios** usan las mismas voces (ver «Ambiente perturbador»): 967 clips en total con los de la megafonía de nombres y salas
 - ✅ Clips en mp3 en lugar de ogg + m4a (vale en todos los navegadores; ver desviaciones)
 
+## Traducciones: infraestructura (`src/i18n`) ✅
+
+Tarea 0 de [TRADUCCIONES.md](TRADUCCIONES.md), hecha el 2026-12-18. El juego en español queda igual (mismos textos y tests); no se traduce nada.
+
+- **Catálogo** (`src/i18n/es/*.ts`, un fichero por zona, reunidos en `es/index.ts`): claves planas con puntos. Una entrada es una cadena, un plural (`{ one, other… }`, por `count` con `Intl.PluralRules`) o una **lista** (variantes que la generación elige por índice: misma longitud en todos los idiomas). `{variable}` en el texto. `src/i18n/catalogs.ts` fija el tipo `Catalog` (las claves de `es`) y registra los idiomas: **un idioma que no tenga las mismas claves no compila**.
+- **API** (`src/i18n/index.ts`): `t(clave, params)`, `td(clave)` para claves armadas al vuelo, `tList`, `resolve(ref, sufijo)`, `stationName(nombre)`, `getLang/setLang/onLangChange`, `AVAILABLE_LANGS`, `detectLang`.
+- **Idioma:** `Settings.language`, por defecto el del navegador (`detectLang`); selector en Opciones; `applySettings()` llama a `setLang`.
+- **Generación:** no cambia con el idioma. Las listas se eligen con los mismos sorteos que antes; el texto se resuelve al mostrarlo. El diario guarda un `MsgRef` (clave + variables, también anidadas) y los nombres de estación se guardan tal como los genera `gen/` (español) y se traducen al mostrar (`name.<nombre>`, las 86 entradas de `names.json`). Un test (`tests/i18n.test.ts`) comprueba con un idioma de pega que las anomalías salen iguales.
+- **Texto dibujado** (`world/drawnText.ts`): `drawnLang()`, `drawnKey()` (la clave de caché lleva el idioma), `secondLine()` (no repite el texto si ya está en el idioma del jugador) y `roomName()`. Placas de puerta: el idioma del metro arriba y el del jugador abajo; cartel de estación, pintadas y mensajes anómalos, en el idioma del jugador. Los textos de `makeArtAtlas` y del panel del Intercambiador salen del catálogo (`art.*`, `landmark.*`).
+- **Megafonía:** el JSON admite, junto a `es`, un campo por idioma (`en`, `en-gb`, `ja`, `ru`) en cada frase; es el subtítulo del jugador (si falta, `es`). `Announcement.es` ahora es `translation` y vale `''` si la estación habla ya el idioma del jugador. Las frases dirigidas al jugador (`address`, `personal`, `readNote`+`readNoteTr`) se dicen en su idioma cuando el JSON las trae todas (`addressLang`), si no en español; las radios (`radio.<id>`, catálogo) y los títulos de las notas, en el de cada idioma con catálogo: **al añadir un idioma, `npm run audio:pa`**.
+- **Lo que se queda como está a propósito:** señalética de cada metro en su idioma (`gen/signLang.ts`, `blueprints.ts`, `adCopy`, rótulos de los costados de los trenes, `modules.ts`), textos de depuración (F1, `?seed=`, errores de validación) y `index.html` (antes de que cargue el JS).
+- **Cambio de idioma en marcha:** lo que se lee desde el catálogo (menús, HUD, diario, avisos) cambia al momento; lo que ya está horneado en una estación (carteles, pintadas, placas) cambia al entrar en la siguiente.
+- **Errata corregida:** «la pase de la Línea 4» → «el pase de la Línea 4» (los nombres de llave llevan su artículo: `key.<id>.the`).
+
 ## UI y menús (`src/ui`)
 
 - ✅ Overlay de depuración (F1): semilla, tensión, reloj, FPS; reloj ±30 s, **viaje directo a un nivel con `1`–`5`** (petición del usuario: repetir la tecla recorre las estaciones de ese nivel, también desde el tren; `0` vuelve al banco; el panel lista las estaciones de cada nivel y lo que hay en la actual: teles, radio, cartel o cuadro, cuerpos, sin luz), interruptores gráficos, `M` silenciar, `P` probar sonidos
@@ -691,7 +708,7 @@ Marcadas aquí porque el GDD no las fija; revisar si no encajan.
 - **Llave de taquilla:** una por run, ocupa casilla y su premio es pequeño (pila y nota): es un motivo para explorar, nunca parte de la cadena.
 - **Salas de control opcionales, una por nivel** (2026-12-17): el GDD las describe sin decir cuántas ni si son obligatorias. No entran en la cadena de llaves, así que ningún puzle nuevo puede bloquear la partida.
 - **La palanca maestra persiste entre runs**; luz y persianas, solo en la run. Es el «cambio permanente en la red» del GDD sin tocar la forma de `SaveData`.
-- **El reloj de pulsera marca de 01:00 a 02:00** (la run de 60 min provisionales), a saltos de 5 minutos.
+- **El reloj de pulsera marca de 01:00 a 02:00** (la run de 60 min), a saltos de 5 minutos.
 
 ## Desviaciones respecto al GDD
 

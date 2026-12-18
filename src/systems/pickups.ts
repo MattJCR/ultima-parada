@@ -3,7 +3,7 @@ import { createPsxMaterial } from '../render/psxMaterial';
 import { keyLabel } from '../core/bindings';
 import type { RunState, SaveData } from '../gen/types';
 import type { LoreEntry, ObjectShape } from '../gen/lore';
-import { ITEM_LABEL } from './access';
+import { t, td } from '../i18n';
 import { addItem, countItem } from './inventory';
 import type { Hud } from '../ui/hud';
 
@@ -89,13 +89,18 @@ export function supplyMesh(item: Supply): THREE.Mesh {
 
 /** Coge la pila o bengala `id`: al inventario y apuntada como recogida en la run. */
 export function takeSupply(run: RunState, hud: Hud, id: string, item: Supply): void {
-  if (!addItem(run, item)) return hud.toast('Inventario lleno');
+  if (!addItem(run, item)) return hud.toast(t('toast.inventoryFull'));
   run.collected.push(id);
-  const name = ITEM_LABEL[item] as string;
   hud.toast(
-    `${name[0]!.toUpperCase()}${name.slice(1)} (${countItem(run, item)}) · [${keyLabel(item)}] para ${item === 'battery' ? 'usarla' : 'encenderla'}`,
+    t(item === 'battery' ? 'pickup.battery' : 'pickup.flare', {
+      name: td(`item.${item}.label`),
+      count: countItem(run, item),
+      key: keyLabel(item),
+    }),
   );
 }
 
 export const lorePrompt = (save: SaveData, lore: LoreEntry): string =>
-  `${save.journal.some((e) => e.id === `lore:${lore.id}`) ? 'Releer' : 'Leer'}: ${lore.title}`;
+  t(save.journal.some((e) => e.id === `lore:${lore.id}`) ? 'pickup.reread' : 'pickup.read', {
+    title: lore.title,
+  });

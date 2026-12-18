@@ -1,4 +1,6 @@
 import { LANG_OF, PLATE_WORDS } from '../gen/signLang';
+import { t } from '../i18n';
+import { roomName, secondLine } from './drawnText';
 import {
   CELL,
   DIR_VEC,
@@ -931,7 +933,7 @@ export function computeStationGeometry(
       z: own.z * CELL + oz * (WALL_T / 2 + 0.02),
       yaw: Math.atan2(ox, oz),
       text: local ?? def.plate,
-      sub: local ? def.plate : undefined,
+      sub: secondLine(local ?? def.plate, roomName(def.type)),
     });
   }
 
@@ -985,7 +987,7 @@ export function computeStationGeometry(
           z: center.z + s * oz * (WALL_T / 2 + 0.02),
           yaw: Math.atan2(s * ox, s * oz),
           text: PLATE_WORDS[lang].service,
-          sub: 'Mantenimiento',
+          sub: secondLine(PLATE_WORDS[lang].service, t('plate.maintenance')),
         });
   }
 
@@ -2106,7 +2108,7 @@ export function computeStationGeometry(
       z: s.z + s.nz * 0.02,
       yaw: Math.atan2(s.nx, s.nz),
       text: PLATE_WORDS[lang].control,
-      sub: `Sector -${station.level}`,
+      sub: secondLine(PLATE_WORDS[lang].control, t('plate.sector', { level: station.level })),
     });
   }
 
@@ -2134,7 +2136,7 @@ export function computeStationGeometry(
       z: cab.site.z + cab.site.nz * (CAB_D + 0.02),
       yaw: Math.atan2(cab.site.nx, cab.site.nz),
       text: 'M-4',
-      sub: 'Mantenimiento',
+      sub: t('plate.maintenance'),
     });
 
   // --- Señales de pared: el directorio del vestíbulo y la «SALIDA» de cada planta de andenes ---

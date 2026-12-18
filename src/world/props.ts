@@ -1,4 +1,5 @@
 import { Random, subSeed } from '../core/prng';
+import type { TextKey } from '../i18n';
 import type { PieceName, Placement } from './kitSpec';
 
 /**
@@ -24,8 +25,8 @@ export interface DoorDef {
   angle: number;
   /** Donde se apunta con la puerta cerrada. */
   aim: Vec;
-  /** «la taquilla», «la nevera»… */
-  label: string;
+  /** Clave del catálogo del nombre con artículo: «la taquilla», «la nevera»… */
+  label: TextKey;
   sound: DoorSound;
   /** Hueco libre detrás de la puerta donde alguien pudo guardar algo (en la pieza). */
   stash?: Vec;
@@ -39,7 +40,7 @@ export interface DrawerDef {
   /** Metros en z local (negativo: hacia atrás). */
   slide: number;
   aim: Vec;
-  label: string;
+  label: TextKey;
 }
 
 export type UseKind =
@@ -75,7 +76,8 @@ export interface UseDef {
   kind: 'use';
   use: UseKind;
   aim: Vec;
-  prompt: string;
+  /** Clave del catálogo de lo que se lee al apuntarlo («Abrir el grifo»). */
+  prompt: TextKey;
   /** De dónde sale el efecto (chorro, humo, luz) o dónde se sienta uno. */
   at?: Vec;
   /** Solo con la puerta nº `behind` de la misma pieza abierta. */
@@ -89,14 +91,14 @@ export type PropDef = DoorDef | DrawerDef | UseDef;
 const use = (
   u: UseKind,
   aim: Vec,
-  prompt: string,
+  prompt: TextKey,
   extra: Partial<Omit<UseDef, 'kind' | 'use' | 'aim' | 'prompt'>> = {},
 ): UseDef => ({ kind: 'use', use: u, aim, prompt, ...extra });
 
 const sit = (x: number, y: number, z: number): UseDef =>
-  use('sit', [x, 0.55, z], 'Sentarse', { at: [x, y, z] });
+  use('sit', [x, 0.55, z], 'prop.prompt.sentarse', { at: [x, y, z] });
 
-const rummage = (aim: Vec, prompt: string): UseDef => use('rummage', aim, prompt);
+const rummage = (aim: Vec, prompt: TextKey): UseDef => use('rummage', aim, prompt);
 
 /** Las ocho taquillas de un bloque: cuatro columnas, dos alturas. */
 const LOCKERS: DoorDef[] = [1.42, 0.52].flatMap((y) =>
@@ -108,7 +110,7 @@ const LOCKERS: DoorDef[] = [1.42, 0.52].flatMap((y) =>
       hinge: [x - 0.17, y, 0.462],
       angle: 1.9,
       aim: [x + 0.08, y, 0.49],
-      label: 'la taquilla',
+      label: 'prop.label.la_taquilla',
       sound: 'metal',
       // Las dos taquillas vacías del bloque (ver `locker_bank` en el kit)
       ...(y > 1 && i === 3 ? { stash: [x, 0.992, 0.3] as Vec } : {}),
@@ -123,7 +125,7 @@ const drawer = (y: number): DrawerDef => ({
   at: [0.52, y, 0.752],
   slide: 0.36,
   aim: [0.52, y, 0.77],
-  label: 'el cajón',
+  label: 'prop.label.el_cajon',
 });
 
 const kitchenDoor = (x: number): DoorDef => ({
@@ -132,7 +134,7 @@ const kitchenDoor = (x: number): DoorDef => ({
   hinge: [x, 0, 0.605],
   angle: 1.8,
   aim: [x + 0.4, 0.55, 0.63],
-  label: 'el armario',
+  label: 'prop.label.el_armario',
   sound: 'metal',
 });
 
@@ -143,7 +145,7 @@ const cabinetDoor = (side: -1 | 1): DoorDef => ({
   mirror: side > 0,
   angle: 2,
   aim: [side * 0.18, 1.05, 0.5],
-  label: 'el armario',
+  label: 'prop.label.el_armario',
   sound: 'metal',
   // En la balda de en medio, entre las cajas y los archivadores
   ...(side > 0 ? { stash: [0.04, 0.934, 0.36] as Vec } : {}),
@@ -151,10 +153,15 @@ const cabinetDoor = (side: -1 | 1): DoorDef => ({
 
 export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
   // --- Agua ---
-  sink: [use('tap', [0, 1, 0.13], 'Abrir el grifo', { at: [0, 0.985, 0.2] })],
-  urinal: [use('urinal', [0, 1.3, 0.1], 'Tirar de la cisterna', { at: [0, 1.15, 0.1] })],
+  sink: [use('tap', [0, 1, 0.13], 'prop.prompt.abrir_el_grifo', { at: [0, 0.985, 0.2] })],
+  urinal: [
+    use('urinal', [0, 1.3, 0.1], 'prop.prompt.tirar_de_la_cisterna', { at: [0, 1.15, 0.1] }),
+  ],
   shower: [
-    use('shower', [0, 1.12, 0.1], 'Abrir la ducha', { at: [0, 1.97, 0.25], tolerance: 1.1 }),
+    use('shower', [0, 1.12, 0.1], 'prop.prompt.abrir_la_ducha', {
+      at: [0, 1.97, 0.25],
+      tolerance: 1.1,
+    }),
   ],
   stall: [
     {
@@ -163,25 +170,33 @@ export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
       hinge: [-0.38, 0, 0.97],
       angle: 1.75,
       aim: [0.2, 1.1, 1.0],
-      label: 'la cabina',
+      label: 'prop.label.la_cabina',
       sound: 'stall',
     },
-    use('flush', [0, 0.95, 0.2], 'Tirar de la cadena', { behind: 0, tolerance: 1.3 }),
+    use('flush', [0, 0.95, 0.2], 'prop.prompt.tirar_de_la_cadena', { behind: 0, tolerance: 1.3 }),
   ],
-  hand_dryer: [use('dryer', [0, 1.25, 0.18], 'Usar el secamanos', { at: [0, 1.06, 0.14] })],
+  hand_dryer: [
+    use('dryer', [0, 1.25, 0.18], 'prop.prompt.usar_el_secamanos', { at: [0, 1.06, 0.14] }),
+  ],
 
   // --- Máquinas ---
-  vending: [use('vend', [0.33, 1.25, 0.79], 'Sacar una bebida', { at: [-0.11, 0.3, 0.8] })],
-  ticket: [use('ticket', [0, 1.2, 0.43], 'Sacar un billete', { at: [0.12, 0.84, 0.49] })],
-  coffee_machine: [use('coffee', [0, 1.34, 0.48], 'Pedir un café', { at: [0, 1.11, 0.5] })],
+  vending: [
+    use('vend', [0.33, 1.25, 0.79], 'prop.prompt.sacar_una_bebida', { at: [-0.11, 0.3, 0.8] }),
+  ],
+  ticket: [
+    use('ticket', [0, 1.2, 0.43], 'prop.prompt.sacar_un_billete', { at: [0.12, 0.84, 0.49] }),
+  ],
+  coffee_machine: [
+    use('coffee', [0, 1.34, 0.48], 'prop.prompt.pedir_un_cafe', { at: [0, 1.11, 0.5] }),
+  ],
 
   // --- Cocina ---
   kitchenette: [
     kitchenDoor(-0.89),
     kitchenDoor(-0.29),
     kitchenDoor(0.31),
-    use('tap', [-0.45, 1.13, 0.2], 'Abrir el grifo', { at: [-0.45, 1.135, 0.27] }),
-    use('kettle', [0.34, 1.04, 0.42], 'Poner la tetera', { at: [0.34, 1.12, 0.33] }),
+    use('tap', [-0.45, 1.13, 0.2], 'prop.prompt.abrir_el_grifo', { at: [-0.45, 1.135, 0.27] }),
+    use('kettle', [0.34, 1.04, 0.42], 'prop.prompt.poner_la_tetera', { at: [0.34, 1.12, 0.33] }),
   ],
   fridge: [
     {
@@ -191,7 +206,7 @@ export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
       mirror: true,
       angle: 1.9,
       aim: [-0.2, 0.8, 0.68],
-      label: 'la nevera',
+      label: 'prop.label.la_nevera',
       sound: 'fridge',
     },
     {
@@ -201,12 +216,12 @@ export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
       mirror: true,
       angle: 1.9,
       aim: [-0.2, 1.42, 0.68],
-      label: 'el congelador',
+      label: 'prop.label.el_congelador',
       sound: 'fridge',
       stash: [0.17, 1.196, 0.4],
     },
     // Un bocadillo en la balda de en medio de algunas neveras
-    use('snack', [0.02, 0.85, 0.46], 'Comer el bocadillo', { behind: 0, tolerance: 1 }),
+    use('snack', [0.02, 0.85, 0.46], 'prop.prompt.comer_el_bocadillo', { behind: 0, tolerance: 1 }),
   ],
 
   // --- Muebles que se abren ---
@@ -219,7 +234,7 @@ export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
       hinge: [-0.395, 1.5, 0.305],
       angle: 1.9,
       aim: [-0.15, 1.45, 0.33],
-      label: 'el botiquín',
+      label: 'prop.label.el_botiquin',
       sound: 'metal',
     },
     {
@@ -229,7 +244,7 @@ export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
       mirror: true,
       angle: 1.9,
       aim: [0.15, 1.45, 0.33],
-      label: 'el botiquín',
+      label: 'prop.label.el_botiquin',
       sound: 'metal',
     },
   ],
@@ -241,7 +256,7 @@ export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
       at: [0, 0, 0],
       slide: -0.2,
       aim: [0, 1.2, -0.13],
-      label: 'la caja',
+      label: 'prop.label.la_caja',
     },
   ],
 
@@ -249,53 +264,75 @@ export const PROPS: Partial<Record<PieceName, readonly PropDef[]>> = {
   bench: [sit(0, 1.16, 0.34)],
   bench_double: [sit(0, 1.16, 0.22)],
   chair: [sit(0, 1.16, 0)],
-  table_chairs: [rummage([0, 0.8, 0], 'Mirar la mesa')],
+  table_chairs: [rummage([0, 0.8, 0], 'prop.prompt.mirar_la_mesa')],
   bed: [sit(0, 1.22, 1.55)],
   bunk: [sit(0, 1.05, 0.5)],
 
   // --- Rebuscar y mirar ---
-  bin: [rummage([0, 0.86, 0.27], 'Rebuscar en la papelera')],
-  shelf: [rummage([0, 1.2, 0.46], 'Registrar las baldas')],
-  crates: [use('knock', [0, 1.2, 0.92], 'Golpear la caja')],
-  luggage_pile: [rummage([0, 0.7, 0.7], 'Revisar las maletas')],
-  toolbench: [rummage([0.2, 0.93, 0.5], 'Revisar las herramientas')],
-  gasmask_rack: [rummage([0, 1.4, 0.2], 'Mirar las máscaras')],
-  mop_cart: [rummage([0, 0.7, 0.5], 'Mirar el carro')],
-  coat_hooks: [rummage([0, 1.35, 0.14], 'Registrar los abrigos')],
-  magazine_rack: [rummage([0, 1.2, 0.3], 'Hojear una revista')],
-  table: [rummage([0, 0.8, 0], 'Mirar la mesa')],
-  counter_ledger: [use('look', [0, 0.06, 0], 'Leer el libro de registro')],
-  counter_papers: [use('look', [0, 0.1, 0], 'Mirar los periódicos')],
-  counter_scale: [use('look', [0, 0.15, 0], 'Mirar la báscula')],
-  counter_jars: [use('look', [0, 0.18, 0], 'Mirar los tarros')],
-  counter_cups: [use('look', [0, 0.1, 0], 'Mirar las tazas')],
+  bin: [rummage([0, 0.86, 0.27], 'prop.prompt.rebuscar_en_la_papelera')],
+  shelf: [rummage([0, 1.2, 0.46], 'prop.prompt.registrar_las_baldas')],
+  crates: [use('knock', [0, 1.2, 0.92], 'prop.prompt.golpear_la_caja')],
+  luggage_pile: [rummage([0, 0.7, 0.7], 'prop.prompt.revisar_las_maletas')],
+  toolbench: [rummage([0.2, 0.93, 0.5], 'prop.prompt.revisar_las_herramientas')],
+  gasmask_rack: [rummage([0, 1.4, 0.2], 'prop.prompt.mirar_las_mascaras')],
+  mop_cart: [rummage([0, 0.7, 0.5], 'prop.prompt.mirar_el_carro')],
+  coat_hooks: [rummage([0, 1.35, 0.14], 'prop.prompt.registrar_los_abrigos')],
+  magazine_rack: [rummage([0, 1.2, 0.3], 'prop.prompt.hojear_una_revista')],
+  table: [rummage([0, 0.8, 0], 'prop.prompt.mirar_la_mesa')],
+  counter_ledger: [use('look', [0, 0.06, 0], 'prop.prompt.leer_el_libro_de_registro')],
+  counter_papers: [use('look', [0, 0.1, 0], 'prop.prompt.mirar_los_periodicos')],
+  counter_scale: [use('look', [0, 0.15, 0], 'prop.prompt.mirar_la_bascula')],
+  counter_jars: [use('look', [0, 0.18, 0], 'prop.prompt.mirar_los_tarros')],
+  counter_cups: [use('look', [0, 0.1, 0], 'prop.prompt.mirar_las_tazas')],
 
   // --- Carteles ---
-  noticeboard: [use('notice', [0, 1.55, 0.06], 'Leer el tablón')],
-  poster: [use('poster', [0, 1.7, 0.06], 'Mirar el cartel')],
-  mapboard: [use('map', [0, 1.65, 0.06], 'Consultar el plano')],
-  hazard_sign: [use('look', [0, 1.66, 0.05], 'Leer la señal')],
-  wall_clock: [use('clock', [0, 2.06, 0.08], 'Mirar la hora')],
+  noticeboard: [use('notice', [0, 1.55, 0.06], 'prop.prompt.leer_el_tablon')],
+  poster: [use('poster', [0, 1.7, 0.06], 'prop.prompt.mirar_el_cartel')],
+  mapboard: [use('map', [0, 1.65, 0.06], 'prop.prompt.consultar_el_plano')],
+  hazard_sign: [use('look', [0, 1.66, 0.05], 'prop.prompt.leer_la_senal')],
+  wall_clock: [use('clock', [0, 2.06, 0.08], 'prop.prompt.mirar_la_hora')],
 
   // --- Instalaciones ---
-  generator: [use('motor', [0.68, 0.8, 0.95], 'Arrancar el grupo', { at: [-0.62, 1.5, 0.3] })],
-  pump: [use('motor', [-0.28, 0.66, 0.72], 'Arrancar la bomba', { at: [-0.56, 0.76, 0.45] })],
-  fan_unit: [use('motor', [0, 0.96, 0.8], 'Arrancar el ventilador', { at: [0.68, 1.6, 0.72] })],
-  winch: [use('motor', [0.52, 0.85, 0.9], 'Arrancar el cabrestante', { at: [0.52, 1.1, 0.6] })],
-  machinery: [use('motor', [-0.2, 1.05, 0.9], 'Poner en marcha', { at: [-0.14, 1.25, 0.87] })],
-  pipes: [use('valve', [-0.7, 1.15, 0.33], 'Girar la llave de paso', { at: [-0.7, 1.2, 0.34] })],
-  relay_rack: [use('relays', [0, 1.1, 0.44], 'Tocar los relés')],
-  console: [use('console', [0, 1.02, 0.66], 'Pulsar los mandos', { at: [0, 1.36, 0.33] })],
-  electric_panel: [use('breakers', [-0.35, 1.4, 0.47], 'Accionar un magnetotérmico')],
-  transformer: [use('highvoltage', [0, 1.2, 0.62], 'Tocar la carcasa', { tolerance: 1 })],
-  battery_rack: [use('highvoltage', [0, 0.85, 0.54], 'Tocar un borne')],
+  generator: [
+    use('motor', [0.68, 0.8, 0.95], 'prop.prompt.arrancar_el_grupo', { at: [-0.62, 1.5, 0.3] }),
+  ],
+  pump: [
+    use('motor', [-0.28, 0.66, 0.72], 'prop.prompt.arrancar_la_bomba', { at: [-0.56, 0.76, 0.45] }),
+  ],
+  fan_unit: [
+    use('motor', [0, 0.96, 0.8], 'prop.prompt.arrancar_el_ventilador', { at: [0.68, 1.6, 0.72] }),
+  ],
+  winch: [
+    use('motor', [0.52, 0.85, 0.9], 'prop.prompt.arrancar_el_cabrestante', {
+      at: [0.52, 1.1, 0.6],
+    }),
+  ],
+  machinery: [
+    use('motor', [-0.2, 1.05, 0.9], 'prop.prompt.poner_en_marcha', { at: [-0.14, 1.25, 0.87] }),
+  ],
+  pipes: [
+    use('valve', [-0.7, 1.15, 0.33], 'prop.prompt.girar_la_llave_de_paso', {
+      at: [-0.7, 1.2, 0.34],
+    }),
+  ],
+  relay_rack: [use('relays', [0, 1.1, 0.44], 'prop.prompt.tocar_los_reles')],
+  console: [
+    use('console', [0, 1.02, 0.66], 'prop.prompt.pulsar_los_mandos', { at: [0, 1.36, 0.33] }),
+  ],
+  electric_panel: [use('breakers', [-0.35, 1.4, 0.47], 'prop.prompt.accionar_un_magnetotermico')],
+  transformer: [
+    use('highvoltage', [0, 1.2, 0.62], 'prop.prompt.tocar_la_carcasa', { tolerance: 1 }),
+  ],
+  battery_rack: [use('highvoltage', [0, 0.85, 0.54], 'prop.prompt.tocar_un_borne')],
   extinguisher: [
-    use('extinguisher', [0, 1.2, 0.14], 'Probar el extintor', { at: [0.08, 1.05, 0.2] }),
+    use('extinguisher', [0, 1.2, 0.14], 'prop.prompt.probar_el_extintor', {
+      at: [0.08, 1.05, 0.2],
+    }),
   ],
 
   // --- Teléfonos ---
-  counter_phone: [use('phone', [-0.08, 0.1, -0.02], 'Descolgar el teléfono')],
-  call_post: [use('intercom', [0, 1.14, 0.1], 'Llamar por el interfono')],
+  counter_phone: [use('phone', [-0.08, 0.1, -0.02], 'prop.prompt.descolgar_el_telefono')],
+  call_post: [use('intercom', [0, 1.14, 0.1], 'prop.prompt.llamar_por_el_interfono')],
 };
 
 /** Un punto local de una pieza colocada, en coordenadas de la estación. */

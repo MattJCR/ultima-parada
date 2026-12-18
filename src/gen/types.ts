@@ -1,5 +1,6 @@
 /** Estructuras de datos clave del GDD (sección "Generación procedural"). */
 
+import type { MsgRef } from '../i18n/format';
 import type { StyleId } from './styles';
 
 export type StationId = string;
@@ -149,7 +150,13 @@ export interface RunState {
 export interface JournalEntry {
   id: string;
   kind: 'note' | 'code' | 'hint';
+  /** Título y texto tal como se leyeron (primera línea = título). */
   text: string;
+  /**
+   * Si la nota es un texto del catálogo (`<clave>.title` y `<clave>.text`), cuál y con qué
+   * variables: así el diario se lee en el idioma vigente y no en el de cuando se apuntó.
+   */
+  ref?: MsgRef;
   runDiscovered: number;
 }
 

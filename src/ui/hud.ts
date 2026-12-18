@@ -4,6 +4,7 @@
  */
 
 import { keyLabel } from '../core/bindings';
+import { t } from '../i18n';
 
 const CSS = /* css */ `
   #crosshair.ready {
@@ -78,7 +79,7 @@ export class Hud {
   }
 
   /** Subtítulo de la megafonía (o de la radio): lo que se dice y, debajo, su traducción. */
-  announce(local: string, es: string, seconds: number, source = 'MEGAFONÍA'): void {
+  announce(local: string, translation: string, seconds: number, source = t('hud.pa')): void {
     const tag = Object.assign(document.createElement('span'), {
       className: 'tag',
       textContent: source,
@@ -86,7 +87,9 @@ export class Hud {
     const line = document.createElement('div');
     line.textContent = local;
     this.pa.replaceChildren(tag, line);
-    if (es) this.pa.append(Object.assign(document.createElement('small'), { textContent: es }));
+    if (translation) {
+      this.pa.append(Object.assign(document.createElement('small'), { textContent: translation }));
+    }
     this.pa.style.opacity = '1';
     this.paLeft = seconds;
   }

@@ -1,6 +1,7 @@
 import { clamp } from '../core/math';
 import type { SaveData } from '../gen/types';
 import { LORE, TRAIN_LORE } from '../gen/lore';
+import { t } from '../i18n';
 
 /**
  * La salida (GDD: «Salida encontrada: final del juego»). Sin cinemática: la pantalla se va a negro,
@@ -42,12 +43,10 @@ export function endingText(save: SaveData, run: number, stations: number): strin
   const found = new Set(save.journal.filter((e) => lore.has(e.id)).map((e) => e.id)).size;
   const visited = Math.min(save.discoveredStations.length, stations);
   return [
-    'Has subido los escalones. Arriba es de noche y no hay nadie.',
-    'Bajo tus pies, muy lejos, llega un tren.',
-    run === 1
-      ? 'Has despertado una sola vez en el banco.'
-      : `Has despertado ${run} veces en el banco.`,
-    `Notas y objetos: ${found} de ${lore.size}`,
-    `Estaciones visitadas: ${visited} de ${stations}`,
+    t('ending.climbed'),
+    t('ending.train'),
+    t('ending.wakes', { count: run }),
+    t('ending.notes', { found, total: lore.size }),
+    t('ending.stations', { visited, total: stations }),
   ];
 }

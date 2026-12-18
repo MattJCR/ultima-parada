@@ -1,4 +1,5 @@
 import type { Edge, ItemId, KeyId, KeyPlacement, Network, RunState, SaveData } from '../gen/types';
+import { t, td, type MsgRef, type TextKey } from '../i18n';
 import { countItem, hasKey } from './inventory';
 
 /**
@@ -7,24 +8,38 @@ import { countItem, hasKey } from './inventory';
  * cadena entera con estas mismas funciones).
  */
 
-export const KEY_LABEL: Record<KeyId, string> = {
-  card_blue: 'tarjeta azul',
-  lever_l2: 'palanca maestra de la Línea 2',
-  pass_l4: 'pase de la Línea 4',
-  card_red: 'tarjeta roja',
-};
+/** Un objeto cuyas propiedades se leen del catálogo en el idioma vigente (`prefix.<clave>`). */
+function labels<K extends string>(ids: readonly K[], text: (id: K) => string): Record<K, string> {
+  const out = {} as Record<K, string>;
+  for (const id of ids) Object.defineProperty(out, id, { enumerable: true, get: () => text(id) });
+  return out;
+}
 
-export const ITEM_LABEL: Record<ItemId, string> = {
-  fuse: 'fusible',
-  battery: 'pila',
-  flare: 'bengala',
-  crank: 'manivela',
-  locker_key: 'llave de taquilla',
-};
+const KEY_IDS: readonly KeyId[] = ['card_blue', 'lever_l2', 'pass_l4', 'card_red'];
+const ITEM_IDS: readonly ItemId[] = ['fuse', 'battery', 'flare', 'crank', 'locker_key'];
+
+/** Nombre de cada tarjeta, pase o palanca («tarjeta azul»). */
+export const KEY_LABEL: Record<KeyId, string> = labels(KEY_IDS, (k) => td(`key.${k}`));
+/** Lo mismo con artículo, para las frases («la tarjeta azul»). */
+export const KEY_THE: Record<KeyId, string> = labels(KEY_IDS, (k) => td(`key.${k}.the`));
+export const ITEM_LABEL: Record<ItemId, string> = labels(ITEM_IDS, (i) => td(`item.${i}.name`));
+/** El nombre de un objeto en el idioma vigente («pila»). */
+export const itemName = (item: ItemId): string => td(`item.${item}.name`);
+/** El plural del nombre de un objeto («fusibles»). */
+export const ITEM_PLURAL: Record<ItemId, string> = labels(ITEM_IDS, (i) => td(`item.${i}.plural`));
 
 export type Access =
   | { ok: true; /** Objetos que se gastan al usarlo. */ consumes?: { item: ItemId; count: number } }
-  | { ok: false; message: string };
+  /** `message` para el aviso; `ref` para apuntarlo en el diario sin fijar el idioma. */
+  | { ok: false; message: string; ref: MsgRef };
+
+/** Un rechazo: el texto de ahora y la referencia al catálogo. */
+function refuse(key: TextKey, params?: MsgRef['params']): Access {
+  return { ok: false, message: t(key, params), ref: { key, params } };
+}
+
+/** «la tarjeta azul» como referencia al catálogo. */
+export const keyRef = (key: KeyId): MsgRef => ({ key: `key.${key}.the` });
 
 /**
  * ¿Puede el jugador coger esta llave? Mira el requisito de la sala donde está.
@@ -37,20 +52,19 @@ export function checkKeyPickup(placement: KeyPlacement, save: SaveData, run: Run
     case 'key':
       return hasKey(save, req.key)
         ? { ok: true }
-        : { ok: false, message: `La puerta está cerrada: hace falta la ${KEY_LABEL[req.key]}` };
+        : refuse('access.doorNeeds', { key: keyRef(req.key) });
     case 'consumable': {
       const have = countItem(run, req.item);
       return have >= req.count
         ? { ok: true, consumes: { item: req.item, count: req.count } }
-        : {
-            ok: false,
-            message: `Sin energía: ${have}/${req.count} ${ITEM_LABEL[req.item]}s colocados`,
-          };
+        : refuse('access.noPower', {
+            have,
+            count: req.count,
+            items: { key: `item.${req.item}.plural` },
+          });
     }
     case 'puzzle':
-      return run.solved.includes(req.puzzle)
-        ? { ok: true }
-        : { ok: false, message: 'El cuadro de mandos sigue desalineado' };
+      return run.solved.includes(req.puzzle) ? { ok: true } : refuse('access.panelMisaligned');
   }
 }
 
@@ -58,10 +72,10 @@ export function checkKeyPickup(placement: KeyPlacement, save: SaveData, run: Run
 export function checkDescend(edge: Edge, net: Network, save: SaveData): Access {
   if (!edge.lock) return { ok: true };
   const lock = net.locks.find((l) => l.id === edge.lock);
-  if (!lock) return { ok: false, message: 'Cerrado' };
+  if (!lock) return refuse('access.closed');
   return hasKey(save, lock.key)
     ? { ok: true }
-    : { ok: false, message: `Cerrado: hace falta la ${KEY_LABEL[lock.key]}` };
+    : refuse('access.closedNeeds', { key: keyRef(lock.key) });
 }
 
 /** Conexión vertical de `from` a `to` (cada paso de nivel comparte candado, así que da igual cuál). */

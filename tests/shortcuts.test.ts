@@ -16,6 +16,7 @@ import type { KeyId, Network } from '../src/gen/types';
 import { mapView, travelExpress } from '../src/systems/map';
 import { shortcutNote } from '../src/systems/shortcuts';
 import { Trip } from '../src/systems/trip';
+import { resolve } from '../src/i18n';
 
 const world = (seed: number): Network => generateWorld(seed).network;
 const ALL: readonly KeyId[] = SHORTCUTS.map((s) => s.key);
@@ -134,11 +135,12 @@ describe('atajos entre niveles', () => {
 
   it('las llaves con atajo dejan un apunte en el diario; las demás no', () => {
     const net = world(42);
-    expect(shortcutNote(net, 'card_blue')!.text).toContain('SERVICIO');
+    expect(resolve(shortcutNote(net, 'card_blue')!.ref, '.text')).toContain('SERVICIO');
     expect(shortcutNote(net, 'card_red')).toBeNull();
     const note = shortcutNote(net, 'pass_l4')!;
     expect(note.id).toBe('shortcut:pass_l4');
-    expect(note.text).toContain('DIRECTO -4');
-    expect(note.text).toContain('Estación Central');
+    const text = resolve(note.ref, '.text');
+    expect(text).toContain('DIRECTO -4');
+    expect(text).toContain('Estación Central');
   });
 });

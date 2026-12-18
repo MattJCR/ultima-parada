@@ -3,7 +3,8 @@ import { getLore, type LoreEntry } from '../gen/lore';
 import type { WagonFind } from '../gen/wagon';
 import type { RunState, SaveData } from '../gen/types';
 import { CAR_WIDTH, type CarGeometry } from '../world/trainCarGeometry';
-import { ITEM_LABEL } from './access';
+import { itemName } from './access';
+import { t } from '../i18n';
 import type { Interactable } from './interaction';
 import { haloMesh, lorePrompt, paperMesh, supplyMesh, takeSupply } from './pickups';
 import type { Hud } from '../ui/hud';
@@ -58,11 +59,11 @@ export function createCarFind(
   object.add(mesh, halo);
 
   const taken = (): boolean => !!supply && ctx.run.collected.includes(find.id);
-  let t = 0;
+  let age = 0;
   const update = (dt: number): void => {
-    t += dt;
+    age += dt;
     object.visible = !taken();
-    halo.position.y = 0.3 + Math.sin(t * 2) * 0.03;
+    halo.position.y = 0.3 + Math.sin(age * 2) * 0.03;
   };
   update(0);
 
@@ -70,7 +71,8 @@ export function createCarFind(
     id: find.id,
     position: new THREE.Vector3(x, BENCH_TOP + 0.12, point.z),
     enabled: () => !taken(),
-    prompt: () => (supply ? `Coger ${ITEM_LABEL[supply]}` : lorePrompt(ctx.save, lore!)),
+    prompt: () =>
+      supply ? t('prompt.take', { item: itemName(supply) }) : lorePrompt(ctx.save, lore!),
     state: () => 'ready',
     use: () => (supply ? takeSupply(ctx.run, ctx.hud, find.id, supply) : ctx.read(lore!)),
     update,

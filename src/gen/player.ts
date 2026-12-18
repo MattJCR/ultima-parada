@@ -10,5 +10,6 @@ export function playerName(worldSeed: number): string {
   return new Random(subSeed(worldSeed, 'player-name')).pick(NAMES.players);
 }
 
-/** Donde los textos dicen «{nombre}». */
-export const withName = (text: string, name: string): string => text.replaceAll('{nombre}', name);
+/** Donde los textos dicen «{name}» (o, en los antiguos, «{nombre}»). */
+export const withName = (text: string, name: string): string =>
+  text.replaceAll('{name}', name).replaceAll('{nombre}', name);

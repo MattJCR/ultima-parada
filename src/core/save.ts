@@ -1,6 +1,6 @@
 import type { SaveData } from '../gen/types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const KEY = 'ultima-parada:save';
 
 export function newSave(worldSeed: number): SaveData {
@@ -33,6 +33,8 @@ export function migrate(raw: unknown): SaveData | null {
   if (data.version === SAVE_VERSION) return data as SaveData;
   // v1 → v2: el mapa necesita `travelledLinks` (las estaciones descubiertas ya existían, vacías).
   if (data.version === 1) return migrate({ ...data, version: 2, travelledLinks: [] });
+  // v2 → v3: las notas pueden llevar `ref` (texto del catálogo); las antiguas siguen con su texto.
+  if (data.version === 2) return migrate({ ...data, version: 3 });
   return null; // versión desconocida: no arriesgar a corromper
 }
 

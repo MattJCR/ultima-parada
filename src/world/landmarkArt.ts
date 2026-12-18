@@ -3,6 +3,7 @@
  * Intercambiador y los mosaicos de la Estación Abandonada.
  */
 import { Random } from '../core/prng';
+import { stationName, t } from '../i18n';
 import { lineWidth, paintText } from './signFont';
 
 export const BOARD_PX = { w: 224, h: 126 } as const;
@@ -53,7 +54,7 @@ export function paintBoard(
   ctx.fillStyle = '#c9bf9c';
   ctx.fillRect(3, 3, w - 6, 16);
   ctx.fillStyle = '#1a1710';
-  centred(ctx, `INTERCAMBIADOR - LÍNEAS DEL NIVEL -${level}`, w / 2, 7);
+  centred(ctx, t('landmark.boardTitle', { level }), w / 2, 7);
 
   const at = boardStops(lines);
   lines.forEach((line, l) => {
@@ -74,7 +75,7 @@ export function paintBoard(
       ctx.fillStyle = stop.here ? '#ff3020' : '#e8e2c8';
       ctx.fillRect(p.x - 1, p.y - 1, 3, 3);
       // Nombres alternos arriba y abajo, para que no se pisen; sin salirse del panel
-      const name = fit(stop.name, Math.min(room, 90));
+      const name = fit(stationName(stop.name), Math.min(room, 90));
       const half = lineWidth(name) / 2;
       const x = Math.min(w - 3 - half, Math.max(15 + half, p.x));
       ctx.fillStyle = stop.here ? '#ff8a70' : '#d6cfae';
@@ -92,7 +93,7 @@ export function paintBoard(
   for (let i = 0; i < 46; i++)
     ctx.fillRect(cx + rng.int(-9, 9), h - 12 + rng.int(-9, 7), rng.int(2, 6), rng.int(1, 4));
   ctx.fillStyle = '#b0281c';
-  const scrawl = 'NINGUNA SUBE';
+  const scrawl = t('landmark.scrawl');
   let x = Math.round(w / 2 - lineWidth(scrawl) / 2) + rng.int(-24, 24);
   for (const ch of scrawl) {
     const y = h - 11 + rng.int(-1, 1);

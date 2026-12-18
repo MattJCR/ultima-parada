@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Random } from '../../core/prng';
+import { t, type Lang } from '../../i18n';
 import { STYLES, type StyleId } from '../../gen/styles';
 import { psxTexture } from '../../render/textures';
 import { paintText, lineWidth } from '../signFont';
@@ -151,8 +152,12 @@ export function makeAdsAtlas(level: number, seed: number): THREE.Texture {
   return crisp(c);
 }
 
-/** El atlas de carteles y rótulos (ver `art.ts`). */
-export function makeArtAtlas(seed: number): THREE.Texture {
+/**
+ * El atlas de carteles y rótulos (ver `art.ts`), con los textos en `lang` (el atlas es de un
+ * trayecto: quien lo guarda lo rehace al cambiar el idioma).
+ */
+export function makeArtAtlas(seed: number, lang?: Lang): THREE.Texture {
+  const say = (key: Parameters<typeof t>[0]): string => t(key, undefined, lang);
   const rng = new Random(seed);
   const [c, ctx] = canvas(ART_W, ART_H);
   const fill = (color: string, x: number, y: number, w: number, h: number): void => {
@@ -161,7 +166,7 @@ export function makeArtAtlas(seed: number): THREE.Texture {
   };
   // Salida
   fill('#14603a', 0, 48, 48, 16);
-  text(ctx, 'SALIDA', 2, 52, '#e8fff0');
+  text(ctx, say('art.exit'), 2, 52, '#e8fff0');
   fill('#e8fff0', 40, 55, 6, 2);
   fill('#e8fff0', 43, 53, 1, 6);
   fill('#e8fff0', 44, 54, 1, 4);
@@ -189,7 +194,7 @@ export function makeArtAtlas(seed: number): THREE.Texture {
   fill('#8a2820', 128, 48, 64, 16);
   fill('#e8e0c8', 129, 49, 62, 1);
   fill('#e8e0c8', 129, 62, 62, 1);
-  centred(ctx, 'CLAUSURADA', 160, 52, '#f0e8d0');
+  centred(ctx, say('art.closed'), 160, 52, '#f0e8d0');
   // Peligro eléctrico
   fill('#e8c020', 192, 48, 16, 16);
   for (const [x, y, w, h] of [
@@ -208,9 +213,9 @@ export function makeArtAtlas(seed: number): THREE.Texture {
   fill('#14161a', 216, 55, 5, 2);
   // Pintadas
   const tags: [number, string, string][] = [
-    [0, 'SUBE', '#e04040'],
-    [64, 'NO BAJES', '#e8e8e0'],
-    [128, 'HOLA?', '#48c0e0'],
+    [0, say('art.up'), '#e04040'],
+    [64, say('art.noDown'), '#e8e8e0'],
+    [128, say('art.hello'), '#48c0e0'],
   ];
   for (const [x, word, color] of tags) {
     for (let i = 0; i < 40; i++) {
@@ -236,7 +241,7 @@ export function makeArtAtlas(seed: number): THREE.Texture {
   // Horario
   fill('#e8e4d8', 224, 64, 32, 48);
   fill('#1a3f8f', 224, 64, 32, 9);
-  centred(ctx, 'LÍNEA', 240, 65, '#ffffff');
+  centred(ctx, say('art.line'), 240, 65, '#ffffff');
   for (let y = 76; y < 110; y += 4) {
     fill('#4a4a48', 227, y, 8, 2);
     fill('#8a8a84', 238, y, rng.int(8, 15), 2);

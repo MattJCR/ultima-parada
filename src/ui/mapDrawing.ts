@@ -1,4 +1,5 @@
 import { Random, subSeed } from '../core/prng';
+import { stationName, t } from '../i18n';
 import type { MapView } from '../systems/map';
 import type { StationId } from '../gen/types';
 import { CAP_H } from '../world/glyphs';
@@ -212,10 +213,9 @@ export function drawMap(
   for (const n of view.nodes) {
     const [x, y] = pos.get(n.id) as [number, number];
     const [first, other] = Number(n.id.split('_')[1]) % 2 === 0 ? [-16, 16] : [16, -16];
-    label(n.name, x, [y + first, y + other, y + first * 1.8, y + other * 1.8], INK);
+    label(stationName(n.name), x, [y + first, y + other, y + first * 1.8, y + other * 1.8], INK);
   }
 
-  if (view.nodes.length === 0)
-    label('Todavía no has dibujado nada.', MAP_W / 2, [MAP_H / 2], FAINT);
+  if (view.nodes.length === 0) label(t('map.empty'), MAP_W / 2, [MAP_H / 2], FAINT);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }

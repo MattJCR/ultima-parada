@@ -1,5 +1,6 @@
 import { clamp, lerp } from '../core/math';
 import type { WakeBench } from '../world/stationGeometry';
+import { tList } from '../i18n';
 
 /**
  * El principio y el final de cada run (GDD, «La run»). Puro (sin Three.js ni DOM): a partir del
@@ -113,24 +114,16 @@ export interface WakeVariant {
   line: string;
 }
 
-const WAKE_LINES = [
-  'Te despiertas en el banco. No recuerdas haberte dormido.',
-  'El mismo banco. La misma hora.',
-  'Otra vez. Las marcas de la pared no estaban tan juntas.',
-  'El banco aún está caliente, como si alguien acabara de levantarse.',
-  'El banco te recuerda la postura.',
-  'Has soñado con un tren que no paraba.',
-  'Te duele la mano con la que escribes.',
-  'Por un momento has creído estar en casa.',
-  'Oyes cerrarse unas puertas. No hay ningún tren.',
-] as const;
+/** Nueve frases en el catálogo (`wake.lines`): el número no depende del idioma. */
+const WAKE_LINE_COUNT = 9;
 
 /** La primera run es la de siempre; las demás van cambiando sin sorteos, por su número. */
 export function wakeVariant(run: number): WakeVariant {
   if (run <= 1) return { mirror: false, sound: null, line: '' };
   // Las primeras frases, en orden; después se repiten desde la quinta
   const i = run - 2;
-  const line = WAKE_LINES[i < WAKE_LINES.length ? i : 4 + ((i - 4) % (WAKE_LINES.length - 4))];
+  const lines = tList('wake.lines');
+  const line = lines[i < WAKE_LINE_COUNT ? i : 4 + ((i - 4) % (WAKE_LINE_COUNT - 4))];
   const sound = run % 3 === 0 ? 'distant-train' : run % 3 === 1 ? 'knock' : null;
   return { mirror: run % 2 === 1, sound, line: line as string };
 }

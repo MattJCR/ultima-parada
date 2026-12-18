@@ -2,7 +2,7 @@
 
 Terror PSX en primera persona, roguelite y en el navegador. Despiertas en un metro vacío y tienes que encontrar la salida a lo largo de muchas runs: cada run reinicia el mundo, pero conservas lo que has aprendido (códigos, rutas, salas de control) y algunos desbloqueos. La ironía: quieres subir a la superficie, pero cada puerta que abres te lleva más abajo. Los trenes vacíos te mueven entre estaciones, la luz se apaga con el reloj y hay algo que te sigue en la oscuridad.
 
-Runs de 60 minutos (provisional; el GDD pide 20). Diseño completo en el GDD (`.md` de esta carpeta). **Jugar:** https://mattjcr.github.io/ultima-parada/
+Cada run dura 60 minutos. Diseño completo en el GDD (`.md` de esta carpeta). **Jugar:** https://mattjcr.github.io/ultima-parada/
 
 ```bash
 npm install

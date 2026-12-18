@@ -4,6 +4,7 @@
  */
 import type { Random } from '../core/prng';
 import { TVS } from '../core/tension';
+import { tList } from '../i18n';
 import { TV, type TvSet, type TvUnit } from '../world/tvs';
 
 export type TvPicture =
@@ -24,13 +25,14 @@ export const TV_PICTURES: Record<number, readonly TvPicture[]> = {
   5: ['sleeper', 'glass', 'close', 'scream', 'smile'],
 };
 
+/** Lo que dice la tele cuando habla: seis mensajes, el mismo número en todos los idiomas. */
 const messages = (name: string): readonly (readonly string[])[] => [
-  [name],
-  ['NO TE', 'DUERMAS'],
-  ['SIGUE', 'DORMIDO'],
-  ['TE VEMOS'],
-  [name, 'DESPIERTA'],
-  ['NO SUBAS'],
+  tList('tv.message.0', { name }),
+  tList('tv.message.1', { name }),
+  tList('tv.message.2', { name }),
+  tList('tv.message.3', { name }),
+  tList('tv.message.4', { name }),
+  tList('tv.message.5', { name }),
 ];
 
 export interface TvInput {

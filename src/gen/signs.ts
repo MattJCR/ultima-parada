@@ -1,4 +1,5 @@
 import { playerName, withName } from './player';
+import { stationName, tList, type ListKey } from '../i18n';
 import { Random, subSeed } from '../core/prng';
 import { SIGNAGE } from '../core/tension';
 import { LANG_OF, SIGN_WORDS, signName, type SignLang } from './signLang';
@@ -80,14 +81,9 @@ export interface Anomaly {
 }
 
 /** Mensajes que se dirigen al jugador (GDD: «cada vez más directamente»). */
-export const SIGN_MESSAGES: readonly (readonly string[])[] = [
-  ['NO HAY SALIDA'],
-  ['SIGUE BAJANDO'],
-  ['TE ESTAMOS', 'ESPERANDO'],
-  ['SIGUES AQUÍ'],
-  ['ÚLTIMA PARADA'],
-  ['{nombre}', 'TE ESPERAN'],
-];
+export const SIGN_MESSAGE_COUNT = 6;
+export const signMessages = (): readonly (readonly string[])[] =>
+  Array.from({ length: SIGN_MESSAGE_COUNT }, (_, i) => tList(`sign.message.${i}` as ListKey));
 
 /** Los carteles van en mayúsculas (con sus tildes, como los de verdad). */
 export const signText = (s: string): string => s.toUpperCase();
@@ -98,7 +94,7 @@ const nameOf = (net: Network, id: StationId, lang: SignLang): string =>
 /** El nombre propio del cartel: en su idioma y, si así no es el del mapa, también ese debajo. */
 function nameLines(lang: SignLang, name: string): SignLine[] {
   const local = signText(signName(lang, name));
-  const map = signText(name);
+  const map = signText(stationName(name));
   return local === map ? [{ text: local }] : [{ text: local }, { text: map, role: 'mapName' }];
 }
 
@@ -226,7 +222,7 @@ function applyAnomaly(
       const lang = LANG_OF[station.style];
       return lines.map((l, i) => {
         if (i === 0) return { ...l, text: signText(signName(lang, other.name)) };
-        return l.role === 'mapName' ? { ...l, text: signText(other.name) } : l;
+        return l.role === 'mapName' ? { ...l, text: signText(stationName(other.name)) } : l;
       });
     }
     case 'level': {
@@ -241,7 +237,7 @@ function applyAnomaly(
       return lines.map((l, i) => (i === at ? { ...l, text: words.level(real + delta) } : l));
     }
     default: {
-      const msg = SIGN_MESSAGES[rng.int(0, SIGN_MESSAGES.length - 1)] as readonly string[];
+      const msg = signMessages()[rng.int(0, SIGN_MESSAGE_COUNT - 1)] as readonly string[];
       const name = playerName(net.worldSeed);
       return msg.map((text) => ({ text: signText(withName(text, name)) }));
     }

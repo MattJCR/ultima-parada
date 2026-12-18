@@ -1,9 +1,9 @@
 import { clamp, easeIn, lerp } from './math';
 
 /**
- * Duración de una run en segundos. El GDD decía 20 minutos; con las estaciones de tres plantas y
- * la Sombra no daba tiempo a jugar (petición del usuario): 60 minutos, a rediseñar cuando esté
- * todo construido.
+ * Duración de una run en segundos: 60 minutos, decidido por el diseñador (el GDD decía 20; con las
+ * estaciones de tres plantas y la Sombra no daba tiempo a jugar). Los valores de fases y tensión
+ * se afinan jugando.
  */
 export const RUN_DURATION = 3600;
 

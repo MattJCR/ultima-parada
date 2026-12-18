@@ -6,6 +6,7 @@ import {
   type Bindings,
 } from '../core/bindings';
 import { defaultAudio } from '../audio/engine';
+import { AVAILABLE_LANGS, detectLang, isAvailable, type Lang } from '../i18n';
 import { defaultGraphics } from '../render/PsxRenderer';
 
 /**
@@ -25,6 +26,8 @@ export const RANGES = {
 } as const;
 
 export interface Settings {
+  /** Idioma del juego: por defecto, el del navegador si hay catálogo (si no, español). */
+  language: Lang;
   video: {
     internalHeight: number;
     jitter: boolean;
@@ -47,6 +50,7 @@ const KEY = 'ultima-parada:settings';
 export function defaultSettings(): Settings {
   const g = defaultGraphics;
   return {
+    language: detectLang(AVAILABLE_LANGS),
     video: {
       internalHeight: g.internalHeight,
       jitter: g.jitter,
@@ -94,7 +98,9 @@ export function sanitizeSettings(raw: unknown): Settings {
   const controls = obj(obj(raw).controls);
   const access = obj(obj(raw).access);
   const height = video.internalHeight as number;
+  const language = obj(raw).language;
   return {
+    language: isAvailable(language as string) ? (language as Lang) : d.language,
     video: {
       internalHeight: (PIXEL_HEIGHTS as readonly number[]).includes(height)
         ? height
