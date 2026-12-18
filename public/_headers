@@ -1,0 +1,9 @@
+# Cabeceras para Cloudflare Pages y Netlify (itch.io las ignora).
+# Lo que lleva hash en el nombre no cambia nunca; lo demás se revalida siempre, para que una
+# versión nueva no se mezcle con audio o modelos viejos.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+/assets/index-*
+  Cache-Control: public, max-age=31536000, immutable

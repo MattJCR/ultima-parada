@@ -1,0 +1,42 @@
+{
+  "name": "ultima-parada",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Última Parada — terror PSX en primera persona con runs de 20 minutos (web)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audio:pa": "node tools/gen-announcements.mjs",
+    "setup:tts": "python tools/setup-tts.py",
+    "art:kit": "node tools/build-kit.mjs",
+    "art:pictures": "node tools/build-kit.mjs tools/blender/pictures.py",
+    "measure:runs": "node tools/measure-runs.mjs",
+    "validate:seeds": "node tools/validate-seeds.mjs",
+    "package": "npm run build && node tools/package-release.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

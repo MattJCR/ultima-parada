@@ -1,0 +1,89 @@
+{
+  "players": ["Alex", "Noa", "Ariel", "René", "Dani", "Cris", "Eli", "Sam"],
+  "anchors": [
+    "Estación Central",
+    "Intercambiador",
+    "Andenes Profundos",
+    "Cocheras",
+    "Estación Abandonada"
+  ],
+  "thematic": [
+    ["Mercado", "Hospital", "Universidad", "Plaza Mayor", "Biblioteca"],
+    ["Cruce Norte", "Cruce Sur", "Pasarela", "Transbordo", "Galería"],
+    ["Andén Hondo", "Cisterna", "Filtración", "Bombeo", "Sumidero"],
+    ["Nave A", "Nave B", "Taller", "Depósito", "Lavadero"],
+    ["Mosaicos", "Vestíbulo Viejo", "Clausurada", "Cripta", "Olvido"]
+  ],
+  "styles": {
+    "us": [
+      "Canal Street",
+      "Atlantic Avenue",
+      "Flushing Avenue",
+      "42nd Street",
+      "Bleecker Street",
+      "Court Square",
+      "Fulton Street",
+      "Dyckman Street"
+    ],
+    "uk": [
+      "Bishops Green",
+      "Albion Road",
+      "Westbourne Park",
+      "Old Street",
+      "Elm Park",
+      "Paddington Yard",
+      "Marylebone Road",
+      "Holloway Road"
+    ],
+    "jp": [
+      "Shin-Machi",
+      "Kita-Senju",
+      "Higashi-Ginza",
+      "Aoyama-Itchome",
+      "Nishi-Waseda",
+      "Minami-Asagaya",
+      "Kudanshita",
+      "Ochanomizu"
+    ],
+    "es": [
+      "Puerta Cerrada",
+      "Plaza de Castilla",
+      "Cuatro Caminos",
+      "Ventas",
+      "Tribunal",
+      "Ríos Rosas",
+      "Antón Martín",
+      "Estrecho"
+    ],
+    "retro": [
+      "Centro Cívico",
+      "Torre Norte",
+      "Polígono Este",
+      "Residencial Sur",
+      "Parque Industrial",
+      "Avenida 70",
+      "Estadio",
+      "Mercado Central"
+    ],
+    "soviet": [
+      "Ploshchad Revolyutsii",
+      "Komsomolskaya",
+      "Kievskaya",
+      "Novoslobodskaya",
+      "Sokolniki",
+      "Prospekt Mira",
+      "Elektrozavodskaya",
+      "Park Pobedy"
+    ],
+    "ww2": [
+      "Refugio 7",
+      "Shelter 14",
+      "Puesto de Socorro",
+      "Sala de Mapas",
+      "Depósito Civil",
+      "Cuarto de Guardia",
+      "Sirena",
+      "Anderson Hall"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+dist
+node_modules
+package-lock.json
+*.md
+tools/.tts-venv
+public/assets/audio/pa/manifest.json
+release

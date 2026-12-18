@@ -1,0 +1,1170 @@
+{
+  "_nota": "Textos de la megafonía. `local` es lo que se dice, en el idioma de la estación y en su escritura; `es` es la traducción del subtítulo. En `strange`, `from` es la fase desde la que puede sonar, `fx` un efecto de voz (slow, echo, stutter) y `alt` la segunda voz. `personal` habla de lo que lleva o ha hecho el jugador (`when`) y `readNote` va seguida del título de la última nota leída. Cambiar un texto exige regenerar los clips: npm run audio:pa",
+  "styles": {
+    "us": {
+      "lang": "en",
+      "service": [
+        {
+          "local": "Stand clear of the closing doors, please.",
+          "es": "Aléjense de las puertas que se cierran, por favor."
+        },
+        {
+          "local": "Please do not lean against the doors.",
+          "es": "Por favor, no se apoyen en las puertas."
+        },
+        {
+          "local": "This is a downtown train. Next stop, the end of the line.",
+          "es": "Tren hacia el centro. Próxima parada: final de línea."
+        },
+        {
+          "local": "Ladies and gentlemen, we are being held momentarily by the train dispatcher.",
+          "es": "Señoras y señores, el jefe de tráfico nos retiene un momento."
+        },
+        { "local": "If you see something, say something.", "es": "Si ve algo, dígalo." },
+        {
+          "local": "Please let the passengers off the train first.",
+          "es": "Dejen salir primero a los pasajeros."
+        },
+        {
+          "local": "There is another train directly behind this one.",
+          "es": "Hay otro tren justo detrás de este."
+        },
+        {
+          "local": "Watch your belongings and stay back from the platform edge.",
+          "es": "Vigilen sus pertenencias y no se acerquen al borde."
+        }
+      ],
+      "strange": [
+        {
+          "from": 0,
+          "local": "We apologize for the delay. We do not know how long it has been.",
+          "es": "Disculpen la demora. No sabemos cuánto ha durado."
+        },
+        {
+          "from": 1,
+          "local": "All passengers are now on board.",
+          "es": "Todos los pasajeros están ya a bordo."
+        },
+        { "from": 1, "local": "Please keep watching the tunnel.", "es": "Sigan mirando el túnel." },
+        {
+          "from": 1,
+          "local": "The next stop is the stop you just left.",
+          "es": "La próxima parada es la que acaban de dejar."
+        },
+        {
+          "from": 1,
+          "fx": "slow",
+          "alt": true,
+          "local": "If you see something, do not say anything. It can hear you.",
+          "es": "Si ve algo, no diga nada. Puede oírle."
+        },
+        {
+          "from": 2,
+          "local": "There is a passenger walking on the tracks. Please do not wave back.",
+          "es": "Hay un pasajero caminando por las vías. No le devuelvan el saludo."
+        },
+        {
+          "from": 2,
+          "alt": true,
+          "local": "This station is closed. It was closed before you arrived.",
+          "es": "Esta estación está cerrada. Ya lo estaba cuando llegaron."
+        },
+        {
+          "from": 2,
+          "fx": "stutter",
+          "local": "Stand clear. Stand clear. Stand clear.",
+          "es": "Apártense. Apártense. Apártense."
+        },
+        {
+          "from": 3,
+          "alt": true,
+          "local": "To the person on the platform. We have your coat.",
+          "es": "A la persona del andén: tenemos su abrigo."
+        },
+        {
+          "from": 3,
+          "fx": "echo",
+          "local": "Do not count the passengers. There is one more than before.",
+          "es": "No cuenten a los pasajeros. Hay uno más que antes."
+        }
+      ],
+      "train": [
+        {
+          "pre": { "local": "The next train to", "es": "El próximo tren a" },
+          "post": { "local": "is now arriving.", "es": "está llegando." }
+        },
+        {
+          "pre": { "local": "There is a train to", "es": "Un tren con destino" },
+          "post": { "local": "approaching the station.", "es": "se acerca a la estación." }
+        }
+      ],
+      "hint": [
+        {
+          "local": "Staff notice. Passage to the lower level is restricted.",
+          "es": "Aviso al personal: el paso al nivel {n} requiere {key}."
+        },
+        {
+          "local": "Dispatcher to all crews. The way down stays locked without authorization.",
+          "es": "Control a las tripulaciones: el paso al nivel {n} sigue cerrado sin {key}."
+        }
+      ]
+    },
+    "uk": {
+      "lang": "en-gb",
+      "service": [
+        {
+          "local": "Mind the gap between the train and the platform.",
+          "es": "Cuidado con el hueco entre el tren y el andén."
+        },
+        {
+          "local": "Please stand behind the yellow line.",
+          "es": "Por favor, esperen detrás de la línea amarilla."
+        },
+        {
+          "local": "Customers are reminded to take all their belongings with them.",
+          "es": "Se recuerda a los clientes que lleven consigo sus pertenencias."
+        },
+        {
+          "local": "Please keep your ticket with you until you leave the station.",
+          "es": "Conserven el billete hasta salir de la estación."
+        },
+        {
+          "local": "There is a good service operating on all other lines.",
+          "es": "El servicio es bueno en todas las demás líneas."
+        },
+        {
+          "local": "Please move right down inside the cars.",
+          "es": "Avancen hacia el interior de los coches."
+        },
+        {
+          "local": "Smoking is not permitted anywhere on the underground.",
+          "es": "Está prohibido fumar en todo el metro."
+        },
+        {
+          "local": "The lift is out of order. Please use the stairs.",
+          "es": "El ascensor está averiado. Usen las escaleras."
+        }
+      ],
+      "strange": [
+        {
+          "from": 0,
+          "local": "We regret to announce severe delays. Some of you have been waiting since nineteen sixty eight.",
+          "es": "Lamentamos graves retrasos. Algunos llevan esperando desde 1968."
+        },
+        {
+          "from": 1,
+          "local": "Passengers are advised that the last train has already departed.",
+          "es": "Se informa de que el último tren ya ha salido."
+        },
+        {
+          "from": 1,
+          "local": "Please do not look into the tunnel.",
+          "es": "Por favor, no miren hacia el túnel."
+        },
+        {
+          "from": 1,
+          "alt": true,
+          "local": "Mind the gap. Something in the gap minds you.",
+          "es": "Cuidado con el hueco. Algo dentro los vigila."
+        },
+        {
+          "from": 2,
+          "fx": "slow",
+          "alt": true,
+          "local": "Inspector Sands, please report to the platform. Inspector Sands. Please.",
+          "es": "Inspector Sands, preséntese en el andén. Inspector Sands. Por favor."
+        },
+        {
+          "from": 2,
+          "local": "This station will be closing shortly. Nobody will be let out.",
+          "es": "Esta estación cerrará en breve. No se dejará salir a nadie."
+        },
+        {
+          "from": 2,
+          "fx": "stutter",
+          "local": "Mind the gap. Mind the gap. Mind the gap.",
+          "es": "Cuidado con el hueco. Cuidado con el hueco. Cuidado con el hueco."
+        },
+        {
+          "from": 3,
+          "local": "Would the passenger who is still breathing please come to the control room.",
+          "es": "El pasajero que aún respira, acuda a la sala de control."
+        },
+        {
+          "from": 3,
+          "fx": "echo",
+          "local": "We have found a child's shoe on the platform. It is still warm.",
+          "es": "Hemos encontrado un zapato de niño en el andén. Aún está caliente."
+        },
+        {
+          "from": 3,
+          "alt": true,
+          "local": "There is no service on this line. There has never been a service on this line.",
+          "es": "No hay servicio en esta línea. Nunca lo ha habido."
+        }
+      ],
+      "train": [
+        {
+          "pre": { "local": "The next train to", "es": "El próximo tren a" },
+          "post": { "local": "will arrive shortly.", "es": "llegará en breve." }
+        },
+        {
+          "pre": { "local": "The train now approaching is for", "es": "El tren que llega va a" },
+          "post": { "local": "only.", "es": "únicamente." }
+        }
+      ],
+      "hint": [
+        {
+          "local": "Staff notice. Passage to the lower level is not permitted.",
+          "es": "Aviso al personal: el paso al nivel {n} requiere {key}."
+        },
+        {
+          "local": "Would station staff please check that the lower gates remain locked.",
+          "es": "Que el personal compruebe el paso al nivel {n}: solo se abre con {key}."
+        }
+      ]
+    },
+    "jp": {
+      "lang": "ja",
+      "service": [
+        {
+          "local": "まもなく電車がまいります。黄色い線の内側までお下がりください。",
+          "es": "En breve llega el tren. Retírense tras la línea amarilla."
+        },
+        { "local": "足元にご注意ください。", "es": "Cuidado con el escalón." },
+        {
+          "local": "ドアが閉まります。ご注意ください。",
+          "es": "Se cierran las puertas. Tengan cuidado."
+        },
+        { "local": "駆け込み乗車はおやめください。", "es": "No entren corriendo en el tren." },
+        { "local": "お忘れ物のないようご注意ください。", "es": "No olviden sus pertenencias." },
+        {
+          "local": "本日もご利用いただき、ありがとうございます。",
+          "es": "Gracias por viajar hoy con nosotros."
+        },
+        {
+          "local": "車内では携帯電話をマナーモードに設定してください。",
+          "es": "Pongan el móvil en silencio dentro del tren."
+        },
+        {
+          "local": "危険ですから、ホームの端を歩かないでください。",
+          "es": "Es peligroso: no caminen por el borde del andén."
+        }
+      ],
+      "strange": [
+        {
+          "from": 0,
+          "local": "お客様にお知らせします。当駅の時計は合っていません。",
+          "es": "Aviso: los relojes de esta estación no van bien."
+        },
+        {
+          "from": 1,
+          "local": "この電車は、どこにも止まりません。",
+          "es": "Este tren no se detiene en ningún sitio."
+        },
+        { "from": 1, "local": "降りる人は、もういません。", "es": "Ya no queda nadie que baje." },
+        {
+          "from": 1,
+          "alt": true,
+          "local": "黄色い線の外側のお客様。戻らなくて結構です。",
+          "es": "Quien esté más allá de la línea amarilla: no hace falta que vuelva."
+        },
+        {
+          "from": 2,
+          "local": "線路に落ちた影は、拾わないでください。",
+          "es": "No recojan las sombras caídas a las vías."
+        },
+        {
+          "from": 2,
+          "fx": "echo",
+          "local": "後ろを振り向かないでください。",
+          "es": "No miren atrás."
+        },
+        {
+          "from": 2,
+          "fx": "slow",
+          "alt": true,
+          "local": "まもなく、きさらぎ駅です。",
+          "es": "En breve, estación de Kisaragi."
+        },
+        {
+          "from": 3,
+          "fx": "stutter",
+          "local": "ドアが閉まります。ドアが閉まります。ドアが。",
+          "es": "Se cierran las puertas. Se cierran las puertas. Las puertas."
+        },
+        {
+          "from": 3,
+          "alt": true,
+          "local": "終点です。終点です。もう帰れません。",
+          "es": "Última parada. Última parada. Ya no pueden volver."
+        },
+        {
+          "from": 3,
+          "fx": "slow",
+          "local": "お客様の中に、生きている方はいらっしゃいますか。",
+          "es": "¿Queda algún viajero con vida?"
+        }
+      ],
+      "train": [
+        {
+          "pre": { "local": "次の電車は、", "es": "El próximo tren con destino" },
+          "post": { "local": "行きです。", "es": "llega ahora." }
+        },
+        {
+          "pre": { "local": "まもなく、", "es": "En breve, el tren con destino" },
+          "post": { "local": "行きの電車がまいります。", "es": "entra en la estación." }
+        }
+      ],
+      "hint": [
+        {
+          "local": "関係者の皆様へ。下の階への通路は、立ち入り禁止です。",
+          "es": "Al personal: el paso al nivel {n} requiere {key}."
+        },
+        {
+          "local": "係員に連絡します。下の階の扉は、施錠してください。",
+          "es": "Al empleado de guardia: el paso al nivel {n} solo se abre con {key}."
+        }
+      ]
+    },
+    "es": {
+      "lang": "es",
+      "service": [
+        { "local": "Atención: el tren se aproxima. Retírense de la línea amarilla.", "es": "" },
+        { "local": "Por favor, dejen salir antes de entrar.", "es": "" },
+        { "local": "Se ruega no apoyarse en las puertas.", "es": "" },
+        {
+          "local": "Al salir, tengan cuidado para no introducir el pie entre coche y andén.",
+          "es": ""
+        },
+        { "local": "Se recuerda que está prohibido fumar en todo el recinto del metro.", "es": "" },
+        { "local": "Conserven su billete hasta la salida.", "es": "" },
+        { "local": "Por su seguridad, no bajen a las vías.", "es": "" },
+        {
+          "local": "La escalera mecánica está fuera de servicio. Disculpen las molestias.",
+          "es": ""
+        }
+      ],
+      "strange": [
+        {
+          "from": 0,
+          "local": "Debido a una incidencia, el tiempo de espera puede ser superior a toda su vida.",
+          "es": ""
+        },
+        {
+          "from": 1,
+          "local": "Se informa a los señores viajeros de que este tren no tiene destino.",
+          "es": ""
+        },
+        { "from": 1, "local": "Les recordamos que nadie baja en la próxima estación.", "es": "" },
+        {
+          "from": 1,
+          "alt": true,
+          "local": "Señor viajero, se ha dejado usted la sombra en el andén.",
+          "es": ""
+        },
+        {
+          "from": 2,
+          "local": "Al salir, tengan cuidado de no introducir el pie entre usted y usted.",
+          "es": ""
+        },
+        {
+          "from": 2,
+          "fx": "echo",
+          "local": "Próxima estación: la anterior. Próxima estación: la anterior.",
+          "es": ""
+        },
+        {
+          "from": 2,
+          "alt": true,
+          "local": "La niña que llora en el vestíbulo no es de nadie. No la acompañen.",
+          "es": ""
+        },
+        { "from": 3, "local": "No se asomen a las vías. Abajo ya hay bastantes.", "es": "" },
+        {
+          "from": 3,
+          "fx": "stutter",
+          "local": "Correspondencia con nada. Correspondencia con nada. Correspondencia.",
+          "es": ""
+        },
+        {
+          "from": 3,
+          "fx": "slow",
+          "alt": true,
+          "local": "Les habla el jefe de estación. Llevo muerto desde mil novecientos sesenta y seis.",
+          "es": ""
+        }
+      ],
+      "train": [
+        {
+          "pre": { "local": "El próximo tren con destino", "es": "" },
+          "post": { "local": "entra en la vía.", "es": "" }
+        },
+        {
+          "pre": { "local": "Efectúa su entrada el tren con destino", "es": "" },
+          "post": { "local": "por el andén central.", "es": "" }
+        }
+      ],
+      "hint": [
+        {
+          "local": "Aviso al personal: el acceso al nivel inferior requiere autorización.",
+          "es": "Aviso: el paso al nivel {n} requiere {key}."
+        },
+        {
+          "local": "Personal de servicio: recuerden echar la llave del paso inferior.",
+          "es": "El paso al nivel {n} está cerrado: hace falta {key}."
+        }
+      ]
+    },
+    "retro": {
+      "lang": "es",
+      "service": [
+        { "local": "Metropolitano le desea un buen viaje.", "es": "" },
+        { "local": "Prohibido fumar en andenes y vagones.", "es": "" },
+        { "local": "Servicio continuo, cada tres minutos.", "es": "" },
+        { "local": "Por favor, tengan preparado el importe exacto.", "es": "" },
+        { "local": "El Metropolitano agradece su colaboración en el ahorro de energía.", "es": "" },
+        { "local": "Visite la Feria del Campo. Abierta durante todo el mes.", "es": "" },
+        {
+          "local": "Se ha encontrado un paraguas. Pueden recogerlo en la oficina del jefe de estación.",
+          "es": ""
+        },
+        { "local": "Rogamos cedan el asiento a las personas mayores.", "es": "" }
+      ],
+      "strange": [
+        {
+          "from": 0,
+          "local": "Se busca a un niño de siete años. Lleva perdido desde mil novecientos setenta y cuatro.",
+          "es": ""
+        },
+        {
+          "from": 1,
+          "local": "Estimados viajeros: el servicio continuo se ha suspendido para siempre.",
+          "es": ""
+        },
+        { "from": 1, "local": "Les recordamos que este metro nunca cierra.", "es": "" },
+        {
+          "from": 1,
+          "alt": true,
+          "local": "El paraguas que se ha encontrado vuelve a estar mojado.",
+          "es": ""
+        },
+        {
+          "from": 2,
+          "fx": "slow",
+          "local": "Señorita Amparo, acuda a megafonía. Señorita Amparo. Es usted la que habla.",
+          "es": ""
+        },
+        {
+          "from": 2,
+          "fx": "echo",
+          "local": "La hora oficial es las tres y diecisiete. Siempre son las tres y diecisiete.",
+          "es": ""
+        },
+        {
+          "from": 2,
+          "alt": true,
+          "local": "Rogamos a quien golpea las paredes desde dentro que guarde silencio.",
+          "es": ""
+        },
+        {
+          "from": 3,
+          "alt": true,
+          "local": "Cinco, cuatro, tres, dos. Falta uno. ¿Dónde está el uno?",
+          "es": ""
+        },
+        {
+          "from": 3,
+          "fx": "stutter",
+          "local": "Gracias por quedarse con nosotros. Gracias por quedarse. Gracias.",
+          "es": ""
+        },
+        {
+          "from": 3,
+          "fx": "slow",
+          "local": "Esta grabación tiene cincuenta años. Aun así, sé que está usted ahí.",
+          "es": ""
+        }
+      ],
+      "train": [
+        {
+          "pre": { "local": "Próximo tren con destino", "es": "" },
+          "post": { "local": "en un momento.", "es": "" }
+        },
+        {
+          "pre": { "local": "Señores viajeros, llega el tren de", "es": "" },
+          "post": { "local": "con parada en todas las estaciones.", "es": "" }
+        }
+      ],
+      "hint": [
+        {
+          "local": "Aviso al personal: el acceso al nivel inferior está restringido.",
+          "es": "Aviso: el paso al nivel {n} requiere {key}."
+        },
+        {
+          "local": "Jefe de estación: la cancela de abajo debe permanecer cerrada.",
+          "es": "La cancela del nivel {n} solo se abre con {key}."
+        }
+      ]
+    },
+    "soviet": {
+      "lang": "ru",
+      "service": [
+        { "local": "Осторожно, двери закрываются.", "es": "Cuidado, se cierran las puertas." },
+        {
+          "local": "Граждане пассажиры, соблюдайте тишину.",
+          "es": "Ciudadanos pasajeros, guarden silencio."
+        },
+        { "local": "Не прислоняться.", "es": "No apoyarse." },
+        {
+          "local": "Уступайте места инвалидам и пожилым людям.",
+          "es": "Cedan el asiento a inválidos y ancianos."
+        },
+        { "local": "Держитесь за поручни.", "es": "Agárrense a los pasamanos." },
+        {
+          "local": "Не заходите за ограничительную линию.",
+          "es": "No pasen la línea de seguridad."
+        },
+        { "local": "Следующая станция конечная.", "es": "Próxima estación: final de trayecto." },
+        {
+          "local": "Метрополитен имени Ленина приветствует вас.",
+          "es": "El metro Lenin les da la bienvenida."
+        }
+      ],
+      "strange": [
+        {
+          "from": 0,
+          "local": "Товарищи, часы на станции идут назад.",
+          "es": "Camaradas, los relojes de la estación van hacia atrás."
+        },
+        {
+          "from": 1,
+          "local": "Поезд идёт в никуда, товарищи.",
+          "es": "El tren no va a ninguna parte, camaradas."
+        },
+        {
+          "from": 1,
+          "local": "Все пассажиры уже в вагоне.",
+          "es": "Todos los pasajeros están ya en el vagón."
+        },
+        {
+          "from": 1,
+          "local": "Гражданин в сером пальто, вас ждут внизу.",
+          "es": "Ciudadano del abrigo gris, le esperan abajo."
+        },
+        {
+          "from": 2,
+          "fx": "echo",
+          "local": "Не смотрите в тоннель. Тоннель смотрит на вас.",
+          "es": "No miren al túnel. El túnel les mira a ustedes."
+        },
+        {
+          "from": 2,
+          "fx": "slow",
+          "local": "Партия помнит каждого, кто не вышел.",
+          "es": "El Partido recuerda a todos los que no salieron."
+        },
+        {
+          "from": 2,
+          "fx": "stutter",
+          "local": "Осторожно, двери не открываются. Двери не открываются.",
+          "es": "Cuidado, las puertas no se abren. Las puertas no se abren."
+        },
+        {
+          "from": 3,
+          "local": "Поиски пропавших пассажиров прекращены.",
+          "es": "Se suspende la búsqueda de los pasajeros desaparecidos."
+        },
+        {
+          "from": 3,
+          "fx": "slow",
+          "local": "Раз, два, три. Раз, два, три. Кто четвёртый?",
+          "es": "Uno, dos, tres. Uno, dos, tres. ¿Quién es el cuarto?"
+        },
+        {
+          "from": 3,
+          "fx": "echo",
+          "local": "Ваш поезд ушёл сорок лет назад.",
+          "es": "Su tren salió hace cuarenta años."
+        }
+      ],
+      "train": [
+        {
+          "pre": { "local": "Следующий поезд до станции", "es": "El próximo tren a la estación" },
+          "post": { "local": "прибывает.", "es": "está llegando." }
+        },
+        {
+          "pre": {
+            "local": "На первый путь прибывает поезд до станции",
+            "es": "Entra en la vía uno el tren a"
+          },
+          "post": { "local": "Отойдите от края платформы.", "es": "Apártense del borde del andén." }
+        }
+      ],
+      "hint": [
+        {
+          "local": "Внимание, персонал. Проход вниз разрешён только по пропуску.",
+          "es": "Atención, personal: el paso al nivel {n} requiere {key}."
+        },
+        {
+          "local": "Дежурному по станции. Ворота нижнего уровня держать закрытыми.",
+          "es": "Jefe de guardia: la puerta al nivel {n} sigue cerrada sin {key}."
+        }
+      ]
+    },
+    "ww2": {
+      "lang": "en-gb",
+      "service": [
+        {
+          "local": "Air raid warning. Proceed calmly to the shelters.",
+          "es": "Alerta aérea. Diríjanse con calma a los refugios."
+        },
+        {
+          "local": "Lights out. Keep the children quiet.",
+          "es": "Apaguen las luces. Mantengan callados a los niños."
+        },
+        {
+          "local": "Mind the blackout. Stay behind the line.",
+          "es": "Atentos al apagón. Permanezcan tras la línea."
+        },
+        {
+          "local": "Tea is now being served in the canteen.",
+          "es": "Se está sirviendo té en la cantina."
+        },
+        {
+          "local": "Bunks are allocated by ticket only.",
+          "es": "Las literas se asignan solo con vale."
+        },
+        {
+          "local": "Please keep the gangways clear at all times.",
+          "es": "Mantengan siempre libres los pasillos."
+        },
+        {
+          "local": "Gas masks must be carried at all times.",
+          "es": "Lleven siempre la máscara antigás."
+        },
+        {
+          "local": "The all clear will sound when it is safe to leave.",
+          "es": "Sonará la señal de fin de alerta cuando puedan salir."
+        }
+      ],
+      "strange": [
+        {
+          "from": 0,
+          "alt": true,
+          "local": "Would the owner of the small suitcase on bunk forty please wake up.",
+          "es": "El dueño de la maletita de la litera 40, despierte, por favor."
+        },
+        {
+          "from": 1,
+          "fx": "slow",
+          "local": "All clear. All clear. There is no all clear.",
+          "es": "Fin de la alerta. Fin de la alerta. No hay fin de la alerta."
+        },
+        {
+          "from": 1,
+          "local": "The shelter is full. Keep coming down.",
+          "es": "El refugio está lleno. Sigan bajando."
+        },
+        {
+          "from": 1,
+          "alt": true,
+          "local": "Please do not wake the sleepers. They have been asleep since forty one.",
+          "es": "No despierten a los que duermen. Duermen desde el cuarenta y uno."
+        },
+        {
+          "from": 2,
+          "alt": true,
+          "local": "The bombing stopped years ago. Stay where you are.",
+          "es": "Los bombardeos acabaron hace años. Quédense donde están."
+        },
+        {
+          "from": 2,
+          "fx": "echo",
+          "local": "Listen. That is not the bombs.",
+          "es": "Escuchen. Eso no son las bombas."
+        },
+        {
+          "from": 2,
+          "local": "Warden to all shelterers. Count your children again.",
+          "es": "Que todos vuelvan a contar a sus hijos."
+        },
+        {
+          "from": 3,
+          "fx": "stutter",
+          "alt": true,
+          "local": "Someone is knocking on the blast door. From the inside. From the inside.",
+          "es": "Alguien llama a la puerta blindada. Desde dentro. Desde dentro."
+        },
+        {
+          "from": 3,
+          "fx": "echo",
+          "local": "Your name is on the list. Your name is on the list.",
+          "es": "Su nombre está en la lista. Su nombre está en la lista."
+        },
+        {
+          "from": 3,
+          "fx": "slow",
+          "alt": true,
+          "local": "We are sealing the doors now. God help whoever is still walking.",
+          "es": "Vamos a sellar las puertas. Que Dios ayude a quien siga caminando."
+        }
+      ],
+      "train": [
+        {
+          "pre": { "local": "Evacuation train to", "es": "Tren de evacuación a" },
+          "post": { "local": "boarding now.", "es": "embarcando ahora." }
+        },
+        {
+          "pre": { "local": "Special service to", "es": "Servicio especial a" },
+          "post": { "local": "approaching. Stand back.", "es": "entrando. Atrás." }
+        }
+      ],
+      "hint": [
+        {
+          "local": "Warden's notice. The way down is for authorised persons only.",
+          "es": "Aviso: el paso al nivel {n} requiere {key}."
+        },
+        {
+          "local": "Wardens, see that the lower door stays shut.",
+          "es": "Vigilantes: la puerta del nivel {n} solo se abre con {key}."
+        }
+      ]
+    }
+  },
+  "personal": [
+    {
+      "from": 2,
+      "when": "battery",
+      "local": "Lleva pilas en el bolsillo. Se oyen chocar cuando anda."
+    },
+    { "from": 3, "when": "battery", "local": "Guarde bien esas pilas. No son para la linterna." },
+    { "from": 2, "when": "flare", "local": "Esa bengala no es suya. Alguien la estará buscando." },
+    {
+      "from": 3,
+      "when": "flare",
+      "local": "No encienda la bengala. No le va a gustar lo que alumbre."
+    },
+    { "from": 2, "when": "fuse", "local": "Viajero, los fusibles que lleva están contados." },
+    {
+      "from": 2,
+      "when": "card_blue",
+      "local": "La tarjeta azul tiene un nombre escrito. No lo lea."
+    },
+    {
+      "from": 3,
+      "when": "lever_l2",
+      "local": "Ha movido las agujas. Ahora todos los trenes saben dónde está."
+    },
+    { "from": 3, "when": "pass_l4", "local": "Ese pase caducó con su dueño. Ahora es usted." },
+    { "from": 3, "when": "card_red", "local": "La tarjeta roja está caliente, ¿verdad?" },
+    { "from": 2, "when": "dim", "local": "Se le está acabando la luz. Nosotros podemos esperar." },
+    {
+      "from": 2,
+      "when": "drink",
+      "local": "El café de esa máquina llevaba mucho tiempo esperándole."
+    },
+    { "from": 3, "when": "veteran", "local": "Cada vez tarda menos en levantarse del banco." }
+  ],
+  "readNote": "Viajero, no debería haber leído esto.",
+  "summons": {
+    "en": {
+      "call": "Paging {nombre}.",
+      "rooms": {
+        "restrooms": "Please report to the restrooms.",
+        "station_office": "Please report to the dispatcher's office.",
+        "waiting_room": "Please report to the waiting room.",
+        "cafe": "Please report to the coffee shop.",
+        "kiosk": "Please report to the newsstand.",
+        "lost_property": "Please report to lost property.",
+        "luggage": "Please report to the baggage room.",
+        "infirmary": "Please report to first aid.",
+        "police": "Please report to the transit police.",
+        "janitor": "Please report to the janitor's closet.",
+        "crew_room": "Please report to the crew room.",
+        "break_room": "Please report to the staff room.",
+        "lockers": "Please report to the locker room.",
+        "relay_room": "Please report to the relay room.",
+        "storage": "Please report to the storeroom.",
+        "comms_room": "Please report to the communications room.",
+        "electrical": "Please report to the electrical room.",
+        "substation": "Please report to the substation.",
+        "battery_room": "Please report to the battery room.",
+        "ventilation": "Please report to the fan room.",
+        "pump_room": "Please report to the pump room.",
+        "generator": "Please report to the generator room.",
+        "lift_machine": "Please report to the elevator machine room.",
+        "workshop": "Please report to the workshop.",
+        "dormitory": "Please report to the sleeping quarters.",
+        "civil_defense": "Please report to civil defense."
+      }
+    },
+    "en-gb": {
+      "call": "Calling passenger {nombre}.",
+      "rooms": {
+        "restrooms": "Please make your way to the toilets.",
+        "station_office": "Please make your way to the station master's office.",
+        "waiting_room": "Please make your way to the waiting room.",
+        "cafe": "Please make your way to the canteen.",
+        "kiosk": "Please make your way to the kiosk.",
+        "lost_property": "Please make your way to lost property.",
+        "luggage": "Please make your way to left luggage.",
+        "infirmary": "Please make your way to the first aid post.",
+        "police": "Please make your way to the warden's post.",
+        "janitor": "Please make your way to the cleaning cupboard.",
+        "crew_room": "Please make your way to the crew room.",
+        "break_room": "Please make your way to the mess room.",
+        "lockers": "Please make your way to the wash room.",
+        "relay_room": "Please make your way to the relay room.",
+        "storage": "Please make your way to the stores.",
+        "comms_room": "Please make your way to the signals office.",
+        "electrical": "Please make your way to the switch room.",
+        "substation": "Please make your way to the substation.",
+        "battery_room": "Please make your way to the battery room.",
+        "ventilation": "Please make your way to the fan room.",
+        "pump_room": "Please make your way to the pump room.",
+        "generator": "Please make your way to the generator room.",
+        "lift_machine": "Please make your way to the lift machinery.",
+        "workshop": "Please make your way to the workshop.",
+        "dormitory": "Please make your way to the dormitory.",
+        "civil_defense": "Please make your way to civil defence."
+      }
+    },
+    "es": {
+      "call": "Atención, {nombre}.",
+      "rooms": {
+        "restrooms": "Acuda a los aseos, por favor.",
+        "station_office": "Acuda al despacho del jefe de estación, por favor.",
+        "waiting_room": "Acuda a la sala de espera, por favor.",
+        "cafe": "Acuda a la cafetería, por favor.",
+        "kiosk": "Acuda al quiosco, por favor.",
+        "lost_property": "Acuda a objetos perdidos, por favor.",
+        "luggage": "Acuda a la consigna, por favor.",
+        "infirmary": "Acuda a la enfermería, por favor.",
+        "police": "Acuda al puesto de policía, por favor.",
+        "janitor": "Acuda al cuarto de limpieza, por favor.",
+        "crew_room": "Acuda al cuarto de conductores, por favor.",
+        "break_room": "Acuda a la sala de personal, por favor.",
+        "lockers": "Acuda a los vestuarios, por favor.",
+        "relay_room": "Acuda a enclavamientos, por favor.",
+        "storage": "Acuda al almacén, por favor.",
+        "comms_room": "Acuda a la sala de comunicaciones, por favor.",
+        "electrical": "Acuda al cuadro eléctrico, por favor.",
+        "substation": "Acuda a la sala de alta tensión, por favor.",
+        "battery_room": "Acuda a la sala de baterías, por favor.",
+        "ventilation": "Acuda a ventilación, por favor.",
+        "pump_room": "Acuda a la sala de bombas, por favor.",
+        "generator": "Acuda al grupo electrógeno, por favor.",
+        "lift_machine": "Acuda a la sala de maquinaria, por favor.",
+        "workshop": "Acuda al taller, por favor.",
+        "dormitory": "Acuda al dormitorio, por favor.",
+        "civil_defense": "Acuda a defensa civil, por favor."
+      }
+    },
+    "ja": {
+      "call": "お客様の{nombre}様。",
+      "rooms": {
+        "restrooms": "お手洗いまでお越しください。",
+        "station_office": "駅長室までお越しください。",
+        "waiting_room": "待合室までお越しください。",
+        "cafe": "喫茶室までお越しください。",
+        "kiosk": "売店までお越しください。",
+        "lost_property": "忘れ物取扱所までお越しください。",
+        "luggage": "手荷物預かり所までお越しください。",
+        "infirmary": "医務室までお越しください。",
+        "police": "鉄道警察までお越しください。",
+        "janitor": "清掃用具室までお越しください。",
+        "crew_room": "乗務員室までお越しください。",
+        "break_room": "休憩室までお越しください。",
+        "lockers": "更衣室までお越しください。",
+        "relay_room": "継電器室までお越しください。",
+        "storage": "倉庫までお越しください。",
+        "comms_room": "通信室までお越しください。",
+        "electrical": "配電室までお越しください。",
+        "substation": "変電室までお越しください。",
+        "battery_room": "蓄電池室までお越しください。",
+        "ventilation": "換気室までお越しください。",
+        "pump_room": "ポンプ室までお越しください。",
+        "generator": "発電機室までお越しください。",
+        "lift_machine": "機械室までお越しください。",
+        "workshop": "作業室までお越しください。",
+        "dormitory": "仮眠室までお越しください。",
+        "civil_defense": "防災室までお越しください。"
+      }
+    },
+    "ru": {
+      "call": "Пассажир {nombre}!",
+      "rooms": {
+        "restrooms": "Вас ожидают в туалете.",
+        "station_office": "Вас ожидают у дежурного по станции.",
+        "waiting_room": "Вас ожидают в зале ожидания.",
+        "cafe": "Вас ожидают в буфете.",
+        "kiosk": "Вас ожидают у киоска.",
+        "lost_property": "Вас ожидают в столе находок.",
+        "luggage": "Вас ожидают в камере хранения.",
+        "infirmary": "Вас ожидают в медпункте.",
+        "police": "Вас ожидают в комнате милиции.",
+        "janitor": "Вас ожидают в подсобке уборщиков.",
+        "crew_room": "Вас ожидают в комнате машинистов.",
+        "break_room": "Вас ожидают в комнате отдыха.",
+        "lockers": "Вас ожидают в раздевалке.",
+        "relay_room": "Вас ожидают в релейной.",
+        "storage": "Вас ожидают на складе.",
+        "comms_room": "Вас ожидают в узле связи.",
+        "electrical": "Вас ожидают в электрощитовой.",
+        "substation": "Вас ожидают на подстанции.",
+        "battery_room": "Вас ожидают в аккумуляторной.",
+        "ventilation": "Вас ожидают в венткамере.",
+        "pump_room": "Вас ожидают в насосной.",
+        "generator": "Вас ожидают в генераторной.",
+        "lift_machine": "Вас ожидают в машинном отделении.",
+        "workshop": "Вас ожидают в мастерской.",
+        "dormitory": "Вас ожидают в спальном отсеке.",
+        "civil_defense": "Вас ожидают в штабе гражданской обороны."
+      }
+    }
+  },
+  "address": [
+    { "from": 2, "local": "{nombre}. Le estamos esperando." },
+    { "from": 2, "local": "{nombre}, ha vuelto a quedarse dormido." },
+    { "from": 3, "local": "{nombre}, no mire atrás." },
+    { "from": 3, "local": "{nombre}, ya hemos avisado a su casa." },
+    { "from": 4, "local": "{nombre}. {nombre}. {nombre}." },
+    { "from": 2, "local": "¿Me oye? Sí, usted." },
+    { "from": 2, "local": "Ya ha pasado antes por aquí." },
+    { "from": 2, "local": "No corra. Se le oye." },
+    { "from": 2, "local": "Esa linterna no le va a durar." },
+    { "from": 2, "local": "Viajero, ha olvidado algo en el banco." },
+    { "from": 3, "local": "Viajero, se le espera en el andén." },
+    { "from": 3, "local": "Le estamos viendo. Siga bajando." },
+    { "from": 3, "local": "Su billete caducó hace mucho tiempo." },
+    { "from": 3, "local": "No se baje en esta estación. No es la suya." },
+    { "from": 3, "local": "Gire la cabeza despacio." },
+    { "from": 3, "local": "Hay alguien sentado en su banco." },
+    { "from": 3, "local": "Ese no era su tren." },
+    { "from": 3, "local": "Deje de contar las puertas. No van a coincidir." },
+    { "from": 3, "local": "Su madre ha preguntado por usted. Hace ya muchos años." },
+    { "from": 3, "local": "Siéntese. Le hemos guardado el sitio." },
+    { "from": 4, "local": "Última parada. Usted ya lo sabe." },
+    { "from": 4, "local": "Quédese. Ya casi es la hora." },
+    { "from": 4, "local": "Todos le esperamos abajo." },
+    { "from": 4, "local": "No hay salida. Nunca la hubo." },
+    { "from": 4, "local": "Ya no recuerda cómo ha entrado, ¿verdad?" },
+    { "from": 4, "local": "Respire más flojo. Le está buscando." },
+    { "from": 4, "local": "Usted fue el revisor. Usted cerró las puertas." },
+    { "from": 4, "local": "Cuando apague la linterna, no estará solo." },
+    { "from": 4, "local": "Gracias por volver. Otra vez." }
+  ],
+  "car": {
+    "en": {
+      "next": {
+        "local": "Next station:",
+        "es": "Próxima estación:"
+      },
+      "service": [
+        {
+          "local": "Please hold on to the handrail.",
+          "es": "Sujétese a las barras, por favor."
+        },
+        {
+          "local": "Please offer your seat to those who need it.",
+          "es": "Cedan el asiento a quien lo necesite."
+        },
+        {
+          "local": "Please take all your belongings with you.",
+          "es": "No olviden sus pertenencias."
+        }
+      ],
+      "strange": [
+        {
+          "from": 1,
+          "local": "Please remain seated until it has passed.",
+          "es": "Se ruega permanecer sentado hasta que haya pasado."
+        },
+        {
+          "from": 1,
+          "local": "Someone is standing in the next car. They have no ticket.",
+          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete."
+        },
+        {
+          "from": 2,
+          "local": "Do not look through the door at the end of the car.",
+          "es": "No mire por la puerta del final del vagón."
+        },
+        {
+          "from": 3,
+          "local": "This train does not stop where you think it does.",
+          "es": "Este tren no se detiene donde usted cree."
+        }
+      ]
+    },
+    "en-gb": {
+      "next": {
+        "local": "The next station is",
+        "es": "Próxima estación:"
+      },
+      "service": [
+        {
+          "local": "Please hold on to the rail.",
+          "es": "Sujétese a las barras, por favor."
+        },
+        {
+          "local": "Please give up your seat if someone needs it.",
+          "es": "Cedan el asiento a quien lo necesite."
+        },
+        {
+          "local": "Please remember to take your luggage with you.",
+          "es": "No olviden sus pertenencias."
+        }
+      ],
+      "strange": [
+        {
+          "from": 1,
+          "local": "Kindly remain seated until it has gone past.",
+          "es": "Se ruega permanecer sentado hasta que haya pasado."
+        },
+        {
+          "from": 1,
+          "local": "There is someone standing in the next carriage. They have no ticket.",
+          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete."
+        },
+        {
+          "from": 2,
+          "local": "Please do not look through the door at the end of the carriage.",
+          "es": "No mire por la puerta del final del vagón."
+        },
+        {
+          "from": 3,
+          "local": "This train does not call where you believe it does.",
+          "es": "Este tren no se detiene donde usted cree."
+        }
+      ]
+    },
+    "es": {
+      "next": {
+        "local": "Próxima estación:",
+        "es": "Próxima estación:"
+      },
+      "service": [
+        {
+          "local": "Sujétese a las barras, por favor.",
+          "es": "Sujétese a las barras, por favor."
+        },
+        {
+          "local": "Cedan el asiento a quien lo necesite.",
+          "es": "Cedan el asiento a quien lo necesite."
+        },
+        {
+          "local": "No olviden sus pertenencias.",
+          "es": "No olviden sus pertenencias."
+        }
+      ],
+      "strange": [
+        {
+          "from": 1,
+          "local": "Se ruega permanecer sentado hasta que haya pasado.",
+          "es": "Se ruega permanecer sentado hasta que haya pasado."
+        },
+        {
+          "from": 1,
+          "local": "Hay alguien de pie en el vagón de al lado. No lleva billete.",
+          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete."
+        },
+        {
+          "from": 2,
+          "local": "No mire por la puerta del final del vagón.",
+          "es": "No mire por la puerta del final del vagón."
+        },
+        {
+          "from": 3,
+          "local": "Este tren no se detiene donde usted cree.",
+          "es": "Este tren no se detiene donde usted cree."
+        }
+      ]
+    },
+    "ja": {
+      "next": {
+        "local": "次の駅は、",
+        "es": "Próxima estación:"
+      },
+      "service": [
+        {
+          "local": "手すりにおつかまりください。",
+          "es": "Sujétese a las barras, por favor."
+        },
+        {
+          "local": "席を必要とするお客様にお譲りください。",
+          "es": "Cedan el asiento a quien lo necesite."
+        },
+        {
+          "local": "お忘れ物のないようご注意ください。",
+          "es": "No olviden sus pertenencias."
+        }
+      ],
+      "strange": [
+        {
+          "from": 1,
+          "local": "通り過ぎるまで、座ったままでお待ちください。",
+          "es": "Se ruega permanecer sentado hasta que haya pasado."
+        },
+        {
+          "from": 1,
+          "local": "隣の車両に誰か立っています。切符を持っていません。",
+          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete."
+        },
+        {
+          "from": 2,
+          "local": "車両の奥のドアを覗かないでください。",
+          "es": "No mire por la puerta del final del vagón."
+        },
+        {
+          "from": 3,
+          "local": "この電車は、あなたが思っている場所には停まりません。",
+          "es": "Este tren no se detiene donde usted cree."
+        }
+      ]
+    },
+    "ru": {
+      "next": {
+        "local": "Следующая станция:",
+        "es": "Próxima estación:"
+      },
+      "service": [
+        {
+          "local": "Держитесь за поручни.",
+          "es": "Sujétese a las barras, por favor."
+        },
+        {
+          "local": "Уступайте места тем, кто в них нуждается.",
+          "es": "Cedan el asiento a quien lo necesite."
+        },
+        {
+          "local": "Не забывайте свои вещи.",
+          "es": "No olviden sus pertenencias."
+        }
+      ],
+      "strange": [
+        {
+          "from": 1,
+          "local": "Не вставайте, пока это не пройдёт мимо.",
+          "es": "Se ruega permanecer sentado hasta que haya pasado."
+        },
+        {
+          "from": 1,
+          "local": "В соседнем вагоне кто-то стоит. У него нет билета.",
+          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete."
+        },
+        {
+          "from": 2,
+          "local": "Не смотрите в дверь в конце вагона.",
+          "es": "No mire por la puerta del final del vagón."
+        },
+        {
+          "from": 3,
+          "local": "Этот поезд останавливается не там, где вы думаете.",
+          "es": "Este tren no se detiene donde usted cree."
+        }
+      ]
+    }
+  }
+}
