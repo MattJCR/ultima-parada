@@ -1427,8 +1427,6 @@ async function boot(): Promise<void> {
     const room = summons.called;
     const event = summons.update(dt, station.id, at);
     if (event === 'entered' && room) {
-      // En la Calma todavía no hay nadie
-      if (runPhase(runs.run.elapsed) < 1) return hud.toast(t('toast.nobodyThere'), 5);
       if (stalker.figure) return summons.awaitExit(station.id, room);
       stalker.hunt(shadowFrame(dt, false), geometry.standing, routeThrough(geometry));
     } else if (event === 'left') {
@@ -1633,7 +1631,9 @@ async function boot(): Promise<void> {
       closing !== null ||
       pa.busy ||
       now < paUntil;
-    if (current && input.locked && !ended && wake === null && summons.due(dt, !paQuiet))
+    // Sin llamadas en la Calma: todavía no hay nadie que acuda
+    const calling = runPhase(runs.run.elapsed) >= 1;
+    if (current && input.locked && !ended && wake === null && summons.due(dt, !paQuiet, calling))
       void callByName();
     else if (announcer.tick(dt, paPhase, paQuiet)) void announce(paPhase);
 

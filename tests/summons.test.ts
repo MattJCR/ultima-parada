@@ -31,6 +31,15 @@ describe('la llamada por tu nombre', () => {
     expect(quiet.due(1, true)).toBe(true);
   });
 
+  it('en la Calma ni se llama ni corre la cuenta: la primera llamada llega después', () => {
+    const s = new Summons(new Random(3));
+    for (let k = 0; k < 600; k++) expect(s.due(1, true, false)).toBe(false);
+    let t = 0;
+    while (!s.due(1, true, true)) t++;
+    expect(t).toBeGreaterThanOrEqual(SUMMONS.early[0] - 1);
+    expect(t).toBeLessThanOrEqual(SUMMONS.early[1]);
+  });
+
   it('acudir a tiempo cuenta; tarde, ya no', () => {
     const s = new Summons(new Random(1));
     s.call('a', ROOM);

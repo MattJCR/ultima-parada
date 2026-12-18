@@ -109,7 +109,6 @@ export const interact = {
   'status.flashlight': 'Linterna: {percent} %',
   'status.energized': 'energizado',
   'status.sated': 'saciado',
-  'toast.nobodyThere': 'No hay nadie. Te estaban esperando',
   'prompt.getUp': 'Levantarse ya',
   'boot.failed':
     'No se ha podido arrancar el juego. Hace falta un navegador reciente con WebGL 2 y WebAssembly activados.',

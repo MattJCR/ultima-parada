@@ -61,8 +61,13 @@ export class Summons {
     return this.pending?.room ?? null;
   }
 
-  /** Cuenta atrás; `true` cuando toca llamar y se puede hablar. */
-  due(dt: number, canSpeak: boolean): boolean {
+  /**
+   * Cuenta atrás; `true` cuando toca llamar y se puede hablar. Con `active` a `false` (la Calma:
+   * aún no hay nadie que acuda) ni se llama ni corre la cuenta, así que la primera llamada llega
+   * `early` segundos después de que acabe.
+   */
+  due(dt: number, canSpeak: boolean, active = true): boolean {
+    if (!active) return false;
     this.next -= dt;
     if (this.next > 0 || !canSpeak || this.pending || this.waiting) return false;
     this.next = this.rng.range(...SUMMONS.every);

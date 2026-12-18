@@ -108,7 +108,6 @@ export const interact = {
   'status.flashlight': '懐中電灯:{percent}%',
   'status.energized': '活力',
   'status.sated': '満腹',
-  'toast.nobodyThere': '誰もいない。待たれていたのだ',
   'prompt.getUp': 'もう起きる',
   'boot.failed':
     'ゲームを起動できませんでした。WebGL 2 と WebAssembly が有効な、新しいブラウザが必要です。',
