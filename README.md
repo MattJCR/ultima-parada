@@ -1,6 +1,8 @@
 # Última Parada
 
-Terror PSX en primera persona con runs de 60 minutos (provisional; el GDD pide 20), en el navegador. Diseño completo en el GDD (`.md` de esta carpeta).
+Terror PSX en primera persona, roguelite y en el navegador. Despiertas en un metro vacío y tienes que encontrar la salida a lo largo de muchas runs: cada run reinicia el mundo, pero conservas lo que has aprendido (códigos, rutas, salas de control) y algunos desbloqueos. La ironía: quieres subir a la superficie, pero cada puerta que abres te lleva más abajo. Los trenes vacíos te mueven entre estaciones, la luz se apaga con el reloj y hay algo que te sigue en la oscuridad.
+
+Runs de 60 minutos (provisional; el GDD pide 20). Diseño completo en el GDD (`.md` de esta carpeta). **Jugar:** https://mattjcr.github.io/ultima-parada/
 
 ```bash
 npm install
@@ -13,7 +15,7 @@ Requiere Node ≥ 22.12.
 
 ## Controles
 
-Ratón para mirar y clic para capturarlo · WASD · Shift correr · C agacharse · E interactuar · F linterna · R pila · Q bengala · M diario y mapa · Tab inventario · X reloj. Las teclas se reasignan en Opciones; también funciona con mando. F1 abre la depuración.
+Ratón para mirar y clic para capturarlo · WASD · Shift correr · C agacharse · E interactuar · F linterna · R pila · Q bengala · M diario y mapa · Tab inventario · X reloj. Las teclas se reasignan en Opciones; también funciona con mando. La depuración (F1, `?seed=`, `?station=`) solo existe con `npm run dev`.
 
 ## Comprobaciones y herramientas
 
