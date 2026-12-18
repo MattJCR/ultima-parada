@@ -8,7 +8,11 @@ import {
   DRAG_FROM,
   DRAG_TO,
   GRIP_AT,
+  HIT_AT,
+  WALK_FROM,
   REACH_AT,
+  ROLLED_AT,
+  STRIDE,
   SHOVE_AT,
   SWAP_AT,
   TURN_AT,
@@ -89,25 +93,57 @@ describe('la salida: cinemática', () => {
     expect(near.camera!.u - near.shadow!.u).toBeLessThan(1.1);
   });
 
-  it('te agarra del hombro, miras la mano y luego su cara, y te empuja: sin cortes a negro', () => {
-    expect(endingFrame(REACH_AT - 0.1).grip).toBe(0);
-    expect(endingFrame(GRIP_AT).grip).toBeGreaterThan(0.8);
-    expect(endingFrame(SHOVE_AT - 0.05).grip).toBe(1);
-    // Mirando la mano: la cabeza gira a un lado y baja; después vuelve a su cara
-    const hand = endingFrame(GRIP_AT + 1.1).camera!;
-    const face = endingFrame(SHOVE_AT - 0.05).camera!;
-    expect(hand.pitch).toBeLessThan(face.pitch - 0.4);
-    expect(Math.abs(hand.yaw - Math.PI)).toBeGreaterThan(0.5);
-    expect(Math.abs(face.yaw - Math.PI)).toBeLessThan(0.1);
-    // Suelta el hombro mientras caes
-    expect(endingFrame(SHOVE_AT + 1).grip).toBe(0);
-    // Del agarre al arrastre nunca se va a negro del todo: la caída se ve
+  it('te atrapa con un tirón (sin enseñar la mano) y te echa hacia atrás sin cortes a negro', () => {
+    // Antes del tirón, quieto ante ella; con el tirón, la cabeza se echa atrás y el cuerpo se tuerce
+    const before = endingFrame(GRIP_AT - 0.05).camera!;
+    const pulled = endingFrame(GRIP_AT + 0.05).camera!;
+    expect(pulled.pitch).toBeGreaterThan(before.pitch + 0.05);
+    expect(Math.abs(pulled.roll)).toBeGreaterThan(Math.abs(before.roll) + 0.05);
+    expect(pulled.u).toBe(before.u);
+    // Y se recupera antes del empujón: nada de mirar la mano ni de quedarse torcido
+    const calm = endingFrame(SHOVE_AT - 0.01).camera!;
+    expect(Math.abs(calm.yaw - Math.PI)).toBeLessThan(0.02);
+    expect(Math.abs(calm.pitch - before.pitch)).toBeLessThan(0.03);
+    // Del tirón al arrastre nunca se va a negro del todo: la caída se ve
     for (const { t, f } of frames())
-      if (t > GRIP_AT && t < DRAG_TO - 1.4) expect(f.fade).toBeLessThan(0.7);
-    // Y cae de espaldas: la cabeza se echa atrás y los ojos bajan
+      if (t > GRIP_AT + 0.2 && t < DRAG_TO - 1.4) expect(f.fade).toBeLessThan(0.7);
+    // Cae de espaldas: la cabeza se echa atrás y los ojos bajan
     const lying = endingFrame(DRAG_FROM - 0.2).camera!;
     expect(lying.pitch).toBeGreaterThan(0.9);
     expect(lying.eye).toBeLessThan(0.5);
+  });
+
+  it('cada sonido cae en el fotograma de lo que lo hace', () => {
+    const at = (sound: string, from = 0): number =>
+      ENDING_CUES.find((c) => c.sound === sound && c.at >= from)!.at;
+    // El tirón: el golpe y la tela salen en el mismo instante en que la cámara cede
+    expect(ENDING_CUES.filter((c) => c.at === GRIP_AT).map((c) => c.sound)).toEqual(
+      expect.arrayContaining(['shadow-grab', 'coat-rustle']),
+    );
+    // La espalda da contra el escalón cuando la cámara ya está abajo
+    expect(at('body-fall')).toBe(HIT_AT);
+    expect(endingFrame(HIT_AT).camera!.eye).toBeLessThan(0.6);
+    expect(endingFrame(HIT_AT - 0.4).camera!.eye).toBeGreaterThan(0.6);
+    // Cada paso suena cuando el pie toca: la cámara está en lo más bajo de la zancada
+    for (const cue of ENDING_CUES.filter(
+      (c) => c.sound === 'footstep-concrete' && c.at <= WALK_TO,
+    )) {
+      if (!Number.isInteger(Math.round(((cue.at - WALK_FROM) / STRIDE) * 1000) / 1000)) continue; // los de detrás
+      const here = endingFrame(cue.at).camera!.eye;
+      expect(here).toBeLessThanOrEqual(endingFrame(cue.at + STRIDE / 2).camera!.eye);
+    }
+    // El corazón se corta al atraparte, y no vuelve hasta el final
+    const beats = ENDING_CUES.filter((c) => c.sound === 'heartbeat').map((c) => c.at);
+    expect(beats.filter((b) => b > GRIP_AT - 0.2 && b < DRAG_TO)).toEqual([]);
+    expect(beats.length).toBeGreaterThan(6);
+    // Cada roce de ropa del arrastre cae cuando un escalón te pasa por debajo: la cabeza, en lo más hondo
+    const scrapes = ENDING_CUES.filter((c) => c.sound === 'coat-rustle' && c.at > ROLLED_AT + 0.3);
+    expect(scrapes.length).toBeGreaterThan(10);
+    for (const { at: when } of scrapes) {
+      const dip = endingFrame(when).camera!.eye;
+      expect(dip).toBeLessThanOrEqual(endingFrame(when - 0.12).camera!.eye + 1e-6);
+      expect(dip).toBeLessThanOrEqual(endingFrame(when + 0.12).camera!.eye + 1e-6);
+    }
   });
 
   it('te arrastra hacia dentro, despacio y suave, hasta cruzar el rellano', () => {

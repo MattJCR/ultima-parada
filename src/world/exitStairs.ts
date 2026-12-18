@@ -89,8 +89,6 @@ export interface ExitStairs {
   setTubes(levels: readonly number[]): void;
   /** Brillo de la abertura de arriba (0..1). */
   setExit(level: number): void;
-  /** El hombro y el brazo del jugador (un abrigo oscuro), que solo se ven si baja la mirada. */
-  setShoulder(at: THREE.Vector3 | null): void;
   dispose(): void;
 }
 
@@ -398,18 +396,6 @@ export function buildExitStairs(): ExitStairs {
   cold.position.set(0, topY + 1.4, -(end - 1));
   root.add(cold);
 
-  // --- El jugador: un hombro y un brazo de abrigo, para que la mano de la Sombra agarre algo ---
-  const sleeve = own(createPsxMaterial({ color: 0x2b303b }));
-  const body = new THREE.Group();
-  const top = new THREE.Mesh(own(new THREE.BoxGeometry(0.2, 0.12, 0.3)), sleeve);
-  top.position.set(0.0, -0.06, 0);
-  const arm = new THREE.Mesh(own(new THREE.BoxGeometry(0.1, 0.45, 0.12)), sleeve);
-  arm.position.set(-0.07, -0.29, 0.03);
-  arm.rotation.z = 0.12;
-  body.add(top, arm);
-  body.visible = false;
-  root.add(body);
-
   const world = (u: number, y: number, x = 0): THREE.Vector3 =>
     new THREE.Vector3(EXIT_ORIGIN.x + x, EXIT_ORIGIN.y + y, EXIT_ORIGIN.z - u);
 
@@ -421,10 +407,6 @@ export function buildExitStairs(): ExitStairs {
         tubeMats[i]?.color.copy(tubeLight).multiplyScalar(level);
         if (lights[i]) lights[i].intensity = 1.5 * level;
       });
-    },
-    setShoulder(at) {
-      body.visible = at !== null;
-      if (at) body.position.set(at.x - EXIT_ORIGIN.x, at.y - EXIT_ORIGIN.y, at.z - EXIT_ORIGIN.z);
     },
     setExit(level) {
       glowMat.color.setScalar(level);

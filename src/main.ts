@@ -281,8 +281,6 @@ async function boot(): Promise<void> {
   /** Estática que pone la cinemática del final. */
   let endingFx = 0;
   const credits = createCredits();
-  /** Dónde está el hombro del jugador en el final, para la mano de la Sombra. */
-  const shoulder = new THREE.Vector3();
   /** Depuración: el final se queda quieto en un instante, para mirarlo con calma. */
   let endingHeld = false;
 
@@ -1855,21 +1853,13 @@ async function boot(): Promise<void> {
           player.camera.position.copy(exitScene.world(c.u, cameraHeight(c.u, c.eye)));
           player.camera.rotation.set(c.pitch, c.yaw, c.roll, 'YXZ');
         }
-        // Su hombro, que sigue a la cámara; solo hasta que lo suelta
-        if (c) {
-          shoulder.set(
-            player.camera.position.x - 0.2,
-            player.camera.position.y - 0.2 - 0.12 * clamp(c.pitch, 0, 1),
-            player.camera.position.z + 0.1,
-          );
-        }
-        exitScene.setShoulder(c && frame.grip > 0.001 ? shoulder : null);
         const shadow = frame.shadow;
         shadowFigure.object.visible = shadow !== null;
         if (shadow && c) {
           const at = exitScene.world(shadow.u, stairY(shadow.u));
           shadowFigure.object.position.copy(at);
-          const cues = shadowFigure.update({
+          // Sus gestos no suenan aquí: todo lo que se oye sale de `ENDING_CUES`, atado a la imagen
+          shadowFigure.update({
             dt,
             stress: shadow.catching === null ? 0.7 : 1,
             distance: c.u - shadow.u,
@@ -1877,10 +1867,7 @@ async function boot(): Promise<void> {
             seen: true,
             walking: shadow.walking,
             catching: shadow.catching,
-            // Su mano busca tu hombro (el derecho: el cuerpo mira escalera abajo) y lo sigue al caer
-            grip: frame.grip > 0.001 ? { target: shoulder, weight: frame.grip } : undefined,
           });
-          for (const cue of cues) audio.shadowCue(cue, { x: at.x, y: at.y + 1.9, z: at.z });
         }
       }
       if (ending >= ENDING_SECONDS) {
