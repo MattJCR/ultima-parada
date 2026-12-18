@@ -8,7 +8,7 @@ Three.js + TypeScript + Vite · Rapier (`@dimforge/rapier3d-compat`) · Vitest �
 Blender → `.glb`: kit de piezas de arte (`public/assets/models/kit.glb`); la arquitectura de las estaciones se genera con cajas.
 
 ## Comandos
-- `npm run dev` — servidor de desarrollo (`?seed=1234` fuerza una partida nueva con esa semilla y entra sin pasar por el título)
+- `npm run dev` — servidor de desarrollo (`?seed=1234` fuerza una partida nueva con esa semilla y entra sin pasar por el título; `?ending=ja` enseña el final en ese idioma)
 - `npm test` · `npm run lint` · `npm run typecheck` · `npm run format` · `npm run build`
 - `npm run package` — build + `release/*.zip` para itch.io; guía de despliegue en `docs/DESPLIEGUE.md`. La versión publicada **no tiene depuración** (F1, `?seed=` y `?station=` solo con `npm run dev`)
 - `npm run audio:pa` — regenera los clips de voz de la megafonía (voces neuronales locales + ffmpeg; la primera vez, `npm run setup:tts`); **obligatorio al cambiar `gen/announcementTexts.json`, `gen/nameReadings.json` o `gen/names.json`** (un test lo exige)

@@ -93,7 +93,7 @@ import { createShadowFigure } from './world/shadowFigure';
 import { hasProgress, newSave, writeSave } from './core/save';
 import { setBindings } from './core/bindings';
 import { loadSettings, writeSettings } from './systems/settings';
-import { getLang, resolve, setLang, t, tList, type MsgRef } from './i18n';
+import { getLang, isAvailable, resolve, setLang, t, tList, type MsgRef } from './i18n';
 import { Menu } from './ui/menu';
 import { WatchFace } from './ui/watchFace';
 import { watchTime } from './systems/watch';
@@ -156,7 +156,9 @@ async function boot(): Promise<void> {
   const debugAllowed = import.meta.env.DEV;
   const urlSeed = debugAllowed ? params.get('seed') : null;
   const urlStation = debugAllowed ? params.get('station') : null;
-  const direct = urlSeed !== null || urlStation !== null;
+  // ?ending=ja (o es, en, en-gb), con ,18 para empezar en el segundo 18: la muestra del final
+  const urlEnding = debugAllowed ? params.get('ending') : null;
+  const direct = urlSeed !== null || urlStation !== null || urlEnding !== null;
   const runs = new RunManager(urlSeed !== null ? Number(urlSeed) >>> 0 : undefined);
   const net = runs.network;
 
@@ -194,6 +196,10 @@ async function boot(): Promise<void> {
   announcer.reset(runs.run.runSeed);
   // --- Ajustes y menús ---
   const settings = loadSettings();
+  if (urlEnding !== null) {
+    const [lang] = urlEnding.split(',');
+    if (lang && isAvailable(lang)) settings.language = lang; // solo esta carga: no se guarda
+  }
   // El interfaz escribe con la fuente de píxeles, al tamaño del píxel con el que se pinta el juego
   const rescaleUi = installPixelFont(() => psx.settings.internalHeight);
   /** Lleva los ajustes a todo lo que los usa. */
@@ -1251,6 +1257,21 @@ async function boot(): Promise<void> {
   loadStation(urlStation ?? net.startStation, urlStation ? 'hall' : 'start');
   // Con parámetros de depuración se entra ya de pie
   if (!direct) wake = { t: 0 };
+  if (urlEnding !== null) {
+    // Muestra del final (solo desarrollo): sin ratón capturado, con el primer clic para que suene
+    Object.defineProperty(input, 'locked', { get: () => true });
+    const from = Number(urlEnding.split(',')[1] ?? 0) || 0;
+    hint.classList.remove('hidden');
+    hint.textContent = `[debug] ${getLang()} · clic o tecla para empezar el final`;
+    const go = (): void => {
+      window.removeEventListener('pointerdown', go);
+      window.removeEventListener('keydown', go);
+      hint.classList.add('hidden');
+      beginEnding(from);
+    };
+    window.addEventListener('pointerdown', go);
+    window.addEventListener('keydown', go);
+  }
 
   runs.onRunEnd = () => {
     // Fin de run: de vuelta al banco; el inventario normal y la batería se reinician.
