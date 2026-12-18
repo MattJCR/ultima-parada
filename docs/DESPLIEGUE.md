@@ -40,7 +40,7 @@ npm run package     # compila (tsc + vite build) y crea release/ultima-parada-<v
 
 ### GitHub Pages
 
-Servir `dist/` desde la rama o la acción de Pages. `base: './'` evita tocar la configuración; `_headers` no se aplica.
+Activo en https://mattjcr.github.io/ultima-parada/ (repositorio público). `.github/workflows/pages.yml` compila (`npm run build`) y publica `dist/` en cada push a `main`; también se puede lanzar a mano desde la pestaña Actions. `base: './'` evita tocar la configuración; `_headers` no se aplica (GitHub pone su propia caché de ~10 min).
 
 ## Antes de subir
 
