@@ -3,10 +3,13 @@ import { newSave } from '../src/core/save';
 import { SOUND_NAMES } from '../src/audio/synth';
 import { LORE } from '../src/gen/lore';
 import {
-  BLACK_UNTIL,
   ENDING_CUES,
   ENDING_SECONDS,
-  GRAB_AT,
+  DRAG_FROM,
+  DRAG_TO,
+  GRIP_AT,
+  REACH_AT,
+  SHOVE_AT,
   SWAP_AT,
   TURN_AT,
   U_START,
@@ -58,10 +61,10 @@ describe('la salida: cinemática', () => {
     expect(U_STOP).toBeLessThan(LENGTH * 0.6);
     expect(endingFrame(SWAP_AT + 0.5).camera?.u).toBeCloseTo(U_START, 1);
     expect(endingFrame(WALK_TO + 0.5).camera?.u).toBeCloseTo(U_STOP, 3);
-    // Sube sin retroceder ni dar saltos, hasta que la cogen
+    // Sube sin retroceder ni dar saltos, hasta que la empujan
     let before = -Infinity;
     for (const { t, f } of frames()) {
-      if (t < SWAP_AT || t >= GRAB_AT) continue;
+      if (t < SWAP_AT || t >= SHOVE_AT) continue;
       const u = f.camera!.u;
       expect(u).toBeGreaterThanOrEqual(before);
       if (before > -Infinity) expect(u - before).toBeLessThan(0.1);
@@ -69,41 +72,71 @@ describe('la salida: cinemática', () => {
     }
   });
 
-  it('la Sombra aparece detrás al girarse, siempre por debajo, y te alcanza', () => {
+  it('la Sombra aparece detrás al girarse, siempre por debajo, y llega hasta ti', () => {
     expect(endingFrame(TURN_AT - 0.5).shadow).toBeNull();
-    let reached = false;
     for (const { t, f } of frames()) {
       if (!f.shadow || !f.camera) continue;
       expect(t).toBeGreaterThanOrEqual(TURN_AT);
       expect(f.shadow.u).toBeLessThan(f.camera.u);
       // Siempre sobre algún escalón o rellano
       expect(stairY(f.shadow.u)).toBeGreaterThanOrEqual(0);
-      if (f.shadow.catching !== null) {
-        expect(t).toBeGreaterThan(GRAB_AT - 0.1);
-        reached = true;
-      }
     }
-    expect(reached).toBe(true);
-    // Te coge: corte a negro, y de ahí a la escalera arrastrada
-    expect(endingFrame(GRAB_AT + 0.2).fade).toBe(1);
-    expect(endingFrame(BLACK_UNTIL - 0.01).fade).toBe(1);
-    expect(endingFrame(BLACK_UNTIL + 0.4).fade).toBeLessThan(1);
+    // Se le dobla encima al empujarte, no antes
+    expect(endingFrame(SHOVE_AT - 0.1).shadow?.catching).toBeNull();
+    expect(endingFrame(SHOVE_AT + 0.2).shadow?.catching).toBeCloseTo(0.2, 5);
+    // Llega a una distancia de brazo
+    const near = endingFrame(REACH_AT);
+    expect(near.camera!.u - near.shadow!.u).toBeLessThan(1.1);
   });
 
-  it('te arrastra hacia dentro: de vuelta escalera abajo, hasta cruzar el rellano', () => {
-    let before = Infinity;
+  it('te agarra del hombro, miras la mano y luego su cara, y te empuja: sin cortes a negro', () => {
+    expect(endingFrame(REACH_AT - 0.1).grip).toBe(0);
+    expect(endingFrame(GRIP_AT).grip).toBeGreaterThan(0.8);
+    expect(endingFrame(SHOVE_AT - 0.05).grip).toBe(1);
+    // Mirando la mano: la cabeza gira a un lado y baja; después vuelve a su cara
+    const hand = endingFrame(GRIP_AT + 1.1).camera!;
+    const face = endingFrame(SHOVE_AT - 0.05).camera!;
+    expect(hand.pitch).toBeLessThan(face.pitch - 0.4);
+    expect(Math.abs(hand.yaw - Math.PI)).toBeGreaterThan(0.5);
+    expect(Math.abs(face.yaw - Math.PI)).toBeLessThan(0.1);
+    // Suelta el hombro mientras caes
+    expect(endingFrame(SHOVE_AT + 1).grip).toBe(0);
+    // Del agarre al arrastre nunca se va a negro del todo: la caída se ve
+    for (const { t, f } of frames())
+      if (t > GRIP_AT && t < DRAG_TO - 1.4) expect(f.fade).toBeLessThan(0.7);
+    // Y cae de espaldas: la cabeza se echa atrás y los ojos bajan
+    const lying = endingFrame(DRAG_FROM - 0.2).camera!;
+    expect(lying.pitch).toBeGreaterThan(0.9);
+    expect(lying.eye).toBeLessThan(0.5);
+  });
+
+  it('te arrastra hacia dentro, despacio y suave, hasta cruzar el rellano', () => {
     let lowest = Infinity;
-    for (const { t, f } of frames()) {
-      if (t < BLACK_UNTIL || !f.camera) continue;
-      expect(f.shadow).toBeNull();
-      expect(f.camera.u).toBeLessThanOrEqual(before + 1e-9);
-      before = f.camera.u;
-      lowest = Math.min(lowest, f.camera.u);
-      // Tumbada: los ojos casi a ras de suelo
-      expect(f.camera.eye).toBeLessThan(0.4);
+    let top = 0;
+    let spin = 0;
+    let previous = endingFrame(DRAG_FROM).camera!;
+    for (let t = DRAG_FROM + 0.02; t <= DRAG_TO; t += 0.02) {
+      const c = endingFrame(t).camera!;
+      // Nunca da la vuelta atrás, y ni un metro por segundo de más
+      expect(c.u).toBeLessThanOrEqual(previous.u + 1e-9);
+      top = Math.max(top, (previous.u - c.u) / 0.02);
+      // Ni gira la cámara a lo loco: radianes por segundo, en cualquiera de los tres ejes
+      spin = Math.max(
+        spin,
+        Math.abs(c.yaw - previous.yaw) / 0.02,
+        Math.abs(c.pitch - previous.pitch) / 0.02,
+        Math.abs(c.roll - previous.roll) / 0.02,
+      );
+      lowest = Math.min(lowest, c.u);
+      expect(c.eye).toBeLessThan(0.5);
+      previous = c;
     }
+    expect(top).toBeLessThan(2.1);
+    expect(spin).toBeLessThan(2.6);
     expect(lowest).toBeLessThan(0);
     expect(lowest).toBeGreaterThan(-LANDING_BELOW);
+    // Para entonces ya no hay Sombra a la vista: mira escalera arriba, hacia la luz
+    expect(endingFrame(DRAG_TO - 1).camera!.yaw).toBeCloseTo(0, 5);
   });
 
   it('los tubos se apagan uno tras otro y el de abajo el último', () => {
@@ -114,7 +147,8 @@ describe('la salida: cinemática', () => {
     expect(at(14.5)[0]).toBe(1);
     expect(at(14.5)[1]).toBeLessThan(0.1);
     expect(at(14.5)[2]).toBeLessThan(0.1);
-    expect(at(22)[0]).toBeLessThan(0.1);
+    expect(at(25)[0]).toBe(1);
+    expect(at(DRAG_TO + 0.5)[0]).toBeLessThan(0.1);
   });
 
   it('la cámara va sobre la rampa, a la altura de los ojos', () => {

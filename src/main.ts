@@ -281,6 +281,10 @@ async function boot(): Promise<void> {
   /** Estática que pone la cinemática del final. */
   let endingFx = 0;
   const credits = createCredits();
+  /** Dónde está el hombro del jugador en el final, para la mano de la Sombra. */
+  const shoulder = new THREE.Vector3();
+  /** Depuración: el final se queda quieto en un instante, para mirarlo con calma. */
+  let endingHeld = false;
 
   // --- Estación actual: solo hay una cargada. Al viajar se descarga la anterior. ---
   let current: BuiltStation | null = null;
@@ -1832,7 +1836,7 @@ async function boot(): Promise<void> {
     }
     if (ending !== null) {
       const before = ending;
-      ending += dt;
+      if (!endingHeld) ending += dt;
       for (const cue of endingCuesBetween(before, ending)) audio.onCue(cue.sound, cue.volume);
       const frame = endingFrame(ending);
       fade = frame.fade;
@@ -1851,6 +1855,15 @@ async function boot(): Promise<void> {
           player.camera.position.copy(exitScene.world(c.u, cameraHeight(c.u, c.eye)));
           player.camera.rotation.set(c.pitch, c.yaw, c.roll, 'YXZ');
         }
+        // Su hombro, que sigue a la cámara; solo hasta que lo suelta
+        if (c) {
+          shoulder.set(
+            player.camera.position.x - 0.2,
+            player.camera.position.y - 0.2 - 0.12 * clamp(c.pitch, 0, 1),
+            player.camera.position.z + 0.1,
+          );
+        }
+        exitScene.setShoulder(c && frame.grip > 0.001 ? shoulder : null);
         const shadow = frame.shadow;
         shadowFigure.object.visible = shadow !== null;
         if (shadow && c) {
@@ -1864,6 +1877,8 @@ async function boot(): Promise<void> {
             seen: true,
             walking: shadow.walking,
             catching: shadow.catching,
+            // Su mano busca tu hombro (el derecho: el cuerpo mira escalera abajo) y lo sigue al caer
+            grip: frame.grip > 0.001 ? { target: shoulder, weight: frame.grip } : undefined,
           });
           for (const cue of cues) audio.shadowCue(cue, { x: at.x, y: at.y + 1.9, z: at.z });
         }
@@ -2087,6 +2102,14 @@ async function boot(): Promise<void> {
       car: () => car,
       /** El final, desde el segundo `t` de la cinemática. */
       beginEnding,
+      /** Congela el final en el segundo `t` (o lo suelta con `null`). */
+      holdEnding: (t: number | null) => {
+        endingHeld = t !== null;
+        if (t !== null) {
+          if (!ended) beginEnding(t);
+          ending = t;
+        }
+      },
       /** Despertar desde el segundo `t` (sin el ratón capturado se queda quieto ahí). */
       wake: (t = 0) => {
         wake = { t };

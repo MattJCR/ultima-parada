@@ -54,6 +54,11 @@ export interface ShadowPose {
   walking?: boolean;
   /** Segundos desde que te cogió, o `null` si no lo ha hecho. */
   catching: number | null;
+  /**
+   * Un brazo se estira hasta `target` (mundo) y lo agarra con la mano: el hombro del jugador en
+   * el final. `weight` (0..1) es cuánto manda sobre la pose de siempre.
+   */
+  grip?: { target: THREE.Vector3; weight: number };
 }
 
 export interface ShadowFigure {
@@ -430,16 +435,118 @@ export function createShadowFigure(kit: Kit): ShadowFigure {
     figure.scale.set(broken ? rng.range(0.82, 1.28) : 1, broken ? rng.range(0.95, 1.07) : 1, 1);
   };
 
+  // --- Agarrar: un brazo estira la mano hasta un punto del mundo (cinemática del final) ---
+  /** La pose de siempre de los huesos del brazo, para mezclar con el agarre en vez de acumularlo. */
+  const armBones = SIDES.flatMap(({ id }) => [
+    `shoulder_${id}`,
+    `elbow_${id}`,
+    `wrist_${id}`,
+    ...FINGERS.flatMap((_, i) => [`finger_${id}_${i}_a`, `finger_${id}_${i}_b`]),
+  ]).map((name) => joints.get(name)!);
+  const solved = new Map(armBones.map((b) => [b, b.quaternion.clone()]));
+  const curled = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.15, 0, 0));
+  const down = new THREE.Vector3(0, -1, 0);
+  const tmp = {
+    s: new THREE.Vector3(),
+    e: new THREE.Vector3(),
+    w: new THREE.Vector3(),
+    c: new THREE.Vector3(),
+    d: new THREE.Vector3(),
+    n: new THREE.Vector3(),
+    hint: new THREE.Vector3(),
+    q: new THREE.Quaternion(),
+    ik: new THREE.Quaternion(),
+  };
+
+  /** Apunta el eje −Y de `bone` hacia `to` (punto del mundo) y lo mezcla con su pose `weight`. */
+  const aim = (bone: THREE.Bone, to: THREE.Vector3, from: THREE.Vector3, weight: number): void => {
+    bone.parent!.getWorldQuaternion(tmp.q).invert();
+    tmp.d.copy(to).sub(from).normalize().applyQuaternion(tmp.q);
+    tmp.ik.setFromUnitVectors(down, tmp.d);
+    bone.quaternion.copy(solved.get(bone)!).slerp(tmp.ik, weight);
+    bone.updateMatrixWorld(true);
+  };
+
+  const grip = (target: THREE.Vector3, weight: number): void => {
+    object.updateMatrixWorld(true);
+    // Con el brazo de ese lado: el que tiene el hombro más cerca del punto
+    const reach = SIDES.map(({ id }) => {
+      joints.get(`shoulder_${id}`)!.getWorldPosition(tmp.s);
+      return { id, d: tmp.s.distanceTo(target) };
+    }).sort((a, b) => a.d - b.d);
+    const id = reach[0]!.id;
+    const shoulder = joints.get(`shoulder_${id}`)!;
+    const elbow = joints.get(`elbow_${id}`)!;
+    const wrist = joints.get(`wrist_${id}`)!;
+    // Todos los huesos del brazo vuelven a su pose de siempre antes de calcular, o se acumularía
+    for (const b of armBones) b.quaternion.copy(solved.get(b)!);
+    shoulder.updateMatrixWorld(true);
+    shoulder.getWorldPosition(tmp.s);
+    elbow.getWorldPosition(tmp.e);
+    wrist.getWorldPosition(tmp.w);
+    const upper = tmp.s.distanceTo(tmp.e);
+    const fore = tmp.e.distanceTo(tmp.w);
+    // La muñeca queda un poco por encima del punto: la mano lo agarra desde arriba, con los
+    // dedos colgando hacia abajo
+    tmp.c
+      .copy(target)
+      .add(new THREE.Vector3(0, 0.1, 0))
+      .sub(tmp.s);
+    const far = Math.min(
+      Math.max(tmp.c.length(), Math.abs(upper - fore) + 0.02),
+      (upper + fore) * 0.995,
+    );
+    tmp.c.normalize();
+    // Dos huesos: el codo sale del plano que forman el hombro y el punto, hacia fuera y arriba
+    const cosA = (upper * upper + far * far - fore * fore) / (2 * upper * far);
+    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    const chest = joints.get('chest')!.getWorldPosition(tmp.hint);
+    tmp.hint
+      .copy(tmp.s)
+      .sub(chest)
+      .setY(0)
+      .normalize()
+      .add(new THREE.Vector3(0, 0.45, 0));
+    tmp.n.copy(tmp.hint).addScaledVector(tmp.c, -tmp.hint.dot(tmp.c)).normalize();
+    tmp.e
+      .copy(tmp.s)
+      .addScaledVector(tmp.c, upper * cosA)
+      .addScaledVector(tmp.n, upper * sinA);
+    tmp.w.copy(tmp.s).addScaledVector(tmp.c, far);
+    const wanted = tmp.w.clone();
+    const elbowAt = tmp.e.clone();
+    const from = tmp.s.clone();
+    aim(shoulder, elbowAt, from, weight);
+    elbow.getWorldPosition(tmp.e);
+    aim(elbow, wanted, tmp.e, weight);
+    // La mano: los dedos cuelgan hacia abajo, un poco hacia donde mira el brazo
+    wrist.getWorldPosition(tmp.w);
+    tmp.d.copy(tmp.c).multiplyScalar(0.35).add(down).normalize();
+    tmp.n.copy(tmp.w).add(tmp.d);
+    aim(wrist, tmp.n, tmp.w, weight);
+    // Los dedos se cierran sobre lo que agarran
+    for (const [i] of FINGERS.entries())
+      for (const part of ['a', 'b'] as const) {
+        const bone = joints.get(`finger_${id}_${i}_${part}`)!;
+        bone.quaternion.copy(solved.get(bone)!).slerp(curled, weight * 0.85);
+      }
+  };
+
   const update = (pose: ShadowPose): readonly ShadowCue[] => {
     cues = [];
     // Ha cambiado de sitio (o acaba de aparecer): se recoloca sin esperar al siguiente paso
     const moved = !started || object.position.distanceToSquared(last) > 0.04;
     last.copy(object.position);
     pending += pose.dt;
-    if (!moved && pending < STEP) return cues;
+    if (!moved && pending < STEP) {
+      if (pose.grip) grip(pose.grip.target, pose.grip.weight);
+      return cues;
+    }
     started = true;
     solve(Math.min(pending, 0.2), pose, moved);
     pending = 0;
+    for (const b of armBones) solved.get(b)!.copy(b.quaternion);
+    if (pose.grip) grip(pose.grip.target, pose.grip.weight);
     return cues;
   };
 
