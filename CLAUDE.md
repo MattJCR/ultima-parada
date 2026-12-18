@@ -33,6 +33,7 @@ Blender → `.glb`: kit de piezas de arte (`public/assets/models/kit.glb`); la a
 - **Todo texto del jugador sale del catálogo** (`src/i18n/`: `t('clave', {…})`), nunca una cadena suelta en el código; la generación guarda ids o índices y el texto se resuelve al mostrarlo (no cambia con el idioma). Los textos dibujados en texturas llevan el idioma en la clave de caché (`world/drawnText.ts`). Cómo se añade un idioma y estado de las traducciones: `docs/TRADUCCIONES.md`.
 - **Cada tarea terminada y revisada se sube** (commit y push a `main`; decisión del diseñador, 2026-12-18): con lint, typecheck, tests y build en verde.
 - **Mantén `docs/ESTADO.md` al día**: al terminar o empezar un sistema, actualiza su estado y las desviaciones respecto al GDD.
+- **Encargo abierto «Enganche y narrativa»** (diseñador, 2026-12-18): primeros minutos, pregunta y promesa, personajes recurrentes, relatos largos, anticipación, decisiones y progreso visible. Objetivo, plan y reglas en `docs/ENGANCHE.md`: léelo antes de tocar narrativa, notas, radios, teles, la Calma o la Sombra.
 
 ## Estructura
 `src/core` bucle, PRNG, tensión, run, guardado · `src/render` renderer PSX · `src/gen` tipos y (futuro)

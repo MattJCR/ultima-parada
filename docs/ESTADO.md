@@ -51,6 +51,8 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⏸ fuera de la v1 (fase 
 
 ## Enganche y narrativa (petición del usuario, 2026-12-18) ⬜
 
+> **El detalle completo (objetivo en el juego, impacto en el jugador, criterios de éxito, ficha de cada tarea, orden de trabajo, decisiones que condicionan y preguntas abiertas) está en [ENGANCHE.md](ENGANCHE.md). Leerlo antes de tocar nada de esto.** Lo de abajo es el resumen.
+
 **Origen:** el diseñador está contento con el resultado y los detalles, pero **el juego no termina de atraparle** ni de intrigarle para querer saber más. Análisis de por qué (sin tocar código, a partir del GDD, este documento y los textos; **no** de jugarlo): mucha atmósfera y pocas preguntas que el jugador quiera responder. **Nada de esto está hecho**: es una lista de tareas para revisar **en detalle y con finura** (cada una con su propia pasada, jugándola y no solo con tests), una por sesión mejor que todas a la vez.
 
 **Los siete problemas que hay que resolver** (numeración del análisis; el usuario ha elegido estos y **no** el 2 ni el 7):
