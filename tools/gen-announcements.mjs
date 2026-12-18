@@ -35,7 +35,11 @@ const VOICES = {
     alt: kokoro('af_heart', 0.95),
     address: kokoro('am_onyx', 0.88),
   },
-  'en-gb': { main: kokoro('bf_emma', 0.95), alt: kokoro('bm_george', 0.92) },
+  'en-gb': {
+    main: kokoro('bf_emma', 0.95),
+    alt: kokoro('bm_george', 0.92),
+    address: kokoro('bm_lewis', 0.88),
+  },
   es: {
     main: kokoro('ef_dora', 0.95),
     alt: kokoro('em_alex', 0.92),

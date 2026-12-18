@@ -20,7 +20,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ pendiente · ⏸ fuera de la v1 (fase 
 3. **Jugarlo y oírlo** con ratón y altavoces de verdad: es lo único que puede cerrar casi todos los 🟡.
 4. **Probar** en un portátil modesto y en Firefox y Safari.
 5. **Publicado en GitHub Pages** (2026-12-18, a petición del diseñador): https://mattjcr.github.io/ultima-parada/ (repositorio público https://github.com/MattJCR/ultima-parada, licencia propietaria; `.github/workflows/pages.yml` publica en cada push a `main`). Falta comprobar allí HTTPS, Pointer Lock y mando, y decidir si va también a itch.io.
-6. **Traducción del juego** (en, en-gb, ja, ru; **una tarea por idioma y por sesión**, precedidas de la tarea 0 de infraestructura): reglas y estado en [TRADUCCIONES.md](TRADUCCIONES.md). **Tareas 0 (infraestructura) y 1 (inglés EE. UU.) hechas** (2026-12-18, ver «Traducciones»): el texto del jugador sale de catálogos por idioma y existen `es` y `en`; faltan `en-gb`, `ja` y `ru`.
+6. **Traducción del juego** (en, en-gb, ja, ru; **una tarea por idioma y por sesión**, precedidas de la tarea 0 de infraestructura): reglas y estado en [TRADUCCIONES.md](TRADUCCIONES.md). **Tareas 0 (infraestructura), 1 (inglés EE. UU.) y 2 (inglés británico) hechas** (2026-12-18, ver «Traducciones»): el texto del jugador sale de catálogos por idioma y existen `es`, `en` y `en-gb`; faltan `ja` y `ru`.
 
 **Backlog** (pedido por el usuario): vacío. El último punto, **los trenes por fuera según su metro**, está hecho (2026-12-17; ver «Parque móvil»): falta verlo en movimiento jugando.
 
@@ -178,7 +178,7 @@ Desde el 2026-12-17, 🟡 quiere decir casi siempre lo mismo: está programado y
 | Calidad y despliegue | 🟡 (paquete listo y probado en Chrome; sin probar en otros navegadores ni publicar) |
 | Mobiliario con utilidad, electricidad y megafonía con nombre | 🟡 (programado y con tests; falta jugarlo y oírlo) |
 | Ambiente perturbador | 🟡 (programado y con tests; falta jugarlo y oírlo) |
-| Traducciones | 🟡 (infraestructura y inglés EE. UU. hechos; faltan `en-gb`, `ja`, `ru`; el inglés sin jugar de principio a fin ni oído) |
+| Traducciones | 🟡 (infraestructura, inglés EE. UU. y británico hechos; faltan `ja` y `ru`; el inglés sin jugar de principio a fin ni oído) |
 
 ## Proyecto y tooling
 
@@ -603,6 +603,7 @@ Tarea 0 de [TRADUCCIONES.md](TRADUCCIONES.md), hecha el 2026-12-18. El juego en 
 - **Lo que se queda como está a propósito:** señalética de cada metro en su idioma (`gen/signLang.ts`, `blueprints.ts`, `adCopy`, rótulos de los costados de los trenes, `modules.ts`), textos de depuración (F1, `?seed=`, errores de validación) y `index.html` (antes de que cargue el JS).
 - **Cambio de idioma en marcha:** lo que se lee desde el catálogo (menús, HUD, diario, avisos) cambia al momento; lo que ya está horneado en una estación (carteles, pintadas, placas) cambia al entrar en la siguiente.
 - **Inglés (EE. UU.)** (tarea 1, 2026-12-18): `src/i18n/en/`, glosario y decisiones en [TRADUCCIONES.md](TRADUCCIONES.md). Con él, los rótulos rojos de los trenes (`DIRECTO -n`, `ULTIMO`) pasan al catálogo (`train.express`, `train.last`), el título y el `lang` de la página siguen al idioma, y la megafonía compone con el idioma del jugador (`composeAnnouncement({…, lang})`): subtítulos `en` en el JSON, lo dirigido al jugador y las radios en inglés (161 clips, voz `am_onyx`). Lo que el sorteo gasta del `Random` es idéntico en todos los idiomas (`garbleLike`; tests en `announcements.test.ts`). Los nombres genéricos de estación se siguen pronunciando en español en los anuncios en inglés, a propósito (decisión del diseñador: suena como si al locutor le costase).
+- **Inglés británico** (tarea 2, 2026-12-18): `src/i18n/en-gb.ts` hereda `en` y sobrescribe 37 claves (ortografía y léxico); 10 subtítulos propios en el JSON y 161 clips `en-gb` (lo dirigido al jugador con la voz `bm_lewis`). Detalle en [TRADUCCIONES.md](TRADUCCIONES.md).
 - **Errata corregida:** «la pase de la Línea 4» → «el pase de la Línea 4» (los nombres de llave llevan su artículo: `key.<id>.the`).
 
 ## UI y menús (`src/ui`)

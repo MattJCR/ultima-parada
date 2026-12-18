@@ -48,7 +48,7 @@ Sacar todos los textos del jugador del código a **catálogos por idioma** (`src
 | --- | --- |
 | 0 · Infraestructura | **hecha** (2026-12-18, ver abajo) |
 | 1 · Inglés (EE. UU.) | **hecha** (2026-12-18, ver «Glosario del inglés») |
-| 2 · Inglés británico | pendiente (la 1 está hecha) |
+| 2 · Inglés británico | **hecha** (2026-12-18, ver «Inglés británico») |
 | 3 · Japonés | pendiente |
 | 4 · Ruso | pendiente |
 
@@ -78,16 +78,21 @@ Catálogo en `src/i18n/en/` (mismas secciones que `es/`); se hereda en la tarea 
 - **La Sala de control «observa»:** cada grabación (`observe.N.lines`) y su versión cambiada (`observe.N.changed`) difieren en pequeños detalles (hora, vía, un fallo gramatical, «NADIE» por «NADA»…); en inglés se rehacen con el mismo efecto (`LEAVE NOTHING BEHIND` → `LEAVE NO ONE BEHIND`).
 - **Megafonía:** subtítulos `en` en las frases de los metros `es`, `retro`, `jp` y `soviet` y en las del vagón; las de los metros `us`, `uk` y `ww2` ya hablan inglés y no llevan subtítulo (inglés americano y británico cuentan como el mismo idioma). Lo que se le dice al jugador (`address`, `personal`, `readNote`), las radios, las llamadas y los títulos de las notas se dicen en inglés con la voz `am_onyx` (`tools/gen-announcements.mjs`). 161 clips nuevos.
 
-### Para la tarea 2 (inglés británico) y las siguientes
+## Inglés británico (tarea 2)
 
-- El inglés británico no tiene aún subtítulos propios: cae en `en` (`gloss`), pero sus frases dirigidas al jugador y las radios usarían el catálogo español hasta que exista `en-gb`.
+- **Catálogo:** `src/i18n/en-gb.ts` es el americano (`./en`) con solo lo que cambia (37 claves): ortografía (colour, neighbours, manoeuvring, recognised, learnt, dreamt, energised, Civic Centre), léxico (torch, mobile, mum, rucksack, spanners, biro, dialling tone) y poco más. El resto se hereda: un arreglo en `en` llega a los dos. Si más adelante un texto británico tiene que diferir, se añade su clave en `en-gb.ts`. Un test (`tests/i18n.test.ts`) avisa de americanismos que se cuelen y de que el británico no se aleje demasiado del americano.
+- **Glosario:** el del inglés americano salvo flashlight → torch, phone (objetos) → mobile, mom → mum. Las placas y nombres de estación son los de la rotulación inglesa, que ya era británica (`TOILETS`, `CIVIL DEFENCE`, `LIFT`).
+- **Megafonía:** los subtítulos y lo dirigido al jugador heredan el inglés americano salvo 10 frases con campo `en-gb` en el JSON (Traveller, torch, grey, mobile). Las frases heredadas las lee igualmente la voz británica (`bm_lewis` para lo dirigido al jugador; `bf_emma` y `bm_george` para el resto): clips `en-gb` propios, 161 nuevos. El inglés americano y el británico no se subtitulan entre sí.
+
+### Para las tareas siguientes (japonés y ruso)
+
 - **Decisión del diseñador (2026-12-18):** los nombres genéricos de estación se pronuncian en español (`spokenName('en', 'Estación Central')`) aunque el cartel diga «Central Station» y el locutor sea inglés: queda bien que suene distinto, como si le costase pronunciarlo. No hay que traducir la pronunciación en ningún idioma; solo `ja` y `ru` leen los nombres en su escritura (`nameReadings.json`), como hasta ahora.
 
 ## Cómo se añade un idioma (resultado de la tarea 0)
 
 Código y diseño en `src/i18n/` (ver `docs/ESTADO.md`, «Traducciones»). Para un idioma `xx` (`en`, `en-gb`, `ja` o `ru`; ya están en `Lang`, `LANG_NAMES` y `LOCALE` de `src/i18n/lang.ts`):
 
-1. **Catálogo:** crear `src/i18n/xx.ts` con `export const xx: Catalog = { … }`, con **exactamente las claves de `es`** (se copia `es` y se traduce; el tipo `Catalog` impide dejar claves sin traducir o inventarlas). Reglas de las entradas: se conservan las `{variables}`; los plurales llevan las formas del idioma (`one`/`few`/`many`/`other`…; `other` siempre); las **listas** (`sign.message.*`, `graffiti.*`, `wake.lines`, `look.*`…) tienen **el mismo número de variantes**, en el mismo orden, porque la generación elige por índice. `{name}` es el nombre del jugador. Los nombres de estación están en `name.<nombre en español>`; los genéricos se traducen, los propios se repiten.
+1. **Catálogo:** crear `src/i18n/xx.ts` con `export const xx: Catalog = { … }`, con **exactamente las claves de `es`** (se copia `es` y se traduce; el tipo `Catalog` impide dejar claves sin traducir o inventarlas). Reglas de las entradas: se conservan las `{variables}`; los plurales llevan las formas del idioma (`one`/`few`/`many`/`other`…; `other` siempre); las **listas de variantes** (`wake.lines`, `look.*`, `rummage.*`, `notice.list`…) tienen **el mismo número de variantes**, en el mismo orden, porque la generación elige por índice (las que son líneas de un mismo texto —`sign.message.*`, `graffiti.*`, `tv.message.*`, `exhibit.*`, `examine.*`, `radio.*`— pueden partirse como convenga). `{name}` es el nombre del jugador. Los nombres de estación están en `name.<nombre en español>`; los genéricos se traducen, los propios se repiten.
 2. **Registrarlo** en `src/i18n/catalogs.ts` (`CATALOGS: { es, xx }`; la clave `en-gb` se escribe `'en-gb'`). Eso lo hace aparecer en el selector de Opciones y en la detección del idioma del navegador. `tests/i18n.test.ts` comprueba claves, variables y longitud de listas de cada catálogo registrado.
 3. **Texto dibujado:** lo que pinta el juego sale del catálogo (`art.*`, `landmark.*`, `plate.*`, `room.*`, `sign.*`, `graffiti.*`…); no hay más que traducir esas claves, y repasar con `?seed=` / `?station=` que nada se sale de su caja. La rotulación de cada metro sigue en el idioma del metro (`gen/signLang.ts`): lo que cambia es la segunda línea. Si hay japonés nuevo: `node tools/fonts/kanji.mjs <.bdf>`.
 4. **Megafonía:** en `gen/announcementTexts.json`, el campo `xx` junto a `es` en cada frase (subtítulos); `address`, `personal` y `readNote` (`readNoteTr.xx`) con su `xx` completo para que se digan en ese idioma (si falta alguno se dicen en español). Después **`npm run audio:pa`** (las radios, los títulos de las notas y las llamadas al jugador se graban en el idioma nuevo) y comprobar que pasa `tests/announcements.test.ts`.

@@ -317,7 +317,7 @@ describe('los catálogos reales no cambian la generación', () => {
 describe('el inglés coincide con la rotulación inglesa de los metros', () => {
   it('los nombres de sala son los de las placas en inglés (la segunda línea no se repite)', () => {
     for (const [type, plate] of Object.entries(ROOM_NAMES.en)) {
-      expect(roomName(type, 'en'), type).toBe(plate);
+      for (const lang of ['en', 'en-gb'] as const) expect(roomName(type, lang), type).toBe(plate);
     }
   });
 
@@ -329,6 +329,37 @@ describe('el inglés coincide con la rotulación inglesa de los metros', () => {
       ...NAMES.styles.uk,
       ...NAMES.styles.ww2,
     ];
-    for (const name of shown) expect(stationName(name, 'en'), name).toBe(signName('en', name));
+    for (const name of shown)
+      for (const lang of ['en', 'en-gb'] as const)
+        expect(stationName(name, lang), name).toBe(signName('en', name));
+  });
+});
+
+describe('inglés británico', () => {
+  const AMERICAN =
+    /\b(flashlights?|colors?|neighbors?|traveler|traveling|gray|mom|maneuver\w*|recogni[z]ed?|learned|dreamed|energized|backpack|wrenches)\b/i;
+
+  /** Todos los textos de una entrada, ignorando lo que va entre llaves (`{flashlight}` es una variable). */
+  const texts = (e: unknown): string[] =>
+    typeof e === 'string'
+      ? [e.replace(/\{\w+\}/g, '')]
+      : Array.isArray(e)
+        ? e.flatMap(texts)
+        : Object.values(e as object).flatMap(texts);
+
+  it('no deja americanismos de ortografía ni de léxico', () => {
+    for (const key of keys) {
+      for (const text of texts(entry('en-gb', key))) {
+        expect(text, key).not.toMatch(AMERICAN);
+      }
+    }
+  });
+
+  it('solo cambia lo que tiene que cambiar: el resto es el americano', () => {
+    const changed = keys.filter(
+      (k) => JSON.stringify(entry('en-gb', k)) !== JSON.stringify(entry('en', k)),
+    );
+    expect(changed.length).toBeGreaterThan(20);
+    expect(changed.length).toBeLessThan(keys.length / 10);
   });
 });

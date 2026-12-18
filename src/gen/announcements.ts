@@ -82,11 +82,18 @@ const NOTE_IDS = [...LORE, ...TRAIN_LORE, ...BENCH_LORE].map((l) => l.id);
 /** El título de una nota (o documento) en el idioma `lang`. */
 const noteTitle = (id: string, lang: Lang): string => td(`lore.${id}.title`, undefined, lang);
 
-/** Lo que se dice al jugador, en el idioma `lang` si el texto lo trae y, si no, en español. */
-const sayIn = (what: Said, lang: Lang): { lang: Lang; text: string } =>
-  what[lang] !== undefined && lang !== 'es'
-    ? { lang, text: what[lang] as string }
-    : { lang: 'es', text: what.local };
+/** El texto de una frase dirigida al jugador en `lang`: el inglés británico hereda el americano. */
+const textIn = (what: Said, lang: Lang): string | undefined =>
+  what[lang] ?? (lang === 'en-gb' ? what.en : undefined);
+
+/**
+ * Lo que se dice al jugador, en el idioma `lang` si el texto lo trae y, si no, en español. Si el
+ * inglés británico hereda la frase americana, la lee igualmente la voz británica (clip `en-gb`).
+ */
+const sayIn = (what: Said, lang: Lang): { lang: Lang; text: string } => {
+  const text = lang === 'es' ? undefined : textIn(what, lang);
+  return text !== undefined ? { lang, text } : { lang: 'es', text: what.local };
+};
 
 /**
  * El idioma en el que la megafonía habla al jugador que juega en `lang`: el suyo si todas las
@@ -94,7 +101,7 @@ const sayIn = (what: Said, lang: Lang): { lang: Lang; text: string } =>
  */
 export function addressLang(lang: Lang): Lang {
   const all = [...ADDRESS, ...PERSONAL, READ_NOTE];
-  return lang === 'es' || all.every((x) => x[lang] !== undefined) ? lang : 'es';
+  return lang === 'es' || all.every((x) => textIn(x, lang) !== undefined) ? lang : 'es';
 }
 /** De los anuncios al jugador, cuántos hablan de algo suyo cuando hay de qué. */
 const PERSONAL_CHANCE = 0.6;

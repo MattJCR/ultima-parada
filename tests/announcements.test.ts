@@ -330,7 +330,7 @@ describe('idioma del jugador', () => {
             if (es.a.kind !== 'address') {
               expect(other.a.parts).toEqual(es.a.parts);
               expect(other.a.key).toBe(es.a.key);
-              if (langOf(station.style) !== lang && !langOf(station.style).startsWith(lang)) {
+              if (langOf(station.style).split('-')[0] !== lang.split('-')[0]) {
                 expect(other.a.translation, `${station.style} ${es.a.key}`).not.toBe('');
               }
             }

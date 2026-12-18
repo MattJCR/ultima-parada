@@ -291,7 +291,8 @@
         {
           "local": "車内では携帯電話をマナーモードに設定してください。",
           "es": "Pongan el móvil en silencio dentro del tren.",
-          "en": "Please set your phone to silent mode inside the train."
+          "en": "Please set your phone to silent mode inside the train.",
+          "en-gb": "Please set your mobile to silent mode inside the train."
         },
         {
           "local": "危険ですから、ホームの端を歩かないでください。",
@@ -777,7 +778,8 @@
           "from": 1,
           "local": "Гражданин в сером пальто, вас ждут внизу.",
           "es": "Ciudadano del abrigo gris, le esperan abajo.",
-          "en": "Citizen in the gray coat, you are expected below."
+          "en": "Citizen in the gray coat, you are expected below.",
+          "en-gb": "Citizen in the grey coat, you are expected below."
         },
         {
           "from": 2,
@@ -1003,7 +1005,8 @@
       "from": 3,
       "when": "battery",
       "local": "Guarde bien esas pilas. No son para la linterna.",
-      "en": "Take good care of those batteries. They are not for the flashlight."
+      "en": "Take good care of those batteries. They are not for the flashlight.",
+      "en-gb": "Take good care of those batteries. They are not for the torch."
     },
     {
       "from": 2,
@@ -1021,7 +1024,8 @@
       "from": 2,
       "when": "fuse",
       "local": "Viajero, los fusibles que lleva están contados.",
-      "en": "Traveler, the fuses you carry have been counted."
+      "en": "Traveler, the fuses you carry have been counted.",
+      "en-gb": "Traveller, the fuses you carry have been counted."
     },
     {
       "from": 2,
@@ -1068,7 +1072,8 @@
   ],
   "readNote": "Viajero, no debería haber leído esto.",
   "readNoteTr": {
-    "en": "Traveler, you should not have read this."
+    "en": "Traveler, you should not have read this.",
+    "en-gb": "Traveller, you should not have read this."
   },
   "summons": {
     "en": {
@@ -1271,17 +1276,20 @@
     {
       "from": 2,
       "local": "Esa linterna no le va a durar.",
-      "en": "That flashlight is not going to last."
+      "en": "That flashlight is not going to last.",
+      "en-gb": "That torch is not going to last."
     },
     {
       "from": 2,
       "local": "Viajero, ha olvidado algo en el banco.",
-      "en": "Traveler, you have left something on the bench."
+      "en": "Traveler, you have left something on the bench.",
+      "en-gb": "Traveller, you have left something on the bench."
     },
     {
       "from": 3,
       "local": "Viajero, se le espera en el andén.",
-      "en": "Traveler, you are expected on the platform."
+      "en": "Traveler, you are expected on the platform.",
+      "en-gb": "Traveller, you are expected on the platform."
     },
     {
       "from": 3,
@@ -1366,7 +1374,8 @@
     {
       "from": 4,
       "local": "Cuando apague la linterna, no estará solo.",
-      "en": "When you turn off the flashlight, you will not be alone."
+      "en": "When you turn off the flashlight, you will not be alone.",
+      "en-gb": "When you turn off the torch, you will not be alone."
     },
     {
       "from": 4,
