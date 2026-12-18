@@ -8,6 +8,7 @@ import {
   allStationNames,
   clipKey,
   composeAnnouncement,
+  composeCarAnnouncement,
   PERSONAL,
   langOf,
   requiredClips,
@@ -62,6 +63,25 @@ describe('clips de voz de la megafonía', () => {
       expect(existsSync(`public/assets/audio/pa/${file}`), `falta el fichero de ${text}`).toBe(
         true,
       );
+    }
+  });
+
+  it('la parada que anuncia el tren por dentro tiene clip y subtítulo con su nombre, no con su id', () => {
+    const manifest = clips();
+    for (const style of STYLE_IDS) {
+      for (const name of allStationNames()) {
+        for (const lang of AVAILABLE_LANGS) {
+          const a = composeCarAnnouncement(
+            { style, phase: 0, next: name, kind: 'next', lang },
+            new Random(1),
+          );
+          for (const part of a.parts)
+            expect(
+              manifest[clipKey(part.lang, part.text)],
+              `sin clip: ${part.lang}|${part.text}`,
+            ).toBeDefined();
+        }
+      }
     }
   });
 

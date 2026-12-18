@@ -19,7 +19,7 @@ export interface GraphicsSettings {
 }
 
 export const defaultGraphics: GraphicsSettings = {
-  internalHeight: 240,
+  internalHeight: 480,
   jitter: true,
   jitterGrid: 2,
   affine: true,

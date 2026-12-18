@@ -99,7 +99,7 @@ describe('ajustes guardados', () => {
   it('se guardan y se recuperan', () => {
     const storage = memory();
     const s = defaultSettings();
-    s.video.internalHeight = 480;
+    s.video.internalHeight = 360;
     s.video.jitter = false;
     s.audio.master = 0.3;
     s.controls.invertY = true;
@@ -116,7 +116,7 @@ describe('ajustes guardados', () => {
       controls: { mouseSensitivity: 100, bindings: { run: [], interact: ['Escape'], back: 'x' } },
       access: { minBrightness: 5 },
     });
-    expect(s.video.internalHeight).toBe(240);
+    expect(s.video.internalHeight).toBe(480);
     expect(s.video.jitter).toBe(true);
     expect(s.audio).toEqual({ master: 1, hum: 0, distantTrain: 1 });
     expect(s.controls.mouseSensitivity).toBe(RANGES.mouseSensitivity.max);

@@ -190,7 +190,7 @@ Desde el 2026-12-17, 🟡 quiere decir casi siempre lo mismo: está programado y
 
 ## Render PSX (`src/render`)
 
-- ✅ Render a 240 px de alto (ancho según la ventana, 4:3 a 21:9) con filtrado *nearest*
+- ✅ Render con filtrado *nearest* a 480 px de alto por defecto (decisión del diseñador, 2026-12-18; el GDD dice 240: se elige en Opciones entre 240/360/480p; ancho según la ventana, 4:3 a 21:9)
 - ✅ Vertex snapping (jitter) y texturas afines, con interruptores
 - ✅ Post-proceso: color de 15 bits (5 bits por canal). El dithering Bayer 4×4 sigue implementado pero **está apagado por defecto** (`defaultGraphics.dithering`, tecla `L` con F1 para probarlo): dibujaba una rejilla de puntos sobre toda la imagen que distorsionaba y desentonaba. Desviación del GDD, decidida por el diseñador
 - ✅ Niebla lineal hacia negro; brillo mínimo (accesibilidad) como ajuste

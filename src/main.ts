@@ -1014,7 +1014,7 @@ async function boot(): Promise<void> {
       {
         style: station?.style ?? 'us',
         phase,
-        next: leg.sign === 'fake' ? leg.fake : leg.to,
+        next: stationName(leg.sign === 'fake' ? leg.fake : leg.to),
         kind,
       },
       announceRng,
