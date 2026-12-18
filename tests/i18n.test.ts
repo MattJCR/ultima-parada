@@ -32,6 +32,9 @@ import { runSeed } from '../src/core/prng';
 import { planAnomalies, baseLines, type SignSpec } from '../src/gen/signs';
 import { planWorldAnomalies, type WorldSpots } from '../src/gen/worldAnomalies';
 import { computeStationGeometry } from '../src/world/stationGeometry';
+import { glyphOf } from '../src/world/glyphs';
+import { lineWidth } from '../src/world/signFont';
+import { wrap } from '../src/ui/examine';
 import type { Catalog, ListKey } from '../src/i18n';
 
 afterEach(() => setLang('es'));
@@ -361,5 +364,81 @@ describe('inglés británico', () => {
     );
     expect(changed.length).toBeGreaterThan(20);
     expect(changed.length).toBeLessThan(keys.length / 10);
+  });
+});
+
+describe('el japonés coincide con la rotulación japonesa de los metros', () => {
+  it('los nombres de sala son los de las placas en japonés (la segunda línea no se repite)', () => {
+    for (const [type, plate] of Object.entries(ROOM_NAMES.ja)) {
+      expect(roomName(type, 'ja'), type).toBe(plate);
+    }
+  });
+
+  it('los nombres de estación coinciden con los de los carteles y la megafonía en japonés', () => {
+    const all = [...NAMES.anchors, ...NAMES.thematic.flat(), ...Object.values(NAMES.styles).flat()];
+    for (const name of all) expect(stationName(name, 'ja'), name).toBe(signName('ja', name));
+  });
+});
+
+describe('japonés', () => {
+  /** Todos los textos de una entrada, sin lo que va entre llaves (las variables). */
+  const texts = (e: unknown): string[] =>
+    typeof e === 'string'
+      ? [e.replace(/\{\w+\}/g, '')]
+      : Array.isArray(e)
+        ? e.flatMap(texts)
+        : Object.values(e as object).flatMap(texts);
+
+  it('no deja español: ni letras con tilde ni signos de apertura', () => {
+    for (const key of keys) {
+      for (const text of texts(entry('ja', key))) expect(text, key).not.toMatch(/[áéíóúñü¿¡]/i);
+    }
+  });
+
+  it('todo carácter tiene su dibujo: nunca cae en la fuente del navegador', () => {
+    const missing = new Set<string>();
+    for (const key of keys) {
+      for (const text of texts(entry('ja', key))) {
+        for (const ch of text.replaceAll('\n', '')) {
+          for (const form of [ch, ...ch.toUpperCase()]) if (!glyphOf(form)) missing.add(form);
+        }
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
+
+  it('el catálogo se aleja del español: solo se repiten símbolos, nombres de tecla y nombres propios', () => {
+    const same = keys.filter(
+      (k) => JSON.stringify(entry('ja', k)) === JSON.stringify(entry('es', k)),
+    );
+    expect(same.sort()).toEqual(
+      [
+        'item.unknown.label',
+        'tv.message.0',
+        'exhibit.ex5-cara.caption',
+        'key.ShiftLeft',
+        'key.ControlLeft',
+        'key.AltLeft',
+        'key.numpad',
+        'examine.cardBack',
+      ].sort(),
+    );
+  });
+});
+
+describe('texto japonés en las caras de los objetos', () => {
+  it('se parte entre letras, sin pasarse del ancho y sin abrir línea con un punto', () => {
+    const text = '最後は眠っている姿で目撃された。見つけても、起こさないでください。';
+    const lines = wrap(text, 70);
+    expect(lines.length).toBeGreaterThan(2);
+    expect(lines.join('')).toBe(text);
+    for (const line of lines) {
+      expect(lineWidth(line)).toBeLessThanOrEqual(70);
+      expect(line).not.toMatch(/^[。、」]/);
+    }
+  });
+
+  it('el latino se sigue partiendo por palabras', () => {
+    expect(wrap('NO ES UN CUADRO', 60)).toEqual(['NO ES UN', 'CUADRO']);
   });
 });

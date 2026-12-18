@@ -33,14 +33,34 @@ const SEEN_SECONDS = 0.25;
 /** Margen (téxeles) entre el borde de una cara y el texto. */
 const MARGIN = 5;
 
-/** Parte `text` por palabras en trozos que quepan en `max` téxeles. */
+/** Kana, kanji y signos japoneses: no llevan espacios y se pueden partir entre letras. */
+const CJK = /[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]/;
+/** Lo que no puede abrir una línea (cierres, puntos y la raya de las vocales largas). */
+const NO_LINE_START = /[。、」』)・ー!?:]/;
+
+/** Parte `text` por palabras en trozos que quepan en `max` téxeles (el japonés, entre letras). */
 export function wrap(text: string, max: number): string[] {
   const out: string[] = [];
   for (const word of text.split(' ')) {
     const last = out.at(-1);
-    if (last !== undefined && lineWidth(`${last} ${word}`) <= max)
+    if (last !== undefined && lineWidth(`${last} ${word}`) <= max) {
       out[out.length - 1] = `${last} ${word}`;
-    else out.push(word);
+    } else if (!CJK.test(word) || lineWidth(word) <= max) {
+      out.push(word);
+    } else {
+      let line = '';
+      for (const ch of word) {
+        if (line && lineWidth(line + ch) > max) {
+          // Un punto o un cierre no abre línea: se lleva abajo la letra anterior
+          const letters = [...line];
+          const carry = NO_LINE_START.test(ch) && letters.length > 1 ? letters.pop()! : '';
+          out.push(letters.join(''));
+          line = carry;
+        }
+        line += ch;
+      }
+      out.push(line);
+    }
   }
   return out;
 }

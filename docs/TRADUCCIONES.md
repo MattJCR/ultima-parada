@@ -49,7 +49,7 @@ Sacar todos los textos del jugador del código a **catálogos por idioma** (`src
 | 0 · Infraestructura | **hecha** (2026-12-18, ver abajo) |
 | 1 · Inglés (EE. UU.) | **hecha** (2026-12-18, ver «Glosario del inglés») |
 | 2 · Inglés británico | **hecha** (2026-12-18, ver «Inglés británico») |
-| 3 · Japonés | pendiente |
+| 3 · Japonés | **hecha** (2026-12-18, ver «Japonés») |
 | 4 · Ruso | pendiente |
 
 ## Glosario del inglés (tarea 1)
@@ -84,7 +84,35 @@ Catálogo en `src/i18n/en/` (mismas secciones que `es/`); se hereda en la tarea 
 - **Glosario:** el del inglés americano salvo flashlight → torch, phone (objetos) → mobile, mom → mum. Las placas y nombres de estación son los de la rotulación inglesa, que ya era británica (`TOILETS`, `CIVIL DEFENCE`, `LIFT`).
 - **Megafonía:** los subtítulos y lo dirigido al jugador heredan el inglés americano salvo 10 frases con campo `en-gb` en el JSON (Traveller, torch, grey, mobile). Las frases heredadas las lee igualmente la voz británica (`bm_lewis` para lo dirigido al jugador; `bf_emma` y `bm_george` para el resto): clips `en-gb` propios, 161 nuevos. El inglés americano y el británico no se subtitulan entre sí.
 
-### Para las tareas siguientes (japonés y ruso)
+## Japonés (tarea 3)
+
+Catálogo en `src/i18n/ja/` (mismas secciones que `es/`, sin variantes regionales). Registro: **`です・ます`** en lo que dice «la empresa» (avisos, notas oficiales, megafonía, radios) y **plano `だ・である`** en lo que habla el narrador al jugador (avisos de pantalla, indicaciones, diario). Sin exclamaciones ni humor; el jugador es «あなた» solo donde el español dice «tú/usted» de forma explícita (notas, megafonía).
+
+| Español | Japonés |
+| --- | --- |
+| Línea N / Nivel -N / Sector -N | N号線 / 地下N階 / 区画-N (en las placas) · 地下N階区画 (en el texto) |
+| tarjeta azul / roja | 青いカード / 赤いカード |
+| palanca maestra de la Línea 2 | 2号線のマスターレバー |
+| pase de la Línea 4 | 4号線の通行証 |
+| fusible, pila, bengala, manivela | ヒューズ, 電池, 発炎筒, クランク |
+| llave de taquilla / llavero | ロッカーの鍵 / キーリング |
+| billete (sencillo) | 切符 (普通乗車券) |
+| tornos, persiana, taquilla | 改札, シャッター, ロッカー |
+| andén, vestíbulo | ホーム, コンコース |
+| diario, run | 日記, 周回 (N周目) |
+| tren directo (DIRECTO -n / ULTIMO) | 直通 -n / 最終 |
+| megafonía | 構内放送 |
+| Última Parada | 終点 |
+
+- **Salas y estaciones:** `room.*` son los `ROOM_NAMES.ja` de `gen/signLang.ts` y `name.*` son las lecturas de `nameReadings.json` (con `70番通り` como en el cartel): en un metro japonés la segunda línea de la placa y del cartel no se repite (tests en `i18n.test.ts`).
+- **Puntuación:** `、。「」・ー` (rango `\u3000-\u30ff`) y ASCII para `: ( ) ! ?` y las cifras. No se usan los signos de ancho completo (`：（）`) para no ampliar la fuente.
+- **Fuente:** los 881 kana y kanji del juego salen de `world/kanji.ts` (generado con `node tools/fonts/kanji.mjs <fusion-pixel-12px-monospaced-ja.bdf>`, que ahora lee también `src/i18n/ja/` y `announcementTexts.json`; el `.bdf` está en https://github.com/TakWolf/fusion-pixel-font/releases). **El interfaz (DOM) también los dibuja con la fuente de píxeles:** `ui/pixelFont.ts` mete los glifos de `KANJI` en el TrueType con un ancho de 12 px (dos letras latinas) y la pista de controles no parte palabras (`#hint:lang(ja)` con `word-break: keep-all`). Un test avisa de cualquier carácter del catálogo sin dibujo.
+- **Partir líneas:** `wrap` (`ui/examine.ts`, caras de objetos y carteles de `exhibitArt`) parte el japonés entre letras sin abrir línea con `。、」ー・` (kinsoku: baja la letra anterior). `art.*` de las pintadas del exterior elige el tamaño por ancho real, no por número de letras.
+- **Megafonía:** `ja` en todos los subtítulos de las frases de los metros `us`, `uk`, `es`, `retro`, `soviet` y `ww2` y del vagón (en el `jp` ya hablan japonés y no llevan subtítulo); `address`, `personal` y `readNoteTr.ja` completos, así que lo dirigido al jugador se dice en japonés con la voz `jm_kumo` (rol `address` de `tools/gen-announcements.mjs`); las radios y los títulos de las notas, en japonés con `jf_alpha`. En el subtítulo japonés las partes se unen sin espacios (`joinIn` en `gen/announcements.ts`). 154 clips nuevos.
+- **Rehecho, no calcado:** la grabación «observa» de la Sala de control cambia detalles pequeños (`00:42`→`00:24`, `ホーム`→`ベンチ`, `お忘れ物`→`お忘れ者`, `まもなく`→`まもなぐ`); «Se busca» pasa a `尋ね人`; «Última parada. Todos los viajeros deben bajar del tren» a la fórmula de las estaciones japonesas (`終点です。お客様は全員、電車からお降りください。`); el título del juego es `終点`.
+- **Pendiente de jugar y oír:** el tono de la voz japonesa (Kokoro `jf_alpha` / `jm_kumo`) y cómo suena `{nombre}様` con los nombres en katakana; el ancho de los paneles de Opciones y Diario ya se vio en capturas y cabe.
+
+### Para las tareas siguientes (ruso)
 
 - **Decisión del diseñador (2026-12-18):** los nombres genéricos de estación se pronuncian en español (`spokenName('en', 'Estación Central')`) aunque el cartel diga «Central Station» y el locutor sea inglés: queda bien que suene distinto, como si le costase pronunciarlo. No hay que traducir la pronunciación en ningún idioma; solo `ja` y `ru` leen los nombres en su escritura (`nameReadings.json`), como hasta ahora.
 

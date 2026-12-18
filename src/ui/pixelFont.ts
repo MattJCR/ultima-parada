@@ -2,16 +2,19 @@
  * La fuente de píxeles (`world/glyphs.ts`) convertida en una fuente TrueType en memoria, para que
  * el interfaz entero (DOM) escriba con ella. Cada píxel son 100 unidades de un cuadratín de 1000:
  * con `font-size` = 10 × `--px` cae justo sobre los píxeles de la resolución interna. Lo que no
- * tiene glifo (kana y kanji de la megafonía) lo pinta el navegador con su fuente.
+ * tiene glifo (chino y coreano) lo pinta el navegador con su fuente; el japonés lleva los suyos
+ * (`world/kanji.ts`, de 11 × 11 px: ocupan el ancho de dos letras).
  */
 
-import { CAP_H, GLYPH_W, GLYPHS, type Glyph } from '../world/glyphs';
+import { CAP_H, GLYPH_W, GLYPHS, KANJI, glyphOf, type Glyph } from '../world/glyphs';
 
 export const FONT_NAME = 'Metro';
 const PIXEL = 100;
 const UNITS = 1000;
 /** Ancho de cada carácter (px): el glifo y uno de separación. */
 export const ADVANCE = GLYPH_W + 1;
+/** Ancho de cada kana o kanji (px): la celda de 11 y uno de separación. */
+export const KANJI_ADVANCE = 12;
 const ASCENT = (CAP_H + 2) * PIXEL;
 const DESCENT = 2 * PIXEL;
 /** Las filas se solapan un pelo para que no se abra una línea entre ellas al rasterizar. */
@@ -167,24 +170,26 @@ function nameTable(): Bytes {
 
 /** El fichero `.ttf` entero. */
 export function buildFont(): ArrayBuffer {
-  const codes = [...GLYPHS.keys()].map((ch) => ch.codePointAt(0)!).sort((a, b) => a - b);
-  const shapes = [
-    [] as Rect[],
-    ...codes.map((c) => rectangles(GLYPHS.get(String.fromCodePoint(c))!)),
+  const chars = new Set([...GLYPHS.keys(), ...KANJI.keys()]);
+  const codes = [...chars].map((ch) => ch.codePointAt(0)!).sort((a, b) => a - b);
+  const shapes = [[] as Rect[], ...codes.map((c) => rectangles(glyphOf(String.fromCodePoint(c))!))];
+  const advances = [
+    ADVANCE,
+    ...codes.map((c) => (GLYPHS.has(String.fromCodePoint(c)) ? ADVANCE : KANJI_ADVANCE)),
   ];
   const count = shapes.length;
 
   const glyf = new Bytes();
   const loca = new Bytes();
   const hmtx = new Bytes();
-  for (const rects of shapes) {
+  shapes.forEach((rects, i) => {
     loca.u32(glyf.length);
     glyf.add(glyfEntry(rects));
-    hmtx.u16(ADVANCE * PIXEL).u16(rects.length ? Math.min(...rects.map((r) => r.x0)) : 0);
-  }
+    hmtx.u16(advances[i]! * PIXEL).u16(rects.length ? Math.min(...rects.map((r) => r.x0)) : 0);
+  });
   loca.u32(glyf.length);
 
-  const xMax = GLYPH_W * PIXEL;
+  const xMax = Math.max(GLYPH_W, ...[...KANJI.values()].map((g) => g.rows[0]?.length ?? 0)) * PIXEL;
   const yMax = ASCENT + OVERLAP;
   const head = new Bytes().u32(0x00010000).u32(0x00010000).u32(0).u32(0x5f0f3cf5);
   head.u16(0x000b).u16(UNITS).u32(0).u32(0).u32(0).u32(0);
@@ -193,7 +198,7 @@ export function buildFont(): ArrayBuffer {
 
   const hhea = new Bytes().u32(0x00010000).u16(ASCENT).u16(-DESCENT).u16(0);
   hhea
-    .u16(ADVANCE * PIXEL)
+    .u16(KANJI_ADVANCE * PIXEL)
     .u16(0)
     .u16(0)
     .u16(xMax);

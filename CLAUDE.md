@@ -14,7 +14,7 @@ Blender → `.glb`: kit de piezas de arte (`public/assets/models/kit.glb`); la a
 - `npm run audio:pa` — regenera los clips de voz de la megafonía (voces neuronales locales + ffmpeg; la primera vez, `npm run setup:tts`); **obligatorio al cambiar `gen/announcementTexts.json`, `gen/nameReadings.json` o `gen/names.json`** (un test lo exige)
 - `npm run art:kit` — regenera `kit.glb` con Blender 4.2 sin ventana (variable `BLENDER` si no lo encuentra); **obligatorio al cambiar `tools/blender/kit.py` o `corpses.py`** (cuerpos y miembros). Los nombres de pieza van también en `world/kitSpec.ts`
 - `npm run art:pictures` — regenera con Blender las imágenes de teles, carteles, fotos y cuadros (`public/assets/textures/pictures/`); **obligatorio al cambiar `tools/blender/pictures.py`**
-- `node tools/fonts/kanji.mjs <fusion-pixel-12px-monospaced-ja.bdf>` — regenera los kanji y kana de los carteles (`world/kanji.ts`); **obligatorio al añadir texto japonés** (un test lo exige)
+- `node tools/fonts/kanji.mjs <fusion-pixel-12px-monospaced-ja.bdf>` — regenera los kanji y kana (`world/kanji.ts`: carteles e interfaz; lee `src/i18n/ja/` y `gen/announcementTexts.json`); **obligatorio al añadir texto japonés** (un test lo exige)
 - `npm run validate:seeds [cuántas] [primera]` — genera esos mundos, comprueba sus reglas y construye todas sus estaciones
 - `npm run measure:runs [semillas]` — informe de ritmo por simulación (`tools/pacing/model.ts`); repítelo al cambiar layout, trenes, atajos o fusibles
 

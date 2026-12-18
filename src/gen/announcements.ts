@@ -43,6 +43,9 @@ const gloss = (p: Phrase, lang: Lang): string =>
 
 /** ¿Es el mismo idioma? El inglés americano y el británico se entienden: no se subtitulan entre sí. */
 const sameTongue = (a: Lang, b: Lang): boolean => a.split('-')[0] === b.split('-')[0];
+
+/** Une trozos de una frase: el japonés se escribe sin espacios entre palabras. */
+const joinIn = (lang: Lang, ...parts: string[]): string => parts.join(lang === 'ja' ? '' : ' ');
 /** Efecto de voz de algunos anuncios raros. */
 export type VoiceFx = 'slow' | 'echo' | 'stutter';
 interface StrangePhrase extends Phrase {
@@ -282,7 +285,8 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
     const noteId = note ? NOTE_IDS.find((id) => noteTitle(id, mine) === note) : undefined;
     const title = noteId ? noteTitle(noteId, speech) : null;
     const lead = sayIn(READ_NOTE, speech);
-    const spoken = title !== null ? `${lead.text} ${title}.` : null;
+    const spoken =
+      title !== null ? `${joinIn(speech, lead.text, title)}${speech === 'ja' ? '。' : '.'}` : null;
     const readIt = spoken !== null && !ctx.recent?.includes(spoken);
     if ((about.length || readIt) && rng.chance(PERSONAL_CHANCE)) {
       // La nota leída cuenta como una opción más entre lo que se sabe del jugador
@@ -318,7 +322,7 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
       texts.lang === 'ja'
         ? `${pre.local}${said}${post.local}`
         : `${pre.local} ${said} ${post.local}`,
-      translated(texts.lang, `${gloss(pre, mine)} ${stationName(name)} ${gloss(post, mine)}`),
+      translated(texts.lang, joinIn(mine, gloss(pre, mine), stationName(name), gloss(post, mine))),
       lied,
       undefined,
       spanishGloss(texts.lang, `${pre.es} ${name} ${post.es}`),
@@ -420,7 +424,7 @@ export function composeCarAnnouncement(
         { lang, text: said },
       ],
       lang === 'ja' ? `${pre}${said}` : `${pre} ${said}`,
-      `${gloss(texts.next, mine)} ${stationName(ctx.next)}`,
+      joinIn(mine, gloss(texts.next, mine), stationName(ctx.next)),
       spanishGloss(lang, `${texts.next.es} ${ctx.next}`),
     );
   }
@@ -455,7 +459,11 @@ export function composeSummons(
   const local = lang === 'ja' ? `${call}${room}` : `${call} ${room}`;
   const mine = ctx.lang ?? getLang();
   const mineTexts = SUMMONS[mine] ?? SUMMONS.es;
-  const meaning = `${withName(mineTexts.call, ctx.name)} ${mineTexts.rooms[ctx.roomType] as string}`;
+  const meaning = joinIn(
+    mine,
+    withName(mineTexts.call, ctx.name),
+    mineTexts.rooms[ctx.roomType] as string,
+  );
   const refMeaning = spanishGloss(
     lang,
     `${withName(SUMMONS.es.call, ctx.name)} ${SUMMONS.es.rooms[ctx.roomType] as string}`,

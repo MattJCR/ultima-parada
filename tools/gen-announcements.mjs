@@ -45,7 +45,11 @@ const VOICES = {
     alt: kokoro('em_alex', 0.92),
     address: kokoro('em_santa', 0.88),
   },
-  ja: { main: kokoro('jf_alpha', 0.95), alt: kokoro('jm_kumo', 0.9) },
+  ja: {
+    main: kokoro('jf_alpha', 0.95),
+    alt: kokoro('jm_kumo', 0.9),
+    address: kokoro('jm_kumo', 0.88),
+  },
   ru: { main: piper(DMITRI, 0.95), alt: piper(DMITRI, 0.82) },
 };
 

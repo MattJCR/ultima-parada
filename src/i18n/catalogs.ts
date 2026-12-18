@@ -2,6 +2,7 @@ import type { Entry, PluralForms } from './format';
 import { en } from './en';
 import { enGb } from './en-gb';
 import { es } from './es';
+import { ja } from './ja';
 import type { Lang } from './lang';
 
 /**
@@ -37,6 +38,7 @@ export const CATALOGS: Partial<Record<Lang, Catalog>> = {
   es: es as unknown as Catalog,
   en,
   'en-gb': enGb,
+  ja,
 };
 
 /** Idiomas con catálogo: los que se ofrecen en Opciones. */

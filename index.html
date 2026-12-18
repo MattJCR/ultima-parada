@@ -49,6 +49,10 @@
         pointer-events: none;
         text-align: center;
       }
+      /* El japonés no lleva espacios: que la pista parta solo por sus separadores */
+      #hint:lang(ja) {
+        word-break: keep-all;
+      }
       #hint.hidden {
         display: none;
       }

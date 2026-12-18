@@ -32,6 +32,7 @@ export const minigame = {
   'minigame.pick': 'Mouse or {keys} to choose',
   'minigame.press': '{key} or click to press',
   'minigame.leave': '{key} leave',
+  'minigame.clear': 'CLEAR',
   'minigame.sectorTitle': 'SECTOR -{level}',
   'minigame.orderNext': 'NEXT {n}',
   'minigame.line': 'LINE {line}',

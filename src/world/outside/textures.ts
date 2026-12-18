@@ -222,7 +222,7 @@ export function makeArtAtlas(seed: number, lang?: Lang): THREE.Texture {
       ctx.fillStyle = `rgba(${rng.int(80, 180)},${rng.int(60, 160)},${rng.int(60, 180)},0.35)`;
       ctx.fillRect(x + rng.int(2, 54), 66 + rng.int(0, 24), rng.int(2, 8), rng.int(1, 3));
     }
-    const scale = word.length <= 5 ? 2 : 1;
+    const scale = lineWidth(word.replace('?', '')) * 2 <= 60 ? 2 : 1;
     centred(ctx, word.replace('?', ''), x + 32, scale === 2 ? 72 : 76, color, scale);
     for (let i = 0; i < 6; i++)
       fill(color, x + rng.int(8, 54), 84 + rng.int(0, 4), 1, rng.int(3, 7));

@@ -7,12 +7,14 @@
  *
  * Hay que repetirlo al añadir texto en japonés (un test avisa de la letra que falta).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const bdfPath = process.argv[2];
 if (!bdfPath) throw new Error('Uso: node tools/fonts/kanji.mjs <fuente.bdf>');
 
 const SOURCES = [
+  ...readdirSync('src/i18n/ja').map((f) => `src/i18n/ja/${f}`),
+  'src/gen/announcementTexts.json',
   'src/gen/nameReadings.json',
   'src/gen/signLang.ts',
   'src/gen/styles.ts',

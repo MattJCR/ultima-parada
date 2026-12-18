@@ -572,7 +572,7 @@ export class MinigamePanel {
         rects.forEach((r, i) => {
           this.button(r);
           const key = KEYPAD[i]!;
-          this.text(key === 'C' ? 'BORRAR' : key, r.x + r.w / 2, r.y + 9);
+          this.text(key === 'C' ? t('minigame.clear') : key, r.x + r.w / 2, r.y + 9);
         });
         break;
       }

@@ -6,125 +6,149 @@
       "service": [
         {
           "local": "Stand clear of the closing doors, please.",
-          "es": "Aléjense de las puertas que se cierran, por favor."
+          "es": "Aléjense de las puertas que se cierran, por favor.",
+          "ja": "閉まるドアから離れてください。"
         },
         {
           "local": "Please do not lean against the doors.",
-          "es": "Por favor, no se apoyen en las puertas."
+          "es": "Por favor, no se apoyen en las puertas.",
+          "ja": "ドアに寄りかからないでください。"
         },
         {
           "local": "This is a downtown train. Next stop, the end of the line.",
-          "es": "Tren hacia el centro. Próxima parada: final de línea."
+          "es": "Tren hacia el centro. Próxima parada: final de línea.",
+          "ja": "ダウンタウン行きです。次は終点です。"
         },
         {
           "local": "Ladies and gentlemen, we are being held momentarily by the train dispatcher.",
-          "es": "Señoras y señores, el jefe de tráfico nos retiene un momento."
+          "es": "Señoras y señores, el jefe de tráfico nos retiene un momento.",
+          "ja": "ご乗車のみなさま、運行管理者の指示で、しばらく停車いたします。"
         },
         {
           "local": "If you see something, say something.",
-          "es": "Si ve algo, dígalo."
+          "es": "Si ve algo, dígalo.",
+          "ja": "不審なものを見かけたら、お知らせください。"
         },
         {
           "local": "Please let the passengers off the train first.",
-          "es": "Dejen salir primero a los pasajeros."
+          "es": "Dejen salir primero a los pasajeros.",
+          "ja": "先に降りるお客様をお通しください。"
         },
         {
           "local": "There is another train directly behind this one.",
-          "es": "Hay otro tren justo detrás de este."
+          "es": "Hay otro tren justo detrás de este.",
+          "ja": "この電車のすぐ後ろに、もう一本電車が来ています。"
         },
         {
           "local": "Watch your belongings and stay back from the platform edge.",
-          "es": "Vigilen sus pertenencias y no se acerquen al borde."
+          "es": "Vigilen sus pertenencias y no se acerquen al borde.",
+          "ja": "お荷物にご注意いただき、ホームの端から下がってください。"
         }
       ],
       "strange": [
         {
           "from": 0,
           "local": "We apologize for the delay. We do not know how long it has been.",
-          "es": "Disculpen la demora. No sabemos cuánto ha durado."
+          "es": "Disculpen la demora. No sabemos cuánto ha durado.",
+          "ja": "遅れて申し訳ありません。どのくらい経ったのかは、わかりません。"
         },
         {
           "from": 1,
           "local": "All passengers are now on board.",
-          "es": "Todos los pasajeros están ya a bordo."
+          "es": "Todos los pasajeros están ya a bordo.",
+          "ja": "乗客は全員、すでに乗車しています。"
         },
         {
           "from": 1,
           "local": "Please keep watching the tunnel.",
-          "es": "Sigan mirando el túnel."
+          "es": "Sigan mirando el túnel.",
+          "ja": "トンネルを見続けてください。"
         },
         {
           "from": 1,
           "local": "The next stop is the stop you just left.",
-          "es": "La próxima parada es la que acaban de dejar."
+          "es": "La próxima parada es la que acaban de dejar.",
+          "ja": "次の停車駅は、先ほど出た駅です。"
         },
         {
           "from": 1,
           "fx": "slow",
           "alt": true,
           "local": "If you see something, do not say anything. It can hear you.",
-          "es": "Si ve algo, no diga nada. Puede oírle."
+          "es": "Si ve algo, no diga nada. Puede oírle.",
+          "ja": "何か見ても、何も言わないでください。聞かれています。"
         },
         {
           "from": 2,
           "local": "There is a passenger walking on the tracks. Please do not wave back.",
-          "es": "Hay un pasajero caminando por las vías. No le devuelvan el saludo."
+          "es": "Hay un pasajero caminando por las vías. No le devuelvan el saludo.",
+          "ja": "線路を歩いている乗客がいます。手を振り返さないでください。"
         },
         {
           "from": 2,
           "alt": true,
           "local": "This station is closed. It was closed before you arrived.",
-          "es": "Esta estación está cerrada. Ya lo estaba cuando llegaron."
+          "es": "Esta estación está cerrada. Ya lo estaba cuando llegaron.",
+          "ja": "この駅は閉鎖されています。皆様がお着きになる前から、閉鎖されていました。"
         },
         {
           "from": 2,
           "fx": "stutter",
           "local": "Stand clear. Stand clear. Stand clear.",
-          "es": "Apártense. Apártense. Apártense."
+          "es": "Apártense. Apártense. Apártense.",
+          "ja": "下がって。下がって。下がって。"
         },
         {
           "from": 3,
           "alt": true,
           "local": "To the person on the platform. We have your coat.",
-          "es": "A la persona del andén: tenemos su abrigo."
+          "es": "A la persona del andén: tenemos su abrigo.",
+          "ja": "ホームのお客様へ。コートをお預かりしています。"
         },
         {
           "from": 3,
           "fx": "echo",
           "local": "Do not count the passengers. There is one more than before.",
-          "es": "No cuenten a los pasajeros. Hay uno más que antes."
+          "es": "No cuenten a los pasajeros. Hay uno más que antes.",
+          "ja": "乗客の数を数えないでください。さっきより、ひとり多いのです。"
         }
       ],
       "train": [
         {
           "pre": {
             "local": "The next train to",
-            "es": "El próximo tren a"
+            "es": "El próximo tren a",
+            "ja": "次の"
           },
           "post": {
             "local": "is now arriving.",
-            "es": "está llegando."
+            "es": "está llegando.",
+            "ja": "行きの電車が、まもなく到着します。"
           }
         },
         {
           "pre": {
             "local": "There is a train to",
-            "es": "Un tren con destino"
+            "es": "Un tren con destino",
+            "ja": "まもなく"
           },
           "post": {
             "local": "approaching the station.",
-            "es": "se acerca a la estación."
+            "es": "se acerca a la estación.",
+            "ja": "行きの電車が、駅に近づいています。"
           }
         }
       ],
       "hint": [
         {
           "local": "Staff notice. Passage to the lower level is restricted.",
-          "es": "Aviso al personal: el paso al nivel {n} requiere {key}."
+          "es": "Aviso al personal: el paso al nivel {n} requiere {key}.",
+          "ja": "職員への連絡:レベル{n}への通路には、{key}が必要です。"
         },
         {
           "local": "Dispatcher to all crews. The way down stays locked without authorization.",
-          "es": "Control a las tripulaciones: el paso al nivel {n} sigue cerrado sin {key}."
+          "es": "Control a las tripulaciones: el paso al nivel {n} sigue cerrado sin {key}.",
+          "ja": "運行管理者より各乗務員へ:レベル{n}への通路は、{key}がなければ閉じたままです。"
         }
       ]
     },
@@ -133,125 +157,149 @@
       "service": [
         {
           "local": "Mind the gap between the train and the platform.",
-          "es": "Cuidado con el hueco entre el tren y el andén."
+          "es": "Cuidado con el hueco entre el tren y el andén.",
+          "ja": "電車とホームのあいだの隙間に、ご注意ください。"
         },
         {
           "local": "Please stand behind the yellow line.",
-          "es": "Por favor, esperen detrás de la línea amarilla."
+          "es": "Por favor, esperen detrás de la línea amarilla.",
+          "ja": "黄色い線の内側でお待ちください。"
         },
         {
           "local": "Customers are reminded to take all their belongings with them.",
-          "es": "Se recuerda a los clientes que lleven consigo sus pertenencias."
+          "es": "Se recuerda a los clientes que lleven consigo sus pertenencias.",
+          "ja": "お客様は、お荷物をすべてお持ちになってお降りください。"
         },
         {
           "local": "Please keep your ticket with you until you leave the station.",
-          "es": "Conserven el billete hasta salir de la estación."
+          "es": "Conserven el billete hasta salir de la estación.",
+          "ja": "駅を出るまで、切符はお持ちください。"
         },
         {
           "local": "There is a good service operating on all other lines.",
-          "es": "El servicio es bueno en todas las demás líneas."
+          "es": "El servicio es bueno en todas las demás líneas.",
+          "ja": "ほかのすべての路線は、順調に運行しています。"
         },
         {
           "local": "Please move right down inside the cars.",
-          "es": "Avancen hacia el interior de los coches."
+          "es": "Avancen hacia el interior de los coches.",
+          "ja": "車内の奥まで、お進みください。"
         },
         {
           "local": "Smoking is not permitted anywhere on the underground.",
-          "es": "Está prohibido fumar en todo el metro."
+          "es": "Está prohibido fumar en todo el metro.",
+          "ja": "地下鉄の全域が禁煙です。"
         },
         {
           "local": "The lift is out of order. Please use the stairs.",
-          "es": "El ascensor está averiado. Usen las escaleras."
+          "es": "El ascensor está averiado. Usen las escaleras.",
+          "ja": "エレベーターは故障中です。階段をご利用ください。"
         }
       ],
       "strange": [
         {
           "from": 0,
           "local": "We regret to announce severe delays. Some of you have been waiting since nineteen sixty eight.",
-          "es": "Lamentamos graves retrasos. Algunos llevan esperando desde 1968."
+          "es": "Lamentamos graves retrasos. Algunos llevan esperando desde 1968.",
+          "ja": "大幅な遅れをお詫びします。一九六八年から待っている方もいらっしゃいます。"
         },
         {
           "from": 1,
           "local": "Passengers are advised that the last train has already departed.",
-          "es": "Se informa de que el último tren ya ha salido."
+          "es": "Se informa de que el último tren ya ha salido.",
+          "ja": "最終電車は、すでに出発したことをお知らせします。"
         },
         {
           "from": 1,
           "local": "Please do not look into the tunnel.",
-          "es": "Por favor, no miren hacia el túnel."
+          "es": "Por favor, no miren hacia el túnel.",
+          "ja": "トンネルの中を、見ないでください。"
         },
         {
           "from": 1,
           "alt": true,
           "local": "Mind the gap. Something in the gap minds you.",
-          "es": "Cuidado con el hueco. Algo dentro los vigila."
+          "es": "Cuidado con el hueco. Algo dentro los vigila.",
+          "ja": "隙間にご注意ください。隙間の中のものが、あなたに注意しています。"
         },
         {
           "from": 2,
           "fx": "slow",
           "alt": true,
           "local": "Inspector Sands, please report to the platform. Inspector Sands. Please.",
-          "es": "Inspector Sands, preséntese en el andén. Inspector Sands. Por favor."
+          "es": "Inspector Sands, preséntese en el andén. Inspector Sands. Por favor.",
+          "ja": "サンズ検査官、ホームまでお越しください。サンズ検査官。お願いします。"
         },
         {
           "from": 2,
           "local": "This station will be closing shortly. Nobody will be let out.",
-          "es": "Esta estación cerrará en breve. No se dejará salir a nadie."
+          "es": "Esta estación cerrará en breve. No se dejará salir a nadie.",
+          "ja": "この駅は、まもなく閉鎖します。誰も外へは出しません。"
         },
         {
           "from": 2,
           "fx": "stutter",
           "local": "Mind the gap. Mind the gap. Mind the gap.",
-          "es": "Cuidado con el hueco. Cuidado con el hueco. Cuidado con el hueco."
+          "es": "Cuidado con el hueco. Cuidado con el hueco. Cuidado con el hueco.",
+          "ja": "隙間にご注意。隙間にご注意。隙間にご注意。"
         },
         {
           "from": 3,
           "local": "Would the passenger who is still breathing please come to the control room.",
-          "es": "El pasajero que aún respira, acuda a la sala de control."
+          "es": "El pasajero que aún respira, acuda a la sala de control.",
+          "ja": "まだ息をしている乗客の方は、制御室までお越しください。"
         },
         {
           "from": 3,
           "fx": "echo",
           "local": "We have found a child's shoe on the platform. It is still warm.",
-          "es": "Hemos encontrado un zapato de niño en el andén. Aún está caliente."
+          "es": "Hemos encontrado un zapato de niño en el andén. Aún está caliente.",
+          "ja": "ホームで、子供の靴が見つかりました。まだ温かいのです。"
         },
         {
           "from": 3,
           "alt": true,
           "local": "There is no service on this line. There has never been a service on this line.",
-          "es": "No hay servicio en esta línea. Nunca lo ha habido."
+          "es": "No hay servicio en esta línea. Nunca lo ha habido.",
+          "ja": "この路線に、運行はありません。これまで一度も、ありませんでした。"
         }
       ],
       "train": [
         {
           "pre": {
             "local": "The next train to",
-            "es": "El próximo tren a"
+            "es": "El próximo tren a",
+            "ja": "次の"
           },
           "post": {
             "local": "will arrive shortly.",
-            "es": "llegará en breve."
+            "es": "llegará en breve.",
+            "ja": "行きの電車が、まもなく到着します。"
           }
         },
         {
           "pre": {
             "local": "The train now approaching is for",
-            "es": "El tren que llega va a"
+            "es": "El tren que llega va a",
+            "ja": "ただいま近づいている電車は、"
           },
           "post": {
             "local": "only.",
-            "es": "únicamente."
+            "es": "únicamente.",
+            "ja": "行きのみです。"
           }
         }
       ],
       "hint": [
         {
           "local": "Staff notice. Passage to the lower level is not permitted.",
-          "es": "Aviso al personal: el paso al nivel {n} requiere {key}."
+          "es": "Aviso al personal: el paso al nivel {n} requiere {key}.",
+          "ja": "職員への連絡:レベル{n}への通路は、{key}がなければ通れません。"
         },
         {
           "local": "Would station staff please check that the lower gates remain locked.",
-          "es": "Que el personal compruebe el paso al nivel {n}: solo se abre con {key}."
+          "es": "Que el personal compruebe el paso al nivel {n}: solo se abre con {key}.",
+          "ja": "職員の方は、レベル{n}の通路をご確認ください。{key}がなければ開きません。"
         }
       ]
     },
@@ -414,42 +462,50 @@
         {
           "local": "Atención: el tren se aproxima. Retírense de la línea amarilla.",
           "es": "",
-          "en": "Attention: the train is approaching. Stand back from the yellow line."
+          "en": "Attention: the train is approaching. Stand back from the yellow line.",
+          "ja": "まもなく電車が参ります。黄色い線の内側までお下がりください。"
         },
         {
           "local": "Por favor, dejen salir antes de entrar.",
           "es": "",
-          "en": "Please let passengers off before boarding."
+          "en": "Please let passengers off before boarding.",
+          "ja": "降りる人を先にお通しください。"
         },
         {
           "local": "Se ruega no apoyarse en las puertas.",
           "es": "",
-          "en": "Please do not lean on the doors."
+          "en": "Please do not lean on the doors.",
+          "ja": "ドアに寄りかからないでください。"
         },
         {
           "local": "Al salir, tengan cuidado para no introducir el pie entre coche y andén.",
           "es": "",
-          "en": "When leaving, take care not to catch your foot between the car and the platform."
+          "en": "When leaving, take care not to catch your foot between the car and the platform.",
+          "ja": "降りるときは、電車とホームのあいだに足を挟まないよう、ご注意ください。"
         },
         {
           "local": "Se recuerda que está prohibido fumar en todo el recinto del metro.",
           "es": "",
-          "en": "Smoking is prohibited throughout the metro premises."
+          "en": "Smoking is prohibited throughout the metro premises.",
+          "ja": "駅構内は全面禁煙です。"
         },
         {
           "local": "Conserven su billete hasta la salida.",
           "es": "",
-          "en": "Keep your ticket until the exit."
+          "en": "Keep your ticket until the exit.",
+          "ja": "出口まで、切符はお持ちください。"
         },
         {
           "local": "Por su seguridad, no bajen a las vías.",
           "es": "",
-          "en": "For your safety, do not go down onto the tracks."
+          "en": "For your safety, do not go down onto the tracks.",
+          "ja": "安全のため、線路に降りないでください。"
         },
         {
           "local": "La escalera mecánica está fuera de servicio. Disculpen las molestias.",
           "es": "",
-          "en": "The escalator is out of service. We apologize for the inconvenience."
+          "en": "The escalator is out of service. We apologize for the inconvenience.",
+          "ja": "エスカレーターは運転を休止しています。ご迷惑をおかけします。"
         }
       ],
       "strange": [
@@ -457,59 +513,68 @@
           "from": 0,
           "local": "Debido a una incidencia, el tiempo de espera puede ser superior a toda su vida.",
           "es": "",
-          "en": "Due to an incident, the waiting time may exceed your whole life."
+          "en": "Due to an incident, the waiting time may exceed your whole life.",
+          "ja": "事故のため、お待ちいただく時間が、一生を超える場合がございます。"
         },
         {
           "from": 1,
           "local": "Se informa a los señores viajeros de que este tren no tiene destino.",
           "es": "",
-          "en": "Dear passengers are informed that this train has no destination."
+          "en": "Dear passengers are informed that this train has no destination.",
+          "ja": "お客様へ。この電車に、行き先はありません。"
         },
         {
           "from": 1,
           "local": "Les recordamos que nadie baja en la próxima estación.",
           "es": "",
-          "en": "We remind you that no one gets off at the next station."
+          "en": "We remind you that no one gets off at the next station.",
+          "ja": "次の駅で降りる方はいない、ということを、改めてお知らせします。"
         },
         {
           "from": 1,
           "alt": true,
           "local": "Señor viajero, se ha dejado usted la sombra en el andén.",
           "es": "",
-          "en": "Sir, you have left your shadow on the platform."
+          "en": "Sir, you have left your shadow on the platform.",
+          "ja": "お客様、ホームに影をお忘れです。"
         },
         {
           "from": 2,
           "local": "Al salir, tengan cuidado de no introducir el pie entre usted y usted.",
           "es": "",
-          "en": "When leaving, take care not to catch your foot between you and you."
+          "en": "When leaving, take care not to catch your foot between you and you.",
+          "ja": "降りるときは、あなたとあなたのあいだに足を挟まないよう、ご注意ください。"
         },
         {
           "from": 2,
           "fx": "echo",
           "local": "Próxima estación: la anterior. Próxima estación: la anterior.",
           "es": "",
-          "en": "Next station: the previous one. Next station: the previous one."
+          "en": "Next station: the previous one. Next station: the previous one.",
+          "ja": "次の駅は、前の駅です。次の駅は、前の駅です。"
         },
         {
           "from": 2,
           "alt": true,
           "local": "La niña que llora en el vestíbulo no es de nadie. No la acompañen.",
           "es": "",
-          "en": "The girl crying in the concourse belongs to no one. Do not accompany her."
+          "en": "The girl crying in the concourse belongs to no one. Do not accompany her.",
+          "ja": "コンコースで泣いている女の子は、誰のものでもありません。付き添わないでください。"
         },
         {
           "from": 3,
           "local": "No se asomen a las vías. Abajo ya hay bastantes.",
           "es": "",
-          "en": "Do not lean over the tracks. There are plenty down there already."
+          "en": "Do not lean over the tracks. There are plenty down there already.",
+          "ja": "線路を覗き込まないでください。下には、もう十分にいます。"
         },
         {
           "from": 3,
           "fx": "stutter",
           "local": "Correspondencia con nada. Correspondencia con nada. Correspondencia.",
           "es": "",
-          "en": "Connection with nothing. Connection with nothing. Connection."
+          "en": "Connection with nothing. Connection with nothing. Connection.",
+          "ja": "乗り換えは、なしへ。乗り換えは、なしへ。乗り換え。"
         },
         {
           "from": 3,
@@ -517,7 +582,8 @@
           "alt": true,
           "local": "Les habla el jefe de estación. Llevo muerto desde mil novecientos sesenta y seis.",
           "es": "",
-          "en": "This is the station master speaking. I have been dead since nineteen sixty-six."
+          "en": "This is the station master speaking. I have been dead since nineteen sixty-six.",
+          "ja": "駅長です。私は一九六六年から死んでいます。"
         }
       ],
       "train": [
@@ -525,24 +591,28 @@
           "pre": {
             "local": "El próximo tren con destino",
             "es": "",
-            "en": "The next train bound for"
+            "en": "The next train bound for",
+            "ja": "次の"
           },
           "post": {
             "local": "entra en la vía.",
             "es": "",
-            "en": "is entering the track."
+            "en": "is entering the track.",
+            "ja": "行きの電車が、線路に入ります。"
           }
         },
         {
           "pre": {
             "local": "Efectúa su entrada el tren con destino",
             "es": "",
-            "en": "Now arriving, the train bound for"
+            "en": "Now arriving, the train bound for",
+            "ja": "ただいま"
           },
           "post": {
             "local": "por el andén central.",
             "es": "",
-            "en": "at the central platform."
+            "en": "at the central platform.",
+            "ja": "行きの電車が、中央のホームに到着します。"
           }
         }
       ],
@@ -550,12 +620,14 @@
         {
           "local": "Aviso al personal: el acceso al nivel inferior requiere autorización.",
           "es": "Aviso: el paso al nivel {n} requiere {key}.",
-          "en": "Notice to staff: access to the lower level requires authorization."
+          "en": "Notice to staff: access to the lower level requires authorization.",
+          "ja": "連絡:レベル{n}への通路には、{key}が必要です。"
         },
         {
           "local": "Personal de servicio: recuerden echar la llave del paso inferior.",
           "es": "El paso al nivel {n} está cerrado: hace falta {key}.",
-          "en": "Service staff: remember to lock the lower passage."
+          "en": "Service staff: remember to lock the lower passage.",
+          "ja": "レベル{n}への通路は閉鎖中です。{key}が必要です。"
         }
       ]
     },
@@ -565,42 +637,50 @@
         {
           "local": "Metropolitano le desea un buen viaje.",
           "es": "",
-          "en": "Metropolitano wishes you a pleasant journey."
+          "en": "Metropolitano wishes you a pleasant journey.",
+          "ja": "メトロポリターノは、よい旅をお祈りします。"
         },
         {
           "local": "Prohibido fumar en andenes y vagones.",
           "es": "",
-          "en": "No smoking on platforms and in cars."
+          "en": "No smoking on platforms and in cars.",
+          "ja": "ホームと車内は禁煙です。"
         },
         {
           "local": "Servicio continuo, cada tres minutos.",
           "es": "",
-          "en": "Continuous service, every three minutes."
+          "en": "Continuous service, every three minutes.",
+          "ja": "三分おきに、連続運転しています。"
         },
         {
           "local": "Por favor, tengan preparado el importe exacto.",
           "es": "",
-          "en": "Please have the exact fare ready."
+          "en": "Please have the exact fare ready.",
+          "ja": "運賃は、ちょうどの額をご用意ください。"
         },
         {
           "local": "El Metropolitano agradece su colaboración en el ahorro de energía.",
           "es": "",
-          "en": "Metropolitano thanks you for your help in saving energy."
+          "en": "Metropolitano thanks you for your help in saving energy.",
+          "ja": "メトロポリターノは、省エネへのご協力に感謝します。"
         },
         {
           "local": "Visite la Feria del Campo. Abierta durante todo el mes.",
           "es": "",
-          "en": "Visit the Country Fair. Open all month."
+          "en": "Visit the Country Fair. Open all month.",
+          "ja": "農業博覧会にぜひお越しください。一か月間、開催中です。"
         },
         {
           "local": "Se ha encontrado un paraguas. Pueden recogerlo en la oficina del jefe de estación.",
           "es": "",
-          "en": "An umbrella has been found. It can be collected at the station master's office."
+          "en": "An umbrella has been found. It can be collected at the station master's office.",
+          "ja": "傘の落とし物がございました。駅長室でお受け取りください。"
         },
         {
           "local": "Rogamos cedan el asiento a las personas mayores.",
           "es": "",
-          "en": "Please give up your seat to the elderly."
+          "en": "Please give up your seat to the elderly.",
+          "ja": "お年寄りの方に、席をお譲りください。"
         }
       ],
       "strange": [
@@ -608,68 +688,78 @@
           "from": 0,
           "local": "Se busca a un niño de siete años. Lleva perdido desde mil novecientos setenta y cuatro.",
           "es": "",
-          "en": "We are looking for a seven-year-old boy. He has been missing since nineteen seventy-four."
+          "en": "We are looking for a seven-year-old boy. He has been missing since nineteen seventy-four.",
+          "ja": "七歳の男の子を探しています。一九七四年から、行方不明です。"
         },
         {
           "from": 1,
           "local": "Estimados viajeros: el servicio continuo se ha suspendido para siempre.",
           "es": "",
-          "en": "Dear passengers: the continuous service has been suspended forever."
+          "en": "Dear passengers: the continuous service has been suspended forever.",
+          "ja": "お客様へ:連続運転は、永久に休止となりました。"
         },
         {
           "from": 1,
           "local": "Les recordamos que este metro nunca cierra.",
           "es": "",
-          "en": "We remind you that this metro never closes."
+          "en": "We remind you that this metro never closes.",
+          "ja": "この地下鉄は、閉まることがないことを、お知らせします。"
         },
         {
           "from": 1,
           "alt": true,
           "local": "El paraguas que se ha encontrado vuelve a estar mojado.",
           "es": "",
-          "en": "The umbrella that was found is wet again."
+          "en": "The umbrella that was found is wet again.",
+          "ja": "見つかった傘が、また濡れています。"
         },
         {
           "from": 2,
           "fx": "slow",
           "local": "Señorita Amparo, acuda a megafonía. Señorita Amparo. Es usted la que habla.",
           "es": "",
-          "en": "Miss Amparo, please come to the PA office. Miss Amparo. You are the one speaking."
+          "en": "Miss Amparo, please come to the PA office. Miss Amparo. You are the one speaking.",
+          "ja": "アンパロさん、放送室までお越しください。アンパロさん。話しているのは、あなたです。"
         },
         {
           "from": 2,
           "fx": "echo",
           "local": "La hora oficial es las tres y diecisiete. Siempre son las tres y diecisiete.",
           "es": "",
-          "en": "The official time is three seventeen. It is always three seventeen."
+          "en": "The official time is three seventeen. It is always three seventeen.",
+          "ja": "公式の時刻は、三時十七分です。いつも、三時十七分です。"
         },
         {
           "from": 2,
           "alt": true,
           "local": "Rogamos a quien golpea las paredes desde dentro que guarde silencio.",
           "es": "",
-          "en": "We ask whoever is knocking on the walls from the inside to please keep quiet."
+          "en": "We ask whoever is knocking on the walls from the inside to please keep quiet.",
+          "ja": "内側から壁を叩いている方は、静かにしてください。"
         },
         {
           "from": 3,
           "alt": true,
           "local": "Cinco, cuatro, tres, dos. Falta uno. ¿Dónde está el uno?",
           "es": "",
-          "en": "Five, four, three, two. One is missing. Where is the one?"
+          "en": "Five, four, three, two. One is missing. Where is the one?",
+          "ja": "五、四、三、二。ひとつ足りません。一は、どこですか。"
         },
         {
           "from": 3,
           "fx": "stutter",
           "local": "Gracias por quedarse con nosotros. Gracias por quedarse. Gracias.",
           "es": "",
-          "en": "Thank you for staying with us. Thank you for staying. Thank you."
+          "en": "Thank you for staying with us. Thank you for staying. Thank you.",
+          "ja": "お残りいただき、ありがとうございます。お残りいただき、ありがとうございます。ありがとう。"
         },
         {
           "from": 3,
           "fx": "slow",
           "local": "Esta grabación tiene cincuenta años. Aun así, sé que está usted ahí.",
           "es": "",
-          "en": "This recording is fifty years old. Even so, I know you are there."
+          "en": "This recording is fifty years old. Even so, I know you are there.",
+          "ja": "この録音は、五十年前のものです。それでも、あなたがそこにいるのは、わかっています。"
         }
       ],
       "train": [
@@ -677,24 +767,28 @@
           "pre": {
             "local": "Próximo tren con destino",
             "es": "",
-            "en": "The next train bound for"
+            "en": "The next train bound for",
+            "ja": "次の"
           },
           "post": {
             "local": "en un momento.",
             "es": "",
-            "en": "in a moment."
+            "en": "in a moment.",
+            "ja": "行きの電車が、まもなく参ります。"
           }
         },
         {
           "pre": {
             "local": "Señores viajeros, llega el tren de",
             "es": "",
-            "en": "Dear passengers, the train for"
+            "en": "Dear passengers, the train for",
+            "ja": "お客様へ。"
           },
           "post": {
             "local": "con parada en todas las estaciones.",
             "es": "",
-            "en": "is arriving, stopping at all stations."
+            "en": "is arriving, stopping at all stations.",
+            "ja": "行きの電車が、各駅に停まりながら参ります。"
           }
         }
       ],
@@ -702,12 +796,14 @@
         {
           "local": "Aviso al personal: el acceso al nivel inferior está restringido.",
           "es": "Aviso: el paso al nivel {n} requiere {key}.",
-          "en": "Notice to staff: access to the lower level is restricted."
+          "en": "Notice to staff: access to the lower level is restricted.",
+          "ja": "連絡:レベル{n}への通路には、{key}が必要です。"
         },
         {
           "local": "Jefe de estación: la cancela de abajo debe permanecer cerrada.",
           "es": "La cancela del nivel {n} solo se abre con {key}.",
-          "en": "Station master: the gate below must remain closed."
+          "en": "Station master: the gate below must remain closed.",
+          "ja": "駅長へ:レベル{n}の柵は、{key}がなければ開きません。閉めておくこと。"
         }
       ]
     },
@@ -717,42 +813,50 @@
         {
           "local": "Осторожно, двери закрываются.",
           "es": "Cuidado, se cierran las puertas.",
-          "en": "Careful, the doors are closing."
+          "en": "Careful, the doors are closing.",
+          "ja": "ご注意ください。ドアが閉まります。"
         },
         {
           "local": "Граждане пассажиры, соблюдайте тишину.",
           "es": "Ciudadanos pasajeros, guarden silencio.",
-          "en": "Citizen passengers, please keep silent."
+          "en": "Citizen passengers, please keep silent.",
+          "ja": "市民のみなさん、静粛に。"
         },
         {
           "local": "Не прислоняться.",
           "es": "No apoyarse.",
-          "en": "Do not lean."
+          "en": "Do not lean.",
+          "ja": "寄りかからないでください。"
         },
         {
           "local": "Уступайте места инвалидам и пожилым людям.",
           "es": "Cedan el asiento a inválidos y ancianos.",
-          "en": "Give up your seat to the disabled and the elderly."
+          "en": "Give up your seat to the disabled and the elderly.",
+          "ja": "身体の不自由な方とお年寄りに、席をお譲りください。"
         },
         {
           "local": "Держитесь за поручни.",
           "es": "Agárrense a los pasamanos.",
-          "en": "Hold on to the handrails."
+          "en": "Hold on to the handrails.",
+          "ja": "手すりにおつかまりください。"
         },
         {
           "local": "Не заходите за ограничительную линию.",
           "es": "No pasen la línea de seguridad.",
-          "en": "Do not cross the safety line."
+          "en": "Do not cross the safety line.",
+          "ja": "安全線を越えないでください。"
         },
         {
           "local": "Следующая станция конечная.",
           "es": "Próxima estación: final de trayecto.",
-          "en": "Next station: end of the line."
+          "en": "Next station: end of the line.",
+          "ja": "次は終点です。"
         },
         {
           "local": "Метрополитен имени Ленина приветствует вас.",
           "es": "El metro Lenin les da la bienvenida.",
-          "en": "The Lenin Metro welcomes you."
+          "en": "The Lenin Metro welcomes you.",
+          "ja": "レーニン地下鉄へ、ようこそ。"
         }
       ],
       "strange": [
@@ -760,67 +864,77 @@
           "from": 0,
           "local": "Товарищи, часы на станции идут назад.",
           "es": "Camaradas, los relojes de la estación van hacia atrás.",
-          "en": "Comrades, the station clocks are running backwards."
+          "en": "Comrades, the station clocks are running backwards.",
+          "ja": "同志のみなさん、駅の時計が逆に進んでいます。"
         },
         {
           "from": 1,
           "local": "Поезд идёт в никуда, товарищи.",
           "es": "El tren no va a ninguna parte, camaradas.",
-          "en": "The train is going nowhere, comrades."
+          "en": "The train is going nowhere, comrades.",
+          "ja": "この電車は、どこへも行きません、同志のみなさん。"
         },
         {
           "from": 1,
           "local": "Все пассажиры уже в вагоне.",
           "es": "Todos los pasajeros están ya en el vagón.",
-          "en": "All the passengers are already in the car."
+          "en": "All the passengers are already in the car.",
+          "ja": "乗客は全員、すでに車内にいます。"
         },
         {
           "from": 1,
           "local": "Гражданин в сером пальто, вас ждут внизу.",
           "es": "Ciudadano del abrigo gris, le esperan abajo.",
           "en": "Citizen in the gray coat, you are expected below.",
-          "en-gb": "Citizen in the grey coat, you are expected below."
+          "en-gb": "Citizen in the grey coat, you are expected below.",
+          "ja": "灰色のコートの市民へ。下で、あなたをお待ちです。"
         },
         {
           "from": 2,
           "fx": "echo",
           "local": "Не смотрите в тоннель. Тоннель смотрит на вас.",
           "es": "No miren al túnel. El túnel les mira a ustedes.",
-          "en": "Do not look into the tunnel. The tunnel is looking at you."
+          "en": "Do not look into the tunnel. The tunnel is looking at you.",
+          "ja": "トンネルを見ないでください。トンネルが、あなたを見ています。"
         },
         {
           "from": 2,
           "fx": "slow",
           "local": "Партия помнит каждого, кто не вышел.",
           "es": "El Partido recuerda a todos los que no salieron.",
-          "en": "The Party remembers all who did not come out."
+          "en": "The Party remembers all who did not come out.",
+          "ja": "党は、出てこなかったひとりひとりを、記憶しています。"
         },
         {
           "from": 2,
           "fx": "stutter",
           "local": "Осторожно, двери не открываются. Двери не открываются.",
           "es": "Cuidado, las puertas no se abren. Las puertas no se abren.",
-          "en": "Careful, the doors do not open. The doors do not open."
+          "en": "Careful, the doors do not open. The doors do not open.",
+          "ja": "ご注意ください。ドアは開きません。ドアは開きません。"
         },
         {
           "from": 3,
           "local": "Поиски пропавших пассажиров прекращены.",
           "es": "Se suspende la búsqueda de los pasajeros desaparecidos.",
-          "en": "The search for the missing passengers is suspended."
+          "en": "The search for the missing passengers is suspended.",
+          "ja": "行方不明の乗客の捜索は、打ち切られました。"
         },
         {
           "from": 3,
           "fx": "slow",
           "local": "Раз, два, три. Раз, два, три. Кто четвёртый?",
           "es": "Uno, dos, tres. Uno, dos, tres. ¿Quién es el cuarto?",
-          "en": "One, two, three. One, two, three. Who is the fourth?"
+          "en": "One, two, three. One, two, three. Who is the fourth?",
+          "ja": "いち、に、さん。いち、に、さん。四人目は、誰ですか。"
         },
         {
           "from": 3,
           "fx": "echo",
           "local": "Ваш поезд ушёл сорок лет назад.",
           "es": "Su tren salió hace cuarenta años.",
-          "en": "Your train left forty years ago."
+          "en": "Your train left forty years ago.",
+          "ja": "あなたの電車は、四十年前に出ました。"
         }
       ],
       "train": [
@@ -828,24 +942,28 @@
           "pre": {
             "local": "Следующий поезд до станции",
             "es": "El próximo tren a la estación",
-            "en": "The next train to the station"
+            "en": "The next train to the station",
+            "ja": "次の"
           },
           "post": {
             "local": "прибывает.",
             "es": "está llegando.",
-            "en": "is arriving."
+            "en": "is arriving.",
+            "ja": "行きの電車が、まもなく到着します。"
           }
         },
         {
           "pre": {
             "local": "На первый путь прибывает поезд до станции",
             "es": "Entra en la vía uno el tren a",
-            "en": "Entering track one is the train to"
+            "en": "Entering track one is the train to",
+            "ja": "1番線に、"
           },
           "post": {
             "local": "Отойдите от края платформы.",
             "es": "Apártense del borde del andén.",
-            "en": "Stand away from the platform edge."
+            "en": "Stand away from the platform edge.",
+            "ja": "行きの電車が入ります。ホームの端から離れてください。"
           }
         }
       ],
@@ -853,12 +971,14 @@
         {
           "local": "Внимание, персонал. Проход вниз разрешён только по пропуску.",
           "es": "Atención, personal: el paso al nivel {n} requiere {key}.",
-          "en": "Attention, staff: the passage to level {n} requires {key}."
+          "en": "Attention, staff: the passage to level {n} requires {key}.",
+          "ja": "職員へ。レベル{n}への通路には、{key}が必要です。"
         },
         {
           "local": "Дежурному по станции. Ворота нижнего уровня держать закрытыми.",
           "es": "Jefe de guardia: la puerta al nivel {n} sigue cerrada sin {key}.",
-          "en": "Duty chief: the door to level {n} remains closed without {key}."
+          "en": "Duty chief: the door to level {n} remains closed without {key}.",
+          "ja": "当直長へ。レベル{n}の扉は、{key}がなければ閉めたままに。"
         }
       ]
     },
@@ -867,35 +987,43 @@
       "service": [
         {
           "local": "Air raid warning. Proceed calmly to the shelters.",
-          "es": "Alerta aérea. Diríjanse con calma a los refugios."
+          "es": "Alerta aérea. Diríjanse con calma a los refugios.",
+          "ja": "空襲警報。落ち着いて、待避所へ向かってください。"
         },
         {
           "local": "Lights out. Keep the children quiet.",
-          "es": "Apaguen las luces. Mantengan callados a los niños."
+          "es": "Apaguen las luces. Mantengan callados a los niños.",
+          "ja": "明かりを消して。子供たちを静かにさせてください。"
         },
         {
           "local": "Mind the blackout. Stay behind the line.",
-          "es": "Atentos al apagón. Permanezcan tras la línea."
+          "es": "Atentos al apagón. Permanezcan tras la línea.",
+          "ja": "灯火管制にご注意。線の後ろにいてください。"
         },
         {
           "local": "Tea is now being served in the canteen.",
-          "es": "Se está sirviendo té en la cantina."
+          "es": "Se está sirviendo té en la cantina.",
+          "ja": "食堂で、お茶を配っています。"
         },
         {
           "local": "Bunks are allocated by ticket only.",
-          "es": "Las literas se asignan solo con vale."
+          "es": "Las literas se asignan solo con vale.",
+          "ja": "寝台は、引換券のある方のみ割り当てます。"
         },
         {
           "local": "Please keep the gangways clear at all times.",
-          "es": "Mantengan siempre libres los pasillos."
+          "es": "Mantengan siempre libres los pasillos.",
+          "ja": "通路は、常に空けておいてください。"
         },
         {
           "local": "Gas masks must be carried at all times.",
-          "es": "Lleven siempre la máscara antigás."
+          "es": "Lleven siempre la máscara antigás.",
+          "ja": "防毒マスクは、常に携行してください。"
         },
         {
           "local": "The all clear will sound when it is safe to leave.",
-          "es": "Sonará la señal de fin de alerta cuando puedan salir."
+          "es": "Sonará la señal de fin de alerta cuando puedan salir.",
+          "ja": "安全に出られるようになったら、解除のサイレンが鳴ります。"
         }
       ],
       "strange": [
@@ -903,93 +1031,109 @@
           "from": 0,
           "alt": true,
           "local": "Would the owner of the small suitcase on bunk forty please wake up.",
-          "es": "El dueño de la maletita de la litera 40, despierte, por favor."
+          "es": "El dueño de la maletita de la litera 40, despierte, por favor.",
+          "ja": "40番の寝台の、小さなスーツケースの持ち主の方、起きてください。"
         },
         {
           "from": 1,
           "fx": "slow",
           "local": "All clear. All clear. There is no all clear.",
-          "es": "Fin de la alerta. Fin de la alerta. No hay fin de la alerta."
+          "es": "Fin de la alerta. Fin de la alerta. No hay fin de la alerta.",
+          "ja": "空襲警報解除。空襲警報解除。解除は、ありません。"
         },
         {
           "from": 1,
           "local": "The shelter is full. Keep coming down.",
-          "es": "El refugio está lleno. Sigan bajando."
+          "es": "El refugio está lleno. Sigan bajando.",
+          "ja": "待避所は満員です。どんどん降りてきてください。"
         },
         {
           "from": 1,
           "alt": true,
           "local": "Please do not wake the sleepers. They have been asleep since forty one.",
-          "es": "No despierten a los que duermen. Duermen desde el cuarenta y uno."
+          "es": "No despierten a los que duermen. Duermen desde el cuarenta y uno.",
+          "ja": "眠っている人を起こさないでください。四十一年から、眠っているのです。"
         },
         {
           "from": 2,
           "alt": true,
           "local": "The bombing stopped years ago. Stay where you are.",
-          "es": "Los bombardeos acabaron hace años. Quédense donde están."
+          "es": "Los bombardeos acabaron hace años. Quédense donde están.",
+          "ja": "爆撃は、何年も前に終わりました。そこを動かないでください。"
         },
         {
           "from": 2,
           "fx": "echo",
           "local": "Listen. That is not the bombs.",
-          "es": "Escuchen. Eso no son las bombas."
+          "es": "Escuchen. Eso no son las bombas.",
+          "ja": "聞いてください。あれは、爆弾ではありません。"
         },
         {
           "from": 2,
           "local": "Warden to all shelterers. Count your children again.",
-          "es": "Que todos vuelvan a contar a sus hijos."
+          "es": "Que todos vuelvan a contar a sus hijos.",
+          "ja": "監視員より避難者へ。もう一度、子供の数を数えてください。"
         },
         {
           "from": 3,
           "fx": "stutter",
           "alt": true,
           "local": "Someone is knocking on the blast door. From the inside. From the inside.",
-          "es": "Alguien llama a la puerta blindada. Desde dentro. Desde dentro."
+          "es": "Alguien llama a la puerta blindada. Desde dentro. Desde dentro.",
+          "ja": "誰かが防爆扉を叩いています。内側から。内側から。"
         },
         {
           "from": 3,
           "fx": "echo",
           "local": "Your name is on the list. Your name is on the list.",
-          "es": "Su nombre está en la lista. Su nombre está en la lista."
+          "es": "Su nombre está en la lista. Su nombre está en la lista.",
+          "ja": "あなたの名前は、名簿にあります。あなたの名前は、名簿にあります。"
         },
         {
           "from": 3,
           "fx": "slow",
           "alt": true,
           "local": "We are sealing the doors now. God help whoever is still walking.",
-          "es": "Vamos a sellar las puertas. Que Dios ayude a quien siga caminando."
+          "es": "Vamos a sellar las puertas. Que Dios ayude a quien siga caminando.",
+          "ja": "これより扉を封鎖します。まだ歩いている者に、神の加護を。"
         }
       ],
       "train": [
         {
           "pre": {
             "local": "Evacuation train to",
-            "es": "Tren de evacuación a"
+            "es": "Tren de evacuación a",
+            "ja": "疎開列車、"
           },
           "post": {
             "local": "boarding now.",
-            "es": "embarcando ahora."
+            "es": "embarcando ahora.",
+            "ja": "行き、ご乗車ください。"
           }
         },
         {
           "pre": {
             "local": "Special service to",
-            "es": "Servicio especial a"
+            "es": "Servicio especial a",
+            "ja": "特別列車、"
           },
           "post": {
             "local": "approaching. Stand back.",
-            "es": "entrando. Atrás."
+            "es": "entrando. Atrás.",
+            "ja": "行きが入ります。下がってください。"
           }
         }
       ],
       "hint": [
         {
           "local": "Warden's notice. The way down is for authorised persons only.",
-          "es": "Aviso: el paso al nivel {n} requiere {key}."
+          "es": "Aviso: el paso al nivel {n} requiere {key}.",
+          "ja": "監視員より:レベル{n}への通路は、{key}を持つ者のみ通れます。"
         },
         {
           "local": "Wardens, see that the lower door stays shut.",
-          "es": "Vigilantes: la puerta del nivel {n} solo se abre con {key}."
+          "es": "Vigilantes: la puerta del nivel {n} solo se abre con {key}.",
+          "ja": "監視員へ。レベル{n}の扉は、{key}がなければ閉めたままにしておくこと。"
         }
       ]
     }
@@ -999,81 +1143,94 @@
       "from": 2,
       "when": "battery",
       "local": "Lleva pilas en el bolsillo. Se oyen chocar cuando anda.",
-      "en": "You carry batteries in your pocket. They rattle when you walk."
+      "en": "You carry batteries in your pocket. They rattle when you walk.",
+      "ja": "ポケットに電池が入っていますね。歩くたび、ぶつかる音がします。"
     },
     {
       "from": 3,
       "when": "battery",
       "local": "Guarde bien esas pilas. No son para la linterna.",
       "en": "Take good care of those batteries. They are not for the flashlight.",
-      "en-gb": "Take good care of those batteries. They are not for the torch."
+      "en-gb": "Take good care of those batteries. They are not for the torch.",
+      "ja": "その電池は、大切にお持ちください。懐中電灯のためのものではありません。"
     },
     {
       "from": 2,
       "when": "flare",
       "local": "Esa bengala no es suya. Alguien la estará buscando.",
-      "en": "That flare is not yours. Someone will be looking for it."
+      "en": "That flare is not yours. Someone will be looking for it.",
+      "ja": "その発炎筒は、あなたのものではありません。誰かが探しているはずです。"
     },
     {
       "from": 3,
       "when": "flare",
       "local": "No encienda la bengala. No le va a gustar lo que alumbre.",
-      "en": "Do not light the flare. You will not like what it shows."
+      "en": "Do not light the flare. You will not like what it shows.",
+      "ja": "発炎筒は、つけないでください。照らしたものが、お気に召さないでしょう。"
     },
     {
       "from": 2,
       "when": "fuse",
       "local": "Viajero, los fusibles que lleva están contados.",
       "en": "Traveler, the fuses you carry have been counted.",
-      "en-gb": "Traveller, the fuses you carry have been counted."
+      "en-gb": "Traveller, the fuses you carry have been counted.",
+      "ja": "お客様、お持ちのヒューズは、数えられています。"
     },
     {
       "from": 2,
       "when": "card_blue",
       "local": "La tarjeta azul tiene un nombre escrito. No lo lea.",
-      "en": "The blue card has a name written on it. Do not read it."
+      "en": "The blue card has a name written on it. Do not read it.",
+      "ja": "青いカードには、名前が書かれています。読まないでください。"
     },
     {
       "from": 3,
       "when": "lever_l2",
       "local": "Ha movido las agujas. Ahora todos los trenes saben dónde está.",
-      "en": "You have moved the switches. Now every train knows where you are."
+      "en": "You have moved the switches. Now every train knows where you are.",
+      "ja": "分岐器を動かしましたね。これで、すべての電車が、あなたの居場所を知っています。"
     },
     {
       "from": 3,
       "when": "pass_l4",
       "local": "Ese pase caducó con su dueño. Ahora es usted.",
-      "en": "That pass expired with its owner. Now it is you."
+      "en": "That pass expired with its owner. Now it is you.",
+      "ja": "その通行証は、持ち主とともに期限が切れました。今は、あなたです。"
     },
     {
       "from": 3,
       "when": "card_red",
       "local": "La tarjeta roja está caliente, ¿verdad?",
-      "en": "The red card is warm, isn't it?"
+      "en": "The red card is warm, isn't it?",
+      "ja": "赤いカードは、温かいでしょう?"
     },
     {
       "from": 2,
       "when": "dim",
       "local": "Se le está acabando la luz. Nosotros podemos esperar.",
-      "en": "Your light is running out. We can wait."
+      "en": "Your light is running out. We can wait.",
+      "ja": "灯りが尽きかけています。こちらは、待てます。"
     },
     {
       "from": 2,
       "when": "drink",
       "local": "El café de esa máquina llevaba mucho tiempo esperándole.",
-      "en": "The coffee from that machine had been waiting for you a long time."
+      "en": "The coffee from that machine had been waiting for you a long time.",
+      "ja": "あの自販機のコーヒーは、ずっとあなたを待っていました。"
     },
     {
       "from": 3,
       "when": "veteran",
       "local": "Cada vez tarda menos en levantarse del banco.",
-      "en": "Each time, it takes you less time to get up from the bench."
+      "en": "Each time, it takes you less time to get up from the bench.",
+      "ja": "ベンチから起き上がるのが、だんだん早くなっていますね。"
     }
   ],
   "readNote": "Viajero, no debería haber leído esto.",
   "readNoteTr": {
     "en": "Traveler, you should not have read this.",
-    "en-gb": "Traveller, you should not have read this."
+    "en-gb": "Traveller, you should not have read this.",
+    "ja": "お客様、これをお読みになるべきではありませんでした。"
   },
   "summons": {
     "en": {
@@ -1236,235 +1393,280 @@
     {
       "from": 2,
       "local": "{nombre}. Le estamos esperando.",
-      "en": "{nombre}. We have been expecting you."
+      "en": "{nombre}. We have been expecting you.",
+      "ja": "{nombre}様。お待ちしておりました。"
     },
     {
       "from": 2,
       "local": "{nombre}, ha vuelto a quedarse dormido.",
-      "en": "{nombre}, you have fallen asleep again."
+      "en": "{nombre}, you have fallen asleep again.",
+      "ja": "{nombre}様、また眠ってしまわれましたね。"
     },
     {
       "from": 3,
       "local": "{nombre}, no mire atrás.",
-      "en": "{nombre}, do not look back."
+      "en": "{nombre}, do not look back.",
+      "ja": "{nombre}様、振り返らないでください。"
     },
     {
       "from": 3,
       "local": "{nombre}, ya hemos avisado a su casa.",
-      "en": "{nombre}, we have already notified your home."
+      "en": "{nombre}, we have already notified your home.",
+      "ja": "{nombre}様、ご自宅にはすでにご連絡いたしました。"
     },
     {
       "from": 4,
       "local": "{nombre}. {nombre}. {nombre}.",
-      "en": "{nombre}. {nombre}. {nombre}."
+      "en": "{nombre}. {nombre}. {nombre}.",
+      "ja": "{nombre}様。{nombre}様。{nombre}様。"
     },
     {
       "from": 2,
       "local": "¿Me oye? Sí, usted.",
-      "en": "Can you hear me? Yes, you."
+      "en": "Can you hear me? Yes, you.",
+      "ja": "聞こえますか。はい、あなたです。"
     },
     {
       "from": 2,
       "local": "Ya ha pasado antes por aquí.",
-      "en": "You have been here before."
+      "en": "You have been here before.",
+      "ja": "前にも、ここをお通りになりましたね。"
     },
     {
       "from": 2,
       "local": "No corra. Se le oye.",
-      "en": "Do not run. We can hear you."
+      "en": "Do not run. We can hear you.",
+      "ja": "走らないでください。聞こえています。"
     },
     {
       "from": 2,
       "local": "Esa linterna no le va a durar.",
       "en": "That flashlight is not going to last.",
-      "en-gb": "That torch is not going to last."
+      "en-gb": "That torch is not going to last.",
+      "ja": "その懐中電灯は、もちません。"
     },
     {
       "from": 2,
       "local": "Viajero, ha olvidado algo en el banco.",
       "en": "Traveler, you have left something on the bench.",
-      "en-gb": "Traveller, you have left something on the bench."
+      "en-gb": "Traveller, you have left something on the bench.",
+      "ja": "お客様、ベンチにお忘れ物です。"
     },
     {
       "from": 3,
       "local": "Viajero, se le espera en el andén.",
       "en": "Traveler, you are expected on the platform.",
-      "en-gb": "Traveller, you are expected on the platform."
+      "en-gb": "Traveller, you are expected on the platform.",
+      "ja": "お客様、ホームでお待ちしております。"
     },
     {
       "from": 3,
       "local": "Le estamos viendo. Siga bajando.",
-      "en": "We can see you. Keep going down."
+      "en": "We can see you. Keep going down.",
+      "ja": "見えています。そのまま降りてください。"
     },
     {
       "from": 3,
       "local": "Su billete caducó hace mucho tiempo.",
-      "en": "Your ticket expired a long time ago."
+      "en": "Your ticket expired a long time ago.",
+      "ja": "お客様の切符は、ずっと前に期限が切れています。"
     },
     {
       "from": 3,
       "local": "No se baje en esta estación. No es la suya.",
-      "en": "Do not get off at this station. It is not yours."
+      "en": "Do not get off at this station. It is not yours.",
+      "ja": "この駅では降りないでください。あなたの駅ではありません。"
     },
     {
       "from": 3,
       "local": "Gire la cabeza despacio.",
-      "en": "Turn your head slowly."
+      "en": "Turn your head slowly.",
+      "ja": "ゆっくりと、首を回してください。"
     },
     {
       "from": 3,
       "local": "Hay alguien sentado en su banco.",
-      "en": "Someone is sitting on your bench."
+      "en": "Someone is sitting on your bench.",
+      "ja": "あなたのベンチに、誰かが座っています。"
     },
     {
       "from": 3,
       "local": "Ese no era su tren.",
-      "en": "That was not your train."
+      "en": "That was not your train.",
+      "ja": "それは、あなたの電車ではありませんでした。"
     },
     {
       "from": 3,
       "local": "Deje de contar las puertas. No van a coincidir.",
-      "en": "Stop counting the doors. They will not match."
+      "en": "Stop counting the doors. They will not match.",
+      "ja": "ドアの数を数えるのは、おやめください。合いません。"
     },
     {
       "from": 3,
       "local": "Su madre ha preguntado por usted. Hace ya muchos años.",
-      "en": "Your mother has asked about you. Many years ago now."
+      "en": "Your mother has asked about you. Many years ago now.",
+      "ja": "お母様が、あなたのことを尋ねておられました。もう、ずっと昔に。"
     },
     {
       "from": 3,
       "local": "Siéntese. Le hemos guardado el sitio.",
-      "en": "Sit down. We have saved your seat."
+      "en": "Sit down. We have saved your seat.",
+      "ja": "お掛けください。お席をお取りしてあります。"
     },
     {
       "from": 4,
       "local": "Última parada. Usted ya lo sabe.",
-      "en": "Last stop. You already know."
+      "en": "Last stop. You already know.",
+      "ja": "終点です。もうご存じですね。"
     },
     {
       "from": 4,
       "local": "Quédese. Ya casi es la hora.",
-      "en": "Stay. It is almost time."
+      "en": "Stay. It is almost time.",
+      "ja": "そのままで。もうすぐ時間です。"
     },
     {
       "from": 4,
       "local": "Todos le esperamos abajo.",
-      "en": "We are all waiting for you below."
+      "en": "We are all waiting for you below.",
+      "ja": "みんな、下でお待ちしています。"
     },
     {
       "from": 4,
       "local": "No hay salida. Nunca la hubo.",
-      "en": "There is no exit. There never was."
+      "en": "There is no exit. There never was.",
+      "ja": "出口はありません。一度も、ありませんでした。"
     },
     {
       "from": 4,
       "local": "Ya no recuerda cómo ha entrado, ¿verdad?",
-      "en": "You no longer remember how you came in, do you?"
+      "en": "You no longer remember how you came in, do you?",
+      "ja": "もう、どうやってここに入ったのか、覚えていませんね。"
     },
     {
       "from": 4,
       "local": "Respire más flojo. Le está buscando.",
-      "en": "Breathe more softly. It is looking for you."
+      "en": "Breathe more softly. It is looking for you.",
+      "ja": "息を、もっと小さく。あれが、探しています。"
     },
     {
       "from": 4,
       "local": "Usted fue el revisor. Usted cerró las puertas.",
-      "en": "You were the inspector. You closed the doors."
+      "en": "You were the inspector. You closed the doors.",
+      "ja": "あなたが検札係でした。扉を閉めたのは、あなたです。"
     },
     {
       "from": 4,
       "local": "Cuando apague la linterna, no estará solo.",
       "en": "When you turn off the flashlight, you will not be alone.",
-      "en-gb": "When you turn off the torch, you will not be alone."
+      "en-gb": "When you turn off the torch, you will not be alone.",
+      "ja": "懐中電灯を消したら、もうひとりではありません。"
     },
     {
       "from": 4,
       "local": "Gracias por volver. Otra vez.",
-      "en": "Thank you for coming back. Again."
+      "en": "Thank you for coming back. Again.",
+      "ja": "お戻りくださり、ありがとうございます。また。"
     }
   ],
   "car": {
     "en": {
       "next": {
         "local": "Next station:",
-        "es": "Próxima estación:"
+        "es": "Próxima estación:",
+        "ja": "次の駅は、"
       },
       "service": [
         {
           "local": "Please hold on to the handrail.",
-          "es": "Sujétese a las barras, por favor."
+          "es": "Sujétese a las barras, por favor.",
+          "ja": "手すりにおつかまりください。"
         },
         {
           "local": "Please offer your seat to those who need it.",
-          "es": "Cedan el asiento a quien lo necesite."
+          "es": "Cedan el asiento a quien lo necesite.",
+          "ja": "席を必要とするお客様に、お譲りください。"
         },
         {
           "local": "Please take all your belongings with you.",
-          "es": "No olviden sus pertenencias."
+          "es": "No olviden sus pertenencias.",
+          "ja": "お忘れ物のないようご注意ください。"
         }
       ],
       "strange": [
         {
           "from": 1,
           "local": "Please remain seated until it has passed.",
-          "es": "Se ruega permanecer sentado hasta que haya pasado."
+          "es": "Se ruega permanecer sentado hasta que haya pasado.",
+          "ja": "通り過ぎるまで、座ったままでお待ちください。"
         },
         {
           "from": 1,
           "local": "Someone is standing in the next car. They have no ticket.",
-          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete."
+          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete.",
+          "ja": "隣の車両に、誰か立っています。切符を持っていません。"
         },
         {
           "from": 2,
           "local": "Do not look through the door at the end of the car.",
-          "es": "No mire por la puerta del final del vagón."
+          "es": "No mire por la puerta del final del vagón.",
+          "ja": "車両の端のドアの向こうを、見ないでください。"
         },
         {
           "from": 3,
           "local": "This train does not stop where you think it does.",
-          "es": "Este tren no se detiene donde usted cree."
+          "es": "Este tren no se detiene donde usted cree.",
+          "ja": "この電車は、あなたの思う駅には停まりません。"
         }
       ]
     },
     "en-gb": {
       "next": {
         "local": "The next station is",
-        "es": "Próxima estación:"
+        "es": "Próxima estación:",
+        "ja": "次の駅は、"
       },
       "service": [
         {
           "local": "Please hold on to the rail.",
-          "es": "Sujétese a las barras, por favor."
+          "es": "Sujétese a las barras, por favor.",
+          "ja": "手すりにおつかまりください。"
         },
         {
           "local": "Please give up your seat if someone needs it.",
-          "es": "Cedan el asiento a quien lo necesite."
+          "es": "Cedan el asiento a quien lo necesite.",
+          "ja": "席を必要とするお客様に、お譲りください。"
         },
         {
           "local": "Please remember to take your luggage with you.",
-          "es": "No olviden sus pertenencias."
+          "es": "No olviden sus pertenencias.",
+          "ja": "お忘れ物のないようご注意ください。"
         }
       ],
       "strange": [
         {
           "from": 1,
           "local": "Kindly remain seated until it has gone past.",
-          "es": "Se ruega permanecer sentado hasta que haya pasado."
+          "es": "Se ruega permanecer sentado hasta que haya pasado.",
+          "ja": "通り過ぎるまで、座ったままでお待ちください。"
         },
         {
           "from": 1,
           "local": "There is someone standing in the next carriage. They have no ticket.",
-          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete."
+          "es": "Hay alguien de pie en el vagón de al lado. No lleva billete.",
+          "ja": "隣の車両に、誰か立っています。切符を持っていません。"
         },
         {
           "from": 2,
           "local": "Please do not look through the door at the end of the carriage.",
-          "es": "No mire por la puerta del final del vagón."
+          "es": "No mire por la puerta del final del vagón.",
+          "ja": "車両の端のドアの向こうを、見ないでください。"
         },
         {
           "from": 3,
           "local": "This train does not call where you believe it does.",
-          "es": "Este tren no se detiene donde usted cree."
+          "es": "Este tren no se detiene donde usted cree.",
+          "ja": "この電車は、あなたの思う駅には停まりません。"
         }
       ]
     },
@@ -1472,23 +1674,27 @@
       "next": {
         "local": "Próxima estación:",
         "es": "Próxima estación:",
-        "en": "Next station:"
+        "en": "Next station:",
+        "ja": "次の駅は、"
       },
       "service": [
         {
           "local": "Sujétese a las barras, por favor.",
           "es": "Sujétese a las barras, por favor.",
-          "en": "Please hold on to the bars."
+          "en": "Please hold on to the bars.",
+          "ja": "手すりにおつかまりください。"
         },
         {
           "local": "Cedan el asiento a quien lo necesite.",
           "es": "Cedan el asiento a quien lo necesite.",
-          "en": "Please give up your seat to anyone who needs it."
+          "en": "Please give up your seat to anyone who needs it.",
+          "ja": "席を必要とするお客様に、お譲りください。"
         },
         {
           "local": "No olviden sus pertenencias.",
           "es": "No olviden sus pertenencias.",
-          "en": "Please do not forget your belongings."
+          "en": "Please do not forget your belongings.",
+          "ja": "お忘れ物のないようご注意ください。"
         }
       ],
       "strange": [
@@ -1496,25 +1702,29 @@
           "from": 1,
           "local": "Se ruega permanecer sentado hasta que haya pasado.",
           "es": "Se ruega permanecer sentado hasta que haya pasado.",
-          "en": "Please remain seated until it has passed."
+          "en": "Please remain seated until it has passed.",
+          "ja": "通り過ぎるまで、座ったままでお待ちください。"
         },
         {
           "from": 1,
           "local": "Hay alguien de pie en el vagón de al lado. No lleva billete.",
           "es": "Hay alguien de pie en el vagón de al lado. No lleva billete.",
-          "en": "There is someone standing in the next car. They have no ticket."
+          "en": "There is someone standing in the next car. They have no ticket.",
+          "ja": "隣の車両に、誰か立っています。切符を持っていません。"
         },
         {
           "from": 2,
           "local": "No mire por la puerta del final del vagón.",
           "es": "No mire por la puerta del final del vagón.",
-          "en": "Do not look through the door at the end of the car."
+          "en": "Do not look through the door at the end of the car.",
+          "ja": "車両の端のドアの向こうを、見ないでください。"
         },
         {
           "from": 3,
           "local": "Este tren no se detiene donde usted cree.",
           "es": "Este tren no se detiene donde usted cree.",
-          "en": "This train does not stop where you think."
+          "en": "This train does not stop where you think.",
+          "ja": "この電車は、あなたの思う駅には停まりません。"
         }
       ]
     },
@@ -1572,23 +1782,27 @@
       "next": {
         "local": "Следующая станция:",
         "es": "Próxima estación:",
-        "en": "Next station:"
+        "en": "Next station:",
+        "ja": "次の駅は、"
       },
       "service": [
         {
           "local": "Держитесь за поручни.",
           "es": "Sujétese a las barras, por favor.",
-          "en": "Please hold on to the bars."
+          "en": "Please hold on to the bars.",
+          "ja": "手すりにおつかまりください。"
         },
         {
           "local": "Уступайте места тем, кто в них нуждается.",
           "es": "Cedan el asiento a quien lo necesite.",
-          "en": "Please give up your seat to anyone who needs it."
+          "en": "Please give up your seat to anyone who needs it.",
+          "ja": "席を必要とするお客様に、お譲りください。"
         },
         {
           "local": "Не забывайте свои вещи.",
           "es": "No olviden sus pertenencias.",
-          "en": "Please do not forget your belongings."
+          "en": "Please do not forget your belongings.",
+          "ja": "お忘れ物のないようご注意ください。"
         }
       ],
       "strange": [
@@ -1596,25 +1810,29 @@
           "from": 1,
           "local": "Не вставайте, пока это не пройдёт мимо.",
           "es": "Se ruega permanecer sentado hasta que haya pasado.",
-          "en": "Please remain seated until it has passed."
+          "en": "Please remain seated until it has passed.",
+          "ja": "通り過ぎるまで、座ったままでお待ちください。"
         },
         {
           "from": 1,
           "local": "В соседнем вагоне кто-то стоит. У него нет билета.",
           "es": "Hay alguien de pie en el vagón de al lado. No lleva billete.",
-          "en": "There is someone standing in the next car. They have no ticket."
+          "en": "There is someone standing in the next car. They have no ticket.",
+          "ja": "隣の車両に、誰か立っています。切符を持っていません。"
         },
         {
           "from": 2,
           "local": "Не смотрите в дверь в конце вагона.",
           "es": "No mire por la puerta del final del vagón.",
-          "en": "Do not look through the door at the end of the car."
+          "en": "Do not look through the door at the end of the car.",
+          "ja": "車両の端のドアの向こうを、見ないでください。"
         },
         {
           "from": 3,
           "local": "Этот поезд останавливается не там, где вы думаете.",
           "es": "Este tren no se detiene donde usted cree.",
-          "en": "This train does not stop where you think."
+          "en": "This train does not stop where you think.",
+          "ja": "この電車は、あなたの思う駅には停まりません。"
         }
       ]
     }
