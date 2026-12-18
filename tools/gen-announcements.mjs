@@ -30,7 +30,11 @@ const kokoro = (voice, speed = 1) => ({ engine: 'kokoro', voice, speed });
 const piper = (voice, speed = 1) => ({ engine: 'piper', voice, speed });
 const DMITRI = 'ru_RU-dmitri-medium';
 const VOICES = {
-  en: { main: kokoro('am_michael'), alt: kokoro('af_heart', 0.95) },
+  en: {
+    main: kokoro('am_michael'),
+    alt: kokoro('af_heart', 0.95),
+    address: kokoro('am_onyx', 0.88),
+  },
   'en-gb': { main: kokoro('bf_emma', 0.95), alt: kokoro('bm_george', 0.92) },
   es: {
     main: kokoro('ef_dora', 0.95),

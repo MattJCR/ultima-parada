@@ -1,0 +1,42 @@
+/** Texts of the "access" section. */
+export const access = {
+  // Keys, objects and access
+  'key.card_blue': 'blue card',
+  'key.card_blue.the': 'the blue card',
+  'key.lever_l2': 'Line 2 master lever',
+  'key.lever_l2.the': 'the Line 2 master lever',
+  'key.pass_l4': 'Line 4 pass',
+  'key.pass_l4.the': 'the Line 4 pass',
+  'key.card_red': 'red card',
+  'key.card_red.the': 'the red card',
+  'item.battery.name': 'battery',
+  'item.battery.plural': 'batteries',
+  'item.battery.label': 'Battery',
+  'item.battery.description':
+    "Recharges the flashlight. It costs a few minutes of light you can't spare.",
+  'item.flare.name': 'flare',
+  'item.flare.plural': 'flares',
+  'item.flare.label': 'Flare',
+  'item.flare.description':
+    "Burns for a minute on the ground and really lights things up. There aren't many.",
+  'item.fuse.name': 'fuse',
+  'item.fuse.plural': 'fuses',
+  'item.fuse.label': 'Fuse',
+  'item.fuse.description': 'A ceramic fuse. Some electrical panel will be missing it.',
+  'item.crank.name': 'crank',
+  'item.crank.plural': 'cranks',
+  'item.crank.label': 'Crank',
+  'item.crank.description': 'A maneuvering crank. Some control panel on this level is missing it.',
+  'item.locker_key.name': 'locker key',
+  'item.locker_key.plural': 'locker keys',
+  'item.locker_key.label': 'Locker key',
+  'item.locker_key.description':
+    'A small key with a numbered tag. It opens one locker only, and only today.',
+  'item.unknown.label': '???',
+  'item.unknown.description': "You don't know what it is.",
+  'access.doorNeeds': 'The door is locked: you need {key}',
+  'access.noPower': 'No power: {have}/{count} {items} fitted',
+  'access.panelMisaligned': 'The control panel is still misaligned',
+  'access.closed': 'Closed',
+  'access.closedNeeds': 'Closed: you need {key}',
+} as const;

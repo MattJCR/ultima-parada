@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   AVAILABLE_LANGS,
   CATALOGS,
@@ -19,6 +19,7 @@ import { es } from '../src/i18n/es';
 import { placeholders, pluralForm } from '../src/i18n/format';
 import { langOfTag } from '../src/i18n/lang';
 import NAMES from '../src/gen/names.json';
+import { ROOM_NAMES, signName } from '../src/gen/signLang';
 import { BENCH_LORE, LORE, TRAIN_LORE } from '../src/gen/lore';
 import { EXHIBITS } from '../src/gen/exhibits';
 import { MODULES } from '../src/gen/modules';
@@ -31,11 +32,17 @@ import { runSeed } from '../src/core/prng';
 import { planAnomalies, baseLines, type SignSpec } from '../src/gen/signs';
 import { planWorldAnomalies, type WorldSpots } from '../src/gen/worldAnomalies';
 import { computeStationGeometry } from '../src/world/stationGeometry';
-import type { Catalog } from '../src/i18n';
+import type { Catalog, ListKey } from '../src/i18n';
 
 afterEach(() => setLang('es'));
 
 const keys = Object.keys(es) as Key[];
+/**
+ * Listas que son las líneas de un único texto (se pintan o se dicen seguidas): cada idioma las
+ * parte como le convenga. En el resto, las listas son variantes que la generación elige por
+ * índice y tienen que tener la misma longitud en todos los idiomas.
+ */
+const LINES = /^(sign\.message\.|graffiti\.|tv\.message\.|exhibit\.|examine\.|radio\.)/;
 
 describe('catálogos', () => {
   it('el español es el idioma fuente y está disponible', () => {
@@ -53,7 +60,7 @@ describe('catálogos', () => {
         const mine = entry(lang, key);
         expect(typeof mine, key).toBe(typeof source);
         expect(placeholders(mine), `variables de ${key}`).toEqual(placeholders(source));
-        if (Array.isArray(source)) {
+        if (Array.isArray(source) && !LINES.test(key)) {
           expect((mine as readonly string[]).length, `variantes de ${key}`).toBe(source.length);
         }
         if (typeof source === 'object' && !Array.isArray(source)) {
@@ -212,11 +219,17 @@ describe('la generación no depende del idioma', () => {
         ? e.map(mark)
         : Object.fromEntries(Object.entries(e as object).map(([k, v]) => [k, mark(v)]));
 
+  // Un idioma que aún no tiene catálogo (el primero de la lista que falte)
+  const FAKE = LANGS.find((l) => !(l in CATALOGS)) ?? 'ja';
+  const hadFake = FAKE in CATALOGS;
   beforeAll(() => {
-    (CATALOGS as Record<string, Catalog>).en = Object.fromEntries(
+    (CATALOGS as Record<string, Catalog>)[FAKE] = Object.fromEntries(
       // Los nombres de estación se dejan: traducirlos cambia la segunda línea de los carteles, a propósito
       Object.entries(es).map(([k, v]) => [k, k.startsWith('name.') ? v : mark(v)]),
     ) as unknown as Catalog;
+  });
+  afterAll(() => {
+    if (!hadFake) delete (CATALOGS as Record<string, Catalog>)[FAKE];
   });
   afterEach(() => setLang('es'));
 
@@ -234,7 +247,7 @@ describe('la generación no depende del idioma', () => {
           setLang('es');
           const spanish = planWorldAnomalies(rs, st.id, phase, spots);
           const spanishSigns = planAnomalies(rs, st.id, phase, signs);
-          setLang('en');
+          setLang(FAKE);
           const other = planWorldAnomalies(rs, st.id, phase, spots);
           expect(planAnomalies(rs, st.id, phase, signs)).toEqual(spanishSigns);
           expect(other.map((a) => ({ ...a, lines: undefined }))).toEqual(
@@ -249,7 +262,7 @@ describe('la generación no depende del idioma', () => {
         for (const sign of signs.slice(0, 3)) {
           setLang('es');
           const a = baseLines(net, st, sign).filter((l) => l.role !== 'mapName');
-          setLang('en');
+          setLang(FAKE);
           expect(baseLines(net, st, sign).filter((l) => l.role !== 'mapName')).toEqual(a);
         }
       }
@@ -259,7 +272,63 @@ describe('la generación no depende del idioma', () => {
   it('las listas del catálogo se eligen por índice: mismo largo en cualquier idioma', () => {
     for (const key of keys) {
       const e = entry('es', key);
-      if (Array.isArray(e)) expect((entry('en', key) as readonly string[]).length).toBe(e.length);
+      if (Array.isArray(e) && !LINES.test(key))
+        expect((entry(FAKE, key) as readonly string[]).length).toBe(e.length);
     }
+  });
+});
+
+describe('los catálogos reales no cambian la generación', () => {
+  const others = AVAILABLE_LANGS.filter((l) => l !== 'es');
+
+  it.each(others)(
+    '«%s»: las anomalías de mundo salen iguales y con la misma frase (por índice)',
+    (lang) => {
+      for (let seed = 1; seed <= 25; seed++) {
+        const net = generateWorld(seed).network;
+        for (const st of net.stations.slice(0, 4)) {
+          const spots = computeStationGeometry(st, { isStart: st.id === net.startStation })
+            .spots as WorldSpots;
+          const rs = runSeed(seed, 1);
+          for (let phase = 1; phase < 5; phase++) {
+            setLang('es');
+            const spanish = planWorldAnomalies(rs, st.id, phase, spots);
+            setLang(lang);
+            const other = planWorldAnomalies(rs, st.id, phase, spots);
+            expect(other.map((a) => ({ ...a, lines: undefined }))).toEqual(
+              spanish.map((a) => ({ ...a, lines: undefined })),
+            );
+            other.forEach((a, i) => {
+              const mine = (a as { lines?: readonly string[] }).lines;
+              const theirs = (spanish[i] as { lines?: readonly string[] }).lines;
+              if (!mine || !theirs) return;
+              const at = Array.from({ length: 8 }, (_, n) =>
+                tList(`graffiti.${n}` as ListKey, undefined, 'es'),
+              ).findIndex((l) => l.join('|') === theirs.join('|'));
+              expect(tList(`graffiti.${at}` as ListKey, undefined, lang)).toEqual(mine);
+            });
+          }
+        }
+      }
+    },
+  );
+});
+
+describe('el inglés coincide con la rotulación inglesa de los metros', () => {
+  it('los nombres de sala son los de las placas en inglés (la segunda línea no se repite)', () => {
+    for (const [type, plate] of Object.entries(ROOM_NAMES.en)) {
+      expect(roomName(type, 'en'), type).toBe(plate);
+    }
+  });
+
+  it('los nombres de estación coinciden con los de los carteles en inglés', () => {
+    const shown = [
+      ...NAMES.anchors,
+      ...NAMES.thematic.flat(),
+      ...NAMES.styles.us,
+      ...NAMES.styles.uk,
+      ...NAMES.styles.ww2,
+    ];
+    for (const name of shown) expect(stationName(name, 'en'), name).toBe(signName('en', name));
   });
 });

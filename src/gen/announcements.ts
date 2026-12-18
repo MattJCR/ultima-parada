@@ -1,6 +1,6 @@
 import { BROADCASTS, broadcastLines } from './radio';
-import { AVAILABLE_LANGS, getLang, stationName, td, type Lang } from '../i18n';
-import { Random } from '../core/prng';
+import { AVAILABLE_LANGS, getLang, hasKey, stationName, td, type Lang } from '../i18n';
+import { Random, subSeed } from '../core/prng';
 import { ANNOUNCE } from '../core/tension';
 import NAMES from './names.json';
 import READINGS from './nameReadings.json';
@@ -38,7 +38,11 @@ type Phrase = { local: string; es: string } & Partial<Record<Lang, string>>;
 type Said = { local: string } & Partial<Record<Lang, string>>;
 
 /** La traducción de una frase al idioma `lang` (español si aún no la tiene). */
-const gloss = (p: Phrase, lang: Lang): string => p[lang] ?? p.es;
+const gloss = (p: Phrase, lang: Lang): string =>
+  p[lang] ?? (lang === 'en-gb' ? p.en : undefined) ?? p.es;
+
+/** ¿Es el mismo idioma? El inglés americano y el británico se entienden: no se subtitulan entre sí. */
+const sameTongue = (a: Lang, b: Lang): boolean => a.split('-')[0] === b.split('-')[0];
 /** Efecto de voz de algunos anuncios raros. */
 export type VoiceFx = 'slow' | 'echo' | 'stutter';
 interface StrangePhrase extends Phrase {
@@ -164,6 +168,32 @@ function garble(text: string, rng: Random, fraction: number): string {
   return [...text].map((c) => (/\p{L}/u.test(c) && rng.float() < fraction ? '·' : c)).join('');
 }
 
+/**
+ * Como `garble`, para el subtítulo traducido. Gasta del `Random` exactamente lo que gastaría el
+ * subtítulo español (`ref`: una tirada por letra de ese texto), así que lo que se sortea después no
+ * depende del idioma del jugador; las tiradas se reparten por las letras de `text`. Si el español no
+ * lleva subtítulo (la estación ya habla español) no gasta nada y usa una serie propia. Gasta lo
+ * mismo aunque el subtítulo sea vacío (la estación ya habla el idioma del jugador).
+ */
+function garbleLike(text: string, ref: string, rng: Random, fraction: number): string {
+  if (fraction <= 0) return text;
+  const count = [...ref].filter((c) => /\p{L}/u.test(c)).length;
+  const draws = Array.from({ length: count }, () => rng.float());
+  if (!text) return text;
+  const own = count ? null : new Random(subSeed(text.length, text));
+  let i = 0;
+  return [...text]
+    .map((c) => {
+      if (!/\p{L}/u.test(c)) return c;
+      const r = own ? own.float() : (draws[i++ % count] as number);
+      return r < fraction ? '·' : c;
+    })
+    .join('');
+}
+
+/** El subtítulo español de una frase hablada en `lang`: ninguno si ya es español (lo que gastaba el `Random`). */
+const spanishGloss = (lang: Lang, text: string): string => (lang === 'es' ? '' : text);
+
 const pick = <T>(rng: Random, list: readonly T[]): T => list[rng.int(0, list.length - 1)] as T;
 
 function pickWeighted(rng: Random, weights: readonly number[]): number {
@@ -198,16 +228,20 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
   const noise = ANNOUNCE.garble[phase] ?? 0;
   const mine = ctx.lang ?? getLang();
   /** Si la estación habla ya el idioma del jugador no hace falta traducción. */
-  const translated = (lang: Lang, text: string): string => (lang === mine ? '' : text);
+  const translated = (lang: Lang, text: string): string => (sameTongue(lang, mine) ? '' : text);
   const name = playerName(net.worldSeed);
   const speech = addressLang(mine);
   // Lo dirigido al jugador, en su idioma si lo hay: lo que se oye, con su nombre
-  const addressed = <T extends Said>(x: T): { spoken: { lang: Lang; text: string }; x: T } => {
+  const addressed = <T extends Said>(
+    x: T,
+  ): { spoken: { lang: Lang; text: string }; spanish: string; x: T } => {
     const spoken = sayIn(x, speech);
-    return { spoken: { lang: spoken.lang, text: withName(spoken.text, name) }, x };
+    const said = withName(spoken.text, spokenName(spoken.lang, name));
+    return { spoken: { lang: spoken.lang, text: said }, spanish: withName(x.local, name), x };
   };
-  const addressing = (spoken: { lang: Lang; text: string }): Announcement =>
-    make('address', spoken.lang, [spoken], spoken.text, '');
+  // `spanish`: lo que se habría dicho en español (para gastar del `Random` lo mismo en cualquier idioma)
+  const addressing = (a: { spoken: { lang: Lang; text: string }; spanish: string }): Announcement =>
+    make('address', a.spoken.lang, [a.spoken], a.spoken.text, '', false, undefined, '', a.spanish);
   const make = (
     k: AnnounceKind,
     lang: Lang,
@@ -216,6 +250,8 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
     translation: string,
     lied = false,
     fx?: VoiceFx,
+    ref = translation,
+    localRef = local,
   ): Announcement => ({
     kind: k,
     style,
@@ -223,8 +259,8 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
     parts,
     key: local,
     fx,
-    local: garble(local, rng, noise),
-    translation: garble(translation, rng, noise),
+    local: garbleLike(local, localRef, rng, noise),
+    translation: garbleLike(translation, ref, rng, noise),
     lie: lied,
   });
 
@@ -245,13 +281,14 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
       // La nota leída cuenta como una opción más entre lo que se sabe del jugador
       const i = rng.int(0, about.length - (readIt ? 0 : 1));
       const personal = about[i];
-      if (personal) return addressing(addressed(personal).spoken);
+      if (personal) return addressing(addressed(personal));
       const parts: Part[] = [lead, { lang: lead.lang, text: title as string }];
-      return make('address', lead.lang, parts, spoken as string, '');
+      const spanish = `${READ_NOTE.local} ${noteTitle(noteId as string, 'es')}.`;
+      return make('address', lead.lang, parts, spoken as string, '', false, undefined, '', spanish);
     }
     const lines = ADDRESS.filter((a) => a.from <= phase).map(addressed);
     const unheard = lines.filter((l) => !ctx.recent?.includes(l.spoken.text));
-    return addressing(pick(rng, unheard.length ? unheard : lines).spoken);
+    return addressing(pick(rng, unheard.length ? unheard : lines));
   }
   if (kind === 'train' && ctx.nextTrain) {
     const lied = rng.chance(lie);
@@ -276,6 +313,8 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
         : `${pre.local} ${said} ${post.local}`,
       translated(texts.lang, `${gloss(pre, mine)} ${stationName(name)} ${gloss(post, mine)}`),
       lied,
+      undefined,
+      spanishGloss(texts.lang, `${pre.es} ${name} ${post.es}`),
     );
   }
   if (kind === 'hint' && lock) {
@@ -291,6 +330,9 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
     const meaning = gloss(hint, mine)
       .replace('{n}', `-${station.level + 1}`)
       .replace('{key}', ctx.keyLabels[key] ?? key);
+    const spanish = hint.es
+      .replace('{n}', `-${station.level + 1}`)
+      .replace('{key}', hasKey(`key.${key}`) ? td(`key.${key}`, undefined, 'es') : key);
     return make(
       'hint',
       texts.lang,
@@ -298,6 +340,8 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
       hint.local,
       translated(texts.lang, meaning),
       lied,
+      undefined,
+      spanishGloss(texts.lang, spanish),
     );
   }
   if (kind === 'strange') {
@@ -311,6 +355,7 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
       translated(texts.lang, gloss(line, mine)),
       false,
       line.fx,
+      spanishGloss(texts.lang, line.es),
     );
   }
   const line = fresh(texts.service);
@@ -320,6 +365,9 @@ export function composeAnnouncement(ctx: AnnounceContext, rng: Random): Announce
     [{ lang: texts.lang, text: line.local }],
     line.local,
     translated(texts.lang, gloss(line, mine)),
+    false,
+    undefined,
+    spanishGloss(texts.lang, line.es),
   );
 }
 
@@ -342,6 +390,7 @@ export function composeCarAnnouncement(
     parts: Part[],
     local: string,
     translation: string,
+    ref: string,
     fx?: VoiceFx,
   ): Announcement => ({
     kind,
@@ -351,7 +400,7 @@ export function composeCarAnnouncement(
     key: local,
     fx,
     local: garble(local, rng, noise),
-    translation: lang === mine ? '' : garble(translation, rng, noise),
+    translation: garbleLike(sameTongue(lang, mine) ? '' : translation, ref, rng, noise),
     lie: false,
   });
   if (ctx.kind === 'next') {
@@ -365,6 +414,7 @@ export function composeCarAnnouncement(
       ],
       lang === 'ja' ? `${pre}${said}` : `${pre} ${said}`,
       `${gloss(texts.next, mine)} ${stationName(ctx.next)}`,
+      spanishGloss(lang, `${texts.next.es} ${ctx.next}`),
     );
   }
   const allowed = texts.strange.filter((s) => s.from <= ctx.phase);
@@ -372,7 +422,14 @@ export function composeCarAnnouncement(
     ctx.kind === 'strange' && allowed.length ? pick(rng, allowed) : pick(rng, texts.service);
   const kind = ctx.kind === 'strange' && allowed.length ? 'strange' : 'service';
   const fx = kind === 'strange' && rng.chance(0.5) ? 'slow' : undefined;
-  return make(kind, [{ lang, text: line.local }], line.local, gloss(line, mine), fx);
+  return make(
+    kind,
+    [{ lang, text: line.local }],
+    line.local,
+    gloss(line, mine),
+    spanishGloss(lang, line.es),
+    fx,
+  );
 }
 
 /**
@@ -392,6 +449,10 @@ export function composeSummons(
   const mine = ctx.lang ?? getLang();
   const mineTexts = SUMMONS[mine] ?? SUMMONS.es;
   const meaning = `${withName(mineTexts.call, ctx.name)} ${mineTexts.rooms[ctx.roomType] as string}`;
+  const refMeaning = spanishGloss(
+    lang,
+    `${withName(SUMMONS.es.call, ctx.name)} ${SUMMONS.es.rooms[ctx.roomType] as string}`,
+  );
   return {
     kind: 'summons',
     style: ctx.style,
@@ -402,7 +463,7 @@ export function composeSummons(
     ],
     key: local,
     local: garble(local, rng, noise),
-    translation: lang === mine ? '' : garble(meaning, rng, noise),
+    translation: garbleLike(sameTongue(lang, mine) ? '' : meaning, refMeaning, rng, noise),
     lie: false,
   };
 }

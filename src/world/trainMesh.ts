@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { createPsxMaterial } from '../render/psxMaterial';
 import { psxTexture } from '../render/textures';
 import { lineWidth, paintText } from './signFont';
+import { t } from '../i18n';
+import { drawnKey } from './drawnText';
 import { makeCabTexture } from '../render/cabFace';
 import {
   makeBayTexture,
@@ -264,17 +266,18 @@ export function createTrainMesh(
 
   // Rótulo de tren directo: se ve desde el andén, antes de subir
   const expressGeo = box(0.06, 0.4, 1.5);
-  const expressMats = new Map<number | 'last', THREE.Material>();
+  const expressMats = new Map<string, THREE.Material>();
   const expressSigns: THREE.Mesh[] = [];
   const expressMaterial = (level: number | 'last'): THREE.Material => {
-    let mat = expressMats.get(level);
+    const cacheKey = drawnKey(String(level));
+    let mat = expressMats.get(cacheKey);
     if (!mat) {
       const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 16 });
       const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
       ctx.fillStyle = '#7a0c08';
       ctx.fillRect(0, 0, 64, 16);
       ctx.fillStyle = '#ffe0c0';
-      const text = level === 'last' ? 'ULTIMO' : `DIRECTO -${level}`;
+      const text = level === 'last' ? t('train.last') : t('train.express', { level });
       paintText(ctx, text, Math.floor((64 - lineWidth(text)) / 2), 5);
       const map = own(psxTexture(new THREE.CanvasTexture(canvas), { crisp: true }));
       mat = material({
@@ -283,7 +286,7 @@ export function createTrainMesh(
         emissiveMap: map,
         emissiveIntensity: 0.9,
       });
-      expressMats.set(level, mat);
+      expressMats.set(cacheKey, mat);
     }
     return mat;
   };

@@ -190,6 +190,8 @@ async function boot(): Promise<void> {
   const applySettings = (): void => {
     const { video, controls, access } = settings;
     setLang(settings.language);
+    document.documentElement.lang = getLang();
+    document.title = t('game.name');
     const resized = psx.settings.internalHeight !== video.internalHeight;
     Object.assign(psx.settings, video, { minBrightness: access.minBrightness });
     if (resized) psx.resize();
@@ -781,12 +783,12 @@ async function boot(): Promise<void> {
 
   const stationName = (id: string): string => net.stations.find((s) => s.id === id)?.name ?? '?';
   /** Lo que enseña el panel de destino en el tramo actual: la parada real, otra falsa o nada legible. */
-  const signFor = (t: Trip): SignContent => {
-    const leg = t.currentLeg;
+  const signFor = (trip: Trip): SignContent => {
+    const leg = trip.currentLeg;
     const shown = leg.sign === 'fake' ? leg.fake : leg.to;
-    const head = t.arrival.express
-      ? `DIRECTO -${t.arrival.express}`
-      : (leg.line ?? t.arrival.line).toUpperCase();
+    const head = trip.arrival.express
+      ? t('train.express', { level: trip.arrival.express })
+      : (leg.line ?? trip.arrival.line).toUpperCase();
     return {
       mode: leg.sign,
       text: `${head}\n${stationName(shown).toUpperCase()}`,

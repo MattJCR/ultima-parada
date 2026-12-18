@@ -2,7 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Random, runSeed } from '../src/core/prng';
 import { ANNOUNCE } from '../src/core/tension';
+import { AVAILABLE_LANGS } from '../src/i18n';
 import {
+  addressLang,
   allStationNames,
   clipKey,
   composeAnnouncement,
@@ -286,5 +288,62 @@ describe('anuncios que hablan del jugador', () => {
   it('respeta la fase de cada frase', () => {
     const keys = new Set(said({ facts: ['veteran'], lastNote: null }, 2).map((a) => a.key));
     for (const line of about('veteran')) expect(keys).not.toContain(line);
+  });
+});
+
+describe('idioma del jugador', () => {
+  const others = AVAILABLE_LANGS.filter((l) => l !== 'es');
+
+  it.each(others)(
+    '«%s»: el sorteo, la mentira y lo que sale de la megafonía no cambian; solo el subtítulo',
+    (lang) => {
+      for (const phase of [1, 2, 3, 4]) {
+        for (let seed = 1; seed <= 12; seed++) {
+          const net = generateWorld(seed).network;
+          const planner = new TrainPlanner(net);
+          for (const station of net.stations) {
+            const compose = (mine: 'es' | typeof lang) => {
+              const rng = new Random(seed * 100 + phase);
+              const a = composeAnnouncement(
+                {
+                  net,
+                  station,
+                  phase,
+                  nextTrain: nextTrainAt(planner, runSeed(seed, 1), station, phase * 300),
+                  keyLabels: KEY_LABEL,
+                  lang: mine,
+                },
+                rng,
+              );
+              return { a, next: rng.float() };
+            };
+            const es = compose('es');
+            const other = compose(lang);
+            // Lo que se sortea después es lo mismo en cualquier idioma
+            expect(
+              other.next,
+              `${station.style} ${phase} ${es.a.kind} ${es.a.key} / ${other.a.key}`,
+            ).toBe(es.next);
+            expect(other.a.kind).toBe(es.a.kind);
+            expect(other.a.lie).toBe(es.a.lie);
+            expect(other.a.style).toBe(es.a.style);
+            if (es.a.kind !== 'address') {
+              expect(other.a.parts).toEqual(es.a.parts);
+              expect(other.a.key).toBe(es.a.key);
+              if (langOf(station.style) !== lang && !langOf(station.style).startsWith(lang)) {
+                expect(other.a.translation, `${station.style} ${es.a.key}`).not.toBe('');
+              }
+            }
+          }
+        }
+      }
+    },
+  );
+
+  it.each(others)('«%s»: lo que se le dice al jugador se dice en su idioma', (lang) => {
+    for (const { lang: spoken } of requiredClips().filter((c) => c.role === 'address')) {
+      expect(['es', lang, ...AVAILABLE_LANGS]).toContain(spoken);
+    }
+    expect(addressLang(lang)).toBe(lang);
   });
 });

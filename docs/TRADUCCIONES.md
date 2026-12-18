@@ -47,10 +47,41 @@ Sacar todos los textos del jugador del código a **catálogos por idioma** (`src
 | Tarea | Estado |
 | --- | --- |
 | 0 · Infraestructura | **hecha** (2026-12-18, ver abajo) |
-| 1 · Inglés (EE. UU.) | pendiente |
-| 2 · Inglés británico | pendiente (necesita la 1) |
+| 1 · Inglés (EE. UU.) | **hecha** (2026-12-18, ver «Glosario del inglés») |
+| 2 · Inglés británico | pendiente (la 1 está hecha) |
 | 3 · Japonés | pendiente |
 | 4 · Ruso | pendiente |
+
+## Glosario del inglés (tarea 1)
+
+Catálogo en `src/i18n/en/` (mismas secciones que `es/`); se hereda en la tarea 2 (`en-gb`: solo lo que cambia) y sirve de referencia al japonés y al ruso.
+
+| Español | Inglés (EE. UU.) |
+| --- | --- |
+| Línea N / Nivel -N / Sector -N | Line N / Level -N / Sector -N |
+| tarjeta azul / roja | blue card / red card |
+| palanca maestra de la Línea 2 | Line 2 master lever |
+| pase de la Línea 4 | Line 4 pass |
+| fusible, pila, bengala, manivela | fuse, battery, flare, crank |
+| llave de taquilla / llavero | locker key / key ring |
+| billete (sencillo) | ticket (single ticket) |
+| tornos, persiana, taquilla | turnstiles, shutter, locker |
+| andén, vestíbulo | platform, concourse |
+| diario, run | journal, run |
+| tren directo (DIRECTO -n / ULTIMO) | express train (EXPRESS -n / LAST) |
+| megafonía | PA |
+| Última Parada | Last Stop |
+
+- **Salas y estaciones:** `room.*` y `name.*` coinciden con la rotulación inglesa de los metros (`ROOM_NAMES.en` y `NAMES.en` de `gen/signLang.ts`), de modo que en un metro inglés la segunda línea de la placa no se repite (un test lo exige). Los nombres propios (Ventas, Tribunal…) no se traducen; los genéricos de los metros `es`/`retro` (Centro Cívico, Estadio…) sí.
+- **Texto en cartel:** las comillas son rectas (`"`), la fuente de píxeles no tiene tipográficas; sin tildes ni `ñ` que faltar.
+- **Listas:** las que son *variantes* (`wake.lines`, `look.*`, `rummage.*`, `notice.list`…) tienen la misma longitud que en español. Las que son *líneas de un mismo texto* (`sign.message.*`, `graffiti.*`, `tv.message.*`, `exhibit.*`, `examine.*`, `radio.*`) cada idioma las parte como le conviene.
+- **La Sala de control «observa»:** cada grabación (`observe.N.lines`) y su versión cambiada (`observe.N.changed`) difieren en pequeños detalles (hora, vía, un fallo gramatical, «NADIE» por «NADA»…); en inglés se rehacen con el mismo efecto (`LEAVE NOTHING BEHIND` → `LEAVE NO ONE BEHIND`).
+- **Megafonía:** subtítulos `en` en las frases de los metros `es`, `retro`, `jp` y `soviet` y en las del vagón; las de los metros `us`, `uk` y `ww2` ya hablan inglés y no llevan subtítulo (inglés americano y británico cuentan como el mismo idioma). Lo que se le dice al jugador (`address`, `personal`, `readNote`), las radios, las llamadas y los títulos de las notas se dicen en inglés con la voz `am_onyx` (`tools/gen-announcements.mjs`). 161 clips nuevos.
+
+### Para la tarea 2 (inglés británico) y las siguientes
+
+- El inglés británico no tiene aún subtítulos propios: cae en `en` (`gloss`), pero sus frases dirigidas al jugador y las radios usarían el catálogo español hasta que exista `en-gb`.
+- Los nombres genéricos de estación se pronuncian hoy tal cual están en español (`spokenName('en', 'Estación Central')`) en los anuncios de los metros ingleses; el cartel dice «Central Station». Si al oírlo molesta, `spokenName` puede devolver `signName(lang, name)` para `en` y `en-gb` (hay que regenerar los clips).
 
 ## Cómo se añade un idioma (resultado de la tarea 0)
 

@@ -9,4 +9,7 @@ export const drawn = {
   'art.noDown': 'NO BAJES',
   'art.hello': 'HOLA?',
   'art.line': 'LÍNEA',
+  // Rótulos rojos de los costados de los trenes y panel de destino
+  'train.express': 'DIRECTO -{level}',
+  'train.last': 'ULTIMO',
 } as const;

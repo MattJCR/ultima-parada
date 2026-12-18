@@ -1,4 +1,5 @@
 import type { Entry, PluralForms } from './format';
+import { en } from './en';
 import { es } from './es';
 import type { Lang } from './lang';
 
@@ -33,6 +34,7 @@ export type ListKey = { [K in Key]: Source[K] extends readonly string[] ? K : ne
 
 export const CATALOGS: Partial<Record<Lang, Catalog>> = {
   es: es as unknown as Catalog,
+  en,
 };
 
 /** Idiomas con catálogo: los que se ofrecen en Opciones. */
