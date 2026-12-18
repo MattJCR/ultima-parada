@@ -174,4 +174,13 @@ export interface SaveData {
    * vez recorrida (GDD, "Interfaz").
    */
   travelledLinks: string[];
+  /** Lo que cuenta el final: acumulado de todas las runs de esta partida. */
+  stats: SaveStats;
+}
+
+export interface SaveStats {
+  /** Segundos de reloj de las runs ya terminadas (el viaje en tren no cuenta, como en el reloj). */
+  seconds: number;
+  /** Veces que la Sombra te ha cogido (o un tren te ha pasado por encima). */
+  caught: number;
 }

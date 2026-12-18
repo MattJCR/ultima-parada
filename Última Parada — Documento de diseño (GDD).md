@@ -505,9 +505,9 @@ El mayor riesgo es que la aleatoriedad de los trenes frustre en lugar de inquiet
 ### Preguntas abiertas
 
 - ¿Mostrar un temporizador visible o solo el reloj de pulsera? Probar ambas opciones con jugadores.
-- ¿El mundo macro (`worldSeed`) debe cambiar al completar el juego para un "NG+"?
+- ¿El mundo macro (`worldSeed`) debe cambiar al completar el juego para un "NG+"? (Decidido por el diseñador, 2026-12-18: al completar el juego se borra todo el progreso y empieza una partida nueva, con semilla nueva.)
 - ¿Metro ficticio o inspirado en uno real?
-- ¿Final único o final doble?
+- ¿Final único o final doble? (Decidido, 2026-12-18: único; sales, la Sombra te atrapa a mitad de la escalera y te arrastra de vuelta; créditos con estadísticas.)
 - ¿Soporte de móvil a medio plazo? Afecta a controles e interfaz desde el principio.
 
 ## Fuentes

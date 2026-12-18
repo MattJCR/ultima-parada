@@ -18,7 +18,17 @@ import { createDust } from './render/atmosphere';
 import { lampFor } from './world/kitSpec';
 import { Fluorescents } from './systems/fluorescents';
 import { NoiseBus } from './systems/noise';
-import { ENDING_SECONDS, endingCuesBetween, endingFade, endingText } from './systems/ending';
+import {
+  ENDING_SECONDS,
+  cameraHeight,
+  creditCards,
+  endingCuesBetween,
+  endingFrame,
+  endingStats,
+} from './systems/ending';
+import { stairY } from './world/exitSpec';
+import { buildExitStairs, type ExitStairs } from './world/exitStairs';
+import { createCredits } from './ui/credits';
 import { InteractionSystem } from './systems/interaction';
 import {
   createStationInteractions,
@@ -258,8 +268,13 @@ async function boot(): Promise<void> {
   let ended = false;
   /** Lo que hace ruido, para quien escuche (fase 2). */
   const noise = new NoiseBus();
-  /** Segundos desde que se abrió la salida, hasta que aparece el resumen. */
+  /** Segundos desde que se abrió la salida, hasta que empiezan los créditos. */
   let ending: number | null = null;
+  /** La escalera del final, mientras dura (`world/exitStairs.ts`). */
+  let exitScene: ExitStairs | null = null;
+  /** Estática que pone la cinemática del final. */
+  let endingFx = 0;
+  const credits = createCredits();
 
   // --- Estación actual: solo hay una cargada. Al viajar se descarga la anterior. ---
   let current: BuiltStation | null = null;
@@ -435,18 +450,7 @@ async function boot(): Promise<void> {
           seconds: Math.max(1, Math.round(next.time - now)),
         });
       },
-      finish: () => {
-        ended = true;
-        ending = 0;
-        pa.stop();
-        hud.silence();
-        runs.pause('end'); // el juego ha terminado: el reloj ya no importa
-        hud.setTarget(null);
-        if (!runs.save.persistentUnlocks.includes('ending:exit')) {
-          runs.save.persistentUnlocks.push('ending:exit');
-          writeSave(runs.save);
-        }
-      },
+      finish: () => beginEnding(),
     });
     trains = createStationTrains(
       current,
@@ -1202,6 +1206,7 @@ async function boot(): Promise<void> {
 
   /** Un tren en marcha en la vía: la run acaba igual que si te coge la Sombra. */
   function runOver(): void {
+    runs.save.stats.caught++;
     dying = { t: 0, eye: player.camera.position.y, floor: feetY() };
     audio.onShadow('fall');
     journalPanel.close();
@@ -1211,6 +1216,7 @@ async function boot(): Promise<void> {
   }
 
   function die(): void {
+    runs.save.stats.caught++;
     dying = { t: 0, eye: player.camera.position.y, floor: feetY() };
     faceVictim();
     audio.onShadow('grab');
@@ -1218,6 +1224,28 @@ async function boot(): Promise<void> {
     inventoryPanel.close();
     minigamePanel.close();
     runs.pause('death');
+  }
+
+  /** Se abre la salida: empieza la cinemática del final (`systems/ending.ts`). */
+  function beginEnding(from = 0): void {
+    ended = true;
+    ending = from;
+    pa.stop();
+    hud.silence();
+    runs.pause('end'); // el juego ha terminado: el reloj ya no importa
+    hud.setTarget(null);
+  }
+
+  /**
+   * Terminada la subida: se cuenta la partida y se borra. La partida nueva se guarda ya, no al
+   * volver al título: quien cierre la pestaña durante los créditos tampoco conserva nada.
+   */
+  function startCredits(): void {
+    endingFx = 0;
+    document.exitPointerLock();
+    const stats = endingStats(runs.save, runs.run.runNumber, runs.run.elapsed, net.stations.length);
+    writeSave(newSave(Date.now() >>> 0));
+    credits.play(creditCards(stats), restart);
   }
 
   loadStation(urlStation ?? net.startStation, urlStation ? 'hall' : 'start');
@@ -1696,7 +1724,8 @@ async function boot(): Promise<void> {
 
     // La Sombra: la figura, el dolor de cabeza y, si te ha cogido, la caída
     const seconds = now / 1000;
-    const where = stalker.figure;
+    // Con el final en marcha la figura la lleva la cinemática, no el acecho
+    const where = ended ? null : stalker.figure;
     shadowFigure.object.visible = where !== null;
     if (where) {
       const dx = player.camera.position.x - where.x;
@@ -1784,11 +1813,43 @@ async function boot(): Promise<void> {
       const before = ending;
       ending += dt;
       for (const cue of endingCuesBetween(before, ending)) audio.onCue(cue.sound, cue.volume);
-      fade = endingFade(ending);
+      const frame = endingFrame(ending);
+      fade = frame.fade;
+      endingFx = frame.fx;
+      if (frame.scene === 'stairs') {
+        // El cambio de escena ocurre con la pantalla en negro
+        if (!exitScene) {
+          exitScene = buildExitStairs();
+          scene.add(exitScene.root);
+          input.consumePointer();
+        }
+        exitScene.setTubes(frame.tubes);
+        exitScene.setExit(frame.exit);
+        const c = frame.camera;
+        if (c) {
+          player.camera.position.copy(exitScene.world(c.u, cameraHeight(c.u, c.eye)));
+          player.camera.rotation.set(c.pitch, c.yaw, c.roll, 'YXZ');
+        }
+        const shadow = frame.shadow;
+        shadowFigure.object.visible = shadow !== null;
+        if (shadow && c) {
+          const at = exitScene.world(shadow.u, stairY(shadow.u));
+          shadowFigure.object.position.copy(at);
+          const cues = shadowFigure.update({
+            dt,
+            stress: shadow.catching === null ? 0.7 : 1,
+            distance: c.u - shadow.u,
+            bearing: Math.atan2(player.camera.position.x - at.x, player.camera.position.z - at.z),
+            seen: true,
+            walking: shadow.walking,
+            catching: shadow.catching,
+          });
+          for (const cue of cues) audio.shadowCue(cue, { x: at.x, y: at.y + 1.9, z: at.z });
+        }
+      }
       if (ending >= ENDING_SECONDS) {
         ending = null;
-        document.exitPointerLock();
-        menus.end(endingText(runs.save, runs.run.runNumber, net.stations.length));
+        startCredits();
       }
     } else if (ended) fade = 1; // detrás del resumen, negro
     hud.setHidden(waking || ended);
@@ -1799,7 +1860,7 @@ async function boot(): Promise<void> {
       0.35 + ambient.light * 0.5 + (flashlight.on ? 0.4 : 0),
     );
     jolt = Math.max(0, jolt - dt * 1.6);
-    psx.setDistortion(Math.max(shadowFx, jolt) * comfort, fade, seconds, lids);
+    psx.setDistortion(Math.max(shadowFx, jolt, endingFx) * comfort, fade, seconds, lids);
     audio.shadow(dt, input.locked && !ended ? shadowFx : 0);
 
     // La pila solo se gasta jugando: en pausa (puntero suelto) y antes de encenderla al despertar
@@ -1816,8 +1877,9 @@ async function boot(): Promise<void> {
     }
     fluorescents.update(dt, ambient, player.camera.position);
     flares.update(input.locked && !ended ? dt : 0); // en pausa no se consume
-    (scene.fog as THREE.Fog).far = ambient.fogDistance;
-    ambientLight.intensity = 0.45 * ambient.light * mains;
+    // En la escalera del final se ve lo justo para que dé miedo lo que queda arriba y lo de abajo
+    (scene.fog as THREE.Fog).far = exitScene ? 22 : ambient.fogDistance;
+    ambientLight.intensity = exitScene ? 0.2 : 0.45 * ambient.light * mains;
     // En el vagón las motas se verían al otro lado del cristal, como si nevara en el túnel
     dust.update(seconds, player.camera, flashlight.light.intensity > 0 && !trip);
 
@@ -1832,7 +1894,7 @@ async function boot(): Promise<void> {
       tension,
       elapsed: runs.run.elapsed,
       phase: runPhase(runs.run.elapsed),
-      area: current ? current.geometry.areaAt(pp.x, pp.z, feetY()) : null,
+      area: exitScene ? 'stair' : current ? current.geometry.areaAt(pp.x, pp.z, feetY()) : null,
       player: {
         speed: ended ? 0 : player.speed,
         running: player.running,
@@ -2002,6 +2064,8 @@ async function boot(): Promise<void> {
         }
       },
       car: () => car,
+      /** El final, desde el segundo `t` de la cinemática. */
+      beginEnding,
       /** Despertar desde el segundo `t` (sin el ratón capturado se queda quieto ahí). */
       wake: (t = 0) => {
         wake = { t };

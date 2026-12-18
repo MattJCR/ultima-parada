@@ -49,4 +49,21 @@ describe('guardado', () => {
     expect(migrated.journal).toEqual(old.journal);
     expect(migrated.discoveredStations).toEqual(['s1_0']);
   });
+
+  it('migra una v3 con las estadísticas del final a cero, y una partida nueva las trae', () => {
+    const old = {
+      version: 3,
+      worldSeed: 7,
+      runNumber: 4,
+      persistentUnlocks: [],
+      journal: [],
+      discoveredStations: ['s1_0'],
+      travelledLinks: ['a'],
+    };
+    const migrated = migrate(old)!;
+    expect(migrated.version).toBe(SAVE_VERSION);
+    expect(migrated.stats).toEqual({ seconds: 0, caught: 0 });
+    expect(migrated.runNumber).toBe(4);
+    expect(newSave(1).stats).toEqual({ seconds: 0, caught: 0 });
+  });
 });

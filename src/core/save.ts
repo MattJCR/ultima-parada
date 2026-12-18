@@ -1,6 +1,6 @@
 import type { SaveData } from '../gen/types';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 const KEY = 'ultima-parada:save';
 
 export function newSave(worldSeed: number): SaveData {
@@ -12,6 +12,7 @@ export function newSave(worldSeed: number): SaveData {
     journal: [],
     discoveredStations: [],
     travelledLinks: [],
+    stats: { seconds: 0, caught: 0 },
   };
 }
 
@@ -35,6 +36,8 @@ export function migrate(raw: unknown): SaveData | null {
   if (data.version === 1) return migrate({ ...data, version: 2, travelledLinks: [] });
   // v2 → v3: las notas pueden llevar `ref` (texto del catálogo); las antiguas siguen con su texto.
   if (data.version === 2) return migrate({ ...data, version: 3 });
+  // v3 → v4: el final cuenta tiempo y capturas; lo anterior no se midió, así que empieza en cero.
+  if (data.version === 3) return migrate({ ...data, version: 4, stats: { seconds: 0, caught: 0 } });
   return null; // versión desconocida: no arriesgar a corromper
 }
 

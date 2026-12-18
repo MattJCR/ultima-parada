@@ -32,8 +32,6 @@ export interface GameMenus {
   pause(): void;
   /** Partida recién creada: falta un clic para capturar el ratón. */
   ready(): void;
-  /** La salida encontrada, con el desenlace y el recuento (`systems/ending.ts`). */
-  end(lines: string[]): void;
 }
 
 /** El título del juego con la fuente de píxeles de los carteles. */
@@ -290,20 +288,10 @@ export function createGameMenus(ctx: GameMenusContext): GameMenus {
     ],
   };
 
-  const end = (lines: string[]): MenuScreen => ({
-    heading: () => t('menu.end'),
-    text: lines,
-    items: () => [
-      button(t('menu.credits'), () => menu.push(credits)),
-      button(t('menu.backToTitle'), () => ctx.quitToTitle()),
-    ],
-  });
-
   return {
     title: () => menu.open(title),
     pause: () => menu.open(pause),
     ready: () => menu.open(ready),
-    end: (lines) => menu.open(end(lines)),
   };
 }
 

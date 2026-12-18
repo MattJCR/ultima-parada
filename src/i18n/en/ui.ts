@@ -3,6 +3,12 @@ export const ui = {
   // Interface: menus, HUD, inventory, journal, map and examined objects
   'game.title': 'LAST STOP',
   'game.name': 'Last Stop',
+  'credits.skip': 'Enter: skip',
+  'credits.thanks': 'Thanks for playing.',
+  'credits.statsTitle': 'Your journey',
+  'credits.closing.0': 'You almost made it up.',
+  'credits.closing.1': 'The station would not let you go.',
+  'credits.closing.2': 'You will wake on the bench, as if for the first time.',
   'credits.tech': 'Made with Three.js, Rapier, TypeScript and Vite.',
   'credits.audio':
     'Sound synthesized with Web Audio; PA announcements with neural voices (Kokoro and Piper).',
@@ -49,7 +55,6 @@ export const ui = {
   'menu.pause': 'Paused',
   'menu.resume': 'Resume',
   'menu.seedFoot': 'Seed {seed}',
-  'menu.end': 'The end',
   'menu.backToTitle': 'Back to title',
   'menu.pressKey': 'Press a key…',
   'menu.pointerLockError': "The browser won't let the mouse be captured yet: wait a second.",

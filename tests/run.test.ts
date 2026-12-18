@@ -84,4 +84,13 @@ describe('reloj de la run', () => {
     expect(r.run.solved).toEqual([]);
     expect(r.save.persistentUnlocks).toContain('key:card_blue');
   });
+
+  it('al acabar cada run suma su tiempo a lo que cuenta el final', () => {
+    const r = make();
+    r.tick(300);
+    r.endRun();
+    r.tick(120);
+    r.endRun();
+    expect(r.save.stats.seconds).toBe(420);
+  });
 });

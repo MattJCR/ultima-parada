@@ -85,6 +85,7 @@ export class RunManager {
   endRun(): void {
     this.pauses.clear(); // una run nueva siempre empieza con el reloj en marcha
     this.save.runNumber = this.run.runNumber;
+    this.save.stats.seconds += this.run.elapsed;
     if (this.storage) writeSave(this.save, this.storage);
     this.run = this.makeRun();
     this.level = 1;

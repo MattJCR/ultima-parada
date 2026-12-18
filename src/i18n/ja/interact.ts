@@ -57,11 +57,15 @@ export const interact = {
   'pickup.flare': '{name}({count}) · [{key}]で点火',
   'pickup.read': '読む:{title}',
   'pickup.reread': '読み返す:{title}',
-  'ending.climbed': '階段を上りきった。地上は夜で、誰もいない。',
-  'ending.train': '足の下、ずっと遠くで、電車が着く。',
   'ending.wakes': {
     other: 'ベンチで目を覚ましたのは、{count}回。',
   },
+  'ending.sign': '出口',
+  'ending.time': '線路にいた時間:{hours}時間{minutes}分',
+  'ending.caught': {
+    other: '影に捕まった回数:{count}回',
+  },
+  'ending.trips': '乗った区間:{count}',
   'ending.notes': 'メモと遺品:{found} / {total}',
   'ending.stations': '訪れた駅:{visited} / {total}',
   'tv.message.0': ['{name}'],

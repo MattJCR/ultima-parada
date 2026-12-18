@@ -3,6 +3,12 @@ export const ui = {
   // Interfaz: menús, HUD, inventario, diario, mapa y objetos examinados
   'game.title': 'ÚLTIMA PARADA',
   'game.name': 'Última Parada',
+  'credits.skip': 'Intro: saltar',
+  'credits.thanks': 'Gracias por jugar.',
+  'credits.statsTitle': 'Tu recorrido',
+  'credits.closing.0': 'Casi llegas arriba.',
+  'credits.closing.1': 'La estación no te ha dejado ir.',
+  'credits.closing.2': 'Despertarás en el banco, como la primera vez.',
   'credits.tech': 'Hecho con Three.js, Rapier, TypeScript y Vite.',
   'credits.audio':
     'Sonido sintetizado con Web Audio; megafonía con voces neuronales (Kokoro y Piper).',
@@ -49,7 +55,6 @@ export const ui = {
   'menu.pause': 'Pausa',
   'menu.resume': 'Seguir',
   'menu.seedFoot': 'Semilla {seed}',
-  'menu.end': 'Fin',
   'menu.backToTitle': 'Volver al título',
   'menu.pressKey': 'Pulsa una tecla…',
   'menu.pointerLockError': 'El navegador aún no deja capturar el ratón: espera un segundo.',
