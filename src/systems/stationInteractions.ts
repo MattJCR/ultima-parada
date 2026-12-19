@@ -34,6 +34,7 @@ import { planLockerKey } from '../gen/lockerKey';
 import { TICKET_FLAG, motorFlag } from '../gen/power';
 import { CODE_CARD, getLore, type LoreEntry } from '../gen/lore';
 import { HEADCOUNT_FLAG, headcountDue, headcountFlips } from '../gen/headcount';
+import { travellerNumber } from '../core/traveller';
 import { createHeadcount } from '../world/headcount';
 import type { KeyId, StationId } from '../gen/types';
 import type { BuiltStation } from '../world/stationBuilder';
@@ -620,7 +621,9 @@ export function createStationInteractions(
 
     // El contador de viajeros, en la pared, sobre las rayas
     const flipped = (): boolean => run.solved.includes(HEADCOUNT_FLAG);
-    const counter = createHeadcount(flipped() ? 2 : 1);
+    const traveller = travellerNumber();
+    const count = (): number => traveller + (flipped() ? 1 : 0);
+    const counter = createHeadcount(count());
     counter.mesh.position.copy(onBench(0, 0.03, 2.02));
     counter.mesh.rotation.y = Math.atan2(bench.nx, bench.nz);
     group.add(counter.mesh);
@@ -634,7 +637,8 @@ export function createStationInteractions(
       ambient: true,
       prompt: () => t('headcount.prompt'),
       state: () => 'ready',
-      use: () => ctx.hud.toast(t(flipped() ? 'headcount.two' : 'headcount.one'), 5),
+      use: () =>
+        ctx.hud.toast(t(flipped() ? 'headcount.two' : 'headcount.one', { count: count() }), 5),
       update: () => {
         // Con el reloj de la run: en pausa no cambia nada
         const dt = Math.max(0, run.elapsed - last);
@@ -649,7 +653,7 @@ export function createStationInteractions(
           : Infinity;
         if (!headcountFlips(run.elapsed, due, distance, noteClosedAt)) return;
         run.solved.push(HEADCOUNT_FLAG);
-        counter.set(2, true);
+        counter.set(count(), true);
         ctx.clack(counter.mesh.position);
       },
     });

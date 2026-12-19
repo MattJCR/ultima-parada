@@ -1,6 +1,6 @@
 /**
- * El contador de viajeros sobre el banco del despertar: marca uno (tú) y, al rato, dos, sin que
- * haya entrado nadie. Es el primer hecho que no encaja (`docs/NARRATIVA.md`). Puro.
+ * El contador de viajeros sobre el banco del despertar: marca tu número (`core/traveller.ts`) y, al
+ * rato, uno más, sin que haya entrado nadie. Es el primer hecho que no encaja (`docs/NARRATIVA.md`). Puro.
  */
 
 import { Random, subSeed } from '../core/prng';
