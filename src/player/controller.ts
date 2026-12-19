@@ -45,6 +45,8 @@ export class PlayerController {
   private winded = false;
   /** Sentado: dónde quedan los ojos (la cápsula no se mueve). */
   private seat: THREE.Vector3 | null = null;
+  /** Yaw de la salida del escondite; `null` si solo está sentado. */
+  private shelter: number | null = null;
 
   private readonly body: RAPIER.RigidBody;
   /** Collider del jugador: la interacción lo excluye de sus rayos de visibilidad. */
@@ -96,7 +98,7 @@ export class PlayerController {
    * `world.step()` antes del siguiente `update()` para que el collider adopte la nueva posición.
    */
   teleport(p: THREE.Vector3, yaw = this.yaw): void {
-    this.seat = null;
+    this.stand();
     const to = { x: p.x, y: p.y + PLAYER.height / 2, z: p.z };
     this.body.setTranslation(to, true);
     // Sin esto el siguiente `world.step()` devuelve el cuerpo a su traslación pendiente.
@@ -124,12 +126,34 @@ export class PlayerController {
   /** Sentarse mirando hacia `yaw`, con los ojos en `eyes`. Cualquier tecla de movimiento levanta. */
   sit(eyes: THREE.Vector3, yaw: number): void {
     this.seat = eyes.clone();
+    this.shelter = null;
     this.yaw = yaw;
     this.pitch = 0;
   }
 
+  /**
+   * Meterse en un escondite: como sentarse, pero agachado no se sale y apenas se puede volver la
+   * cabeza.
+   */
+  hide(eyes: THREE.Vector3, yaw: number): void {
+    this.sit(eyes, yaw);
+    this.shelter = yaw;
+  }
+
+  get hidden(): boolean {
+    return this.seat !== null && this.shelter !== null;
+  }
+
   stand(): void {
     this.seat = null;
+    this.shelter = null;
+  }
+
+  /** Levantarse ya, sin esperar al siguiente `update`: la cámara vuelve a su sitio. */
+  leave(): void {
+    if (!this.seat) return;
+    this.stand();
+    this.syncCamera();
   }
 
   /** Una bebida o algo de comer: aliento entero y más aguante. */
@@ -143,13 +167,18 @@ export class PlayerController {
     const look = this.input.consumeLook(dt);
     this.yaw -= look.yaw;
     this.pitch = clamp(this.pitch - look.pitch, -1.45, 1.45);
+    if (this.seat && this.shelter !== null) {
+      this.yaw = this.shelter + clamp(this.yaw - this.shelter, -0.6, 0.6);
+      this.pitch = clamp(this.pitch, -0.35, 0.35);
+    }
 
     this.setLow(this.input.isDown('crouch') || (this.low && !this.fitsStanding()));
     this.crouching = this.low;
 
     const axis = this.input.moveAxis();
     if (this.seat) {
-      if (Math.hypot(axis.x, axis.y) > 0.1 || this.crouching) this.seat = null;
+      if (Math.hypot(axis.x, axis.y) > 0.1 || (this.crouching && this.shelter === null))
+        this.stand();
       else {
         // Quieto: se recupera el aliento, igual que de pie
         this.running = false;

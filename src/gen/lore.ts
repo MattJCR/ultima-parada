@@ -9,7 +9,7 @@
  * `level`, `kind` y, en los objetos, `shape`. `{name}` es el nombre de quien juega.
  */
 
-import { td } from '../i18n';
+import { td, tList, type ListKey } from '../i18n';
 import { EXHIBITS, type ExhibitShape } from './exhibits';
 
 export type LoreKind = 'note' | 'object';
@@ -28,11 +28,13 @@ export type DocStyle =
   | 'ledger'
   | 'wall'
   | 'board'
+  | 'tape'
   | 'thing';
 /** Los tres hilos de la historia (`docs/NARRATIVA.md`). */
 export type Thread = 'marta' | 'ortega' | 'revisor';
 /** En qué apartado del diario queda. */
-export type DocGroup = Thread | 'press' | 'notes' | 'things' | 'boards' | 'hints';
+export type DocGroup =
+  'known' | Thread | 'tapes' | 'press' | 'notes' | 'things' | 'boards' | 'hints';
 /** Qué se ve en el mundo cuando no es una hoja suelta. */
 export type WorldProp = 'newspaper' | 'book' | 'notebook';
 
@@ -189,11 +191,39 @@ export const BENCH_LORE: readonly LoreEntry[] = [
   n('bench-n3', 1),
 ];
 
+/**
+ * La transcripción de cada programa largo (`gen/programmes.ts`): va al diario al oírlo entero. Se
+ * arma con las mismas líneas que se oyen, de dos en dos para que haga párrafos.
+ */
+export const PROGRAMME_LORE: readonly LoreEntry[] = LEVELS.map((level) => {
+  const entry = {
+    get title() {
+      return td(`programme.${level}.title`);
+    },
+    get text() {
+      const lines = tList(`programme.${level}.lines` as ListKey);
+      return lines.reduce(
+        (out, line, i) => `${out}${i === 0 ? '' : i % 2 ? ' ' : '\n\n'}${line}`,
+        '',
+      );
+    },
+  } as LoreEntry;
+  return Object.assign(entry, {
+    id: `programa-${level}`,
+    kind: 'note' as const,
+    level,
+    style: 'tape' as const,
+    group: 'tapes' as const,
+  });
+});
+
 /** La ficha con el código de la sala de control del Nivel −1: las cifras van por detrás. */
 export const CODE_CARD: LoreEntry = o('ficha-control', 1, 'card');
 
 const byId = new Map<string, LoreEntry>(
-  [...LORE, ...BOARD_LORE, ...TRAIN_LORE, ...BENCH_LORE, ...EXHIBITS].map((e) => [e.id, e]),
+  [...LORE, ...BOARD_LORE, ...TRAIN_LORE, ...BENCH_LORE, ...PROGRAMME_LORE, ...EXHIBITS].map(
+    (e) => [e.id, e],
+  ),
 );
 export const getLore = (id: string): LoreEntry | undefined => byId.get(id);
 export const loreOfLevel = (level: number, kind: LoreKind): LoreEntry[] =>

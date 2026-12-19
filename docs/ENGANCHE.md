@@ -54,12 +54,12 @@ Ya decididas (no reabrir sin preguntar al diseñador):
 - **Sin llamadas por megafonía durante la Calma** (2026-12-18). Un incidente temprano **no puede ser una llamada**.
 - **Final único:** sales, la Sombra te atrapa a mitad de la escalera y te arrastra de vuelta; créditos y se borra todo el progreso (2026-12-18). Lo que se escriba debe **llevar a eso** (o sobrescribirlo con permiso).
 - **Ambiente creepy** (memoria del proyecto): gore y detalles estilo Silent Hill, **más intensos cuanto más abajo**; el GDD pide evitar el gore gratuito: cada cosa debe contar algo del sitio.
-- **La Sombra se queda sin señal previa por petición del diseñador.** Cambiarlo (problema 4) **exige hablarlo con él antes**.
+- **La Sombra, estando ya aquí, no se nota hasta mirarla** (petición del diseñador). Desde el 2026-12-19 sí se anuncia antes de salir (tarea F).
 - **Idiomas:** todo texto del jugador sale del catálogo `src/i18n/` (es, en, en-gb, ja; ru pendiente). Textos dibujados en texturas llevan el idioma en la clave de caché. Las voces pregrabadas se regeneran con `npm run audio:pa` (obligatorio al tocar `gen/announcementTexts.json`, `gen/nameReadings.json` o `gen/names.json`; un test lo exige). Con japonés nuevo: `node tools/fonts/kanji.mjs` (otro test lo exige). **Una tarea de traducción por idioma y por sesión** ([TRADUCCIONES.md](TRADUCCIONES.md)).
 - **Las `id` de las notas (`lore.<id>`) no pueden cambiar:** el diario guardado las usa. Si cambia la forma de `SaveData`, subir `SAVE_VERSION` y añadir migración en `core/save.ts`.
 - **Nunca `Math.random()`:** `core/prng.ts` (`Random`, `runSeed`, `subSeed`). `worldSeed` = macro (fijo en la partida); `runSeed` = micro (cambia cada run). Lo narrativo que deba ser *estable en la partida* cuelga de `worldSeed` o de ids de estación; lo que deba variar por run, de `runSeed`.
 - **Cambios en la generación** → test Vitest con 1.000 semillas con salida alcanzable.
-- **Tamaño:** objetivo de descarga < 30 MB (hoy ≈ 15 MB; las voces son ≈ 7 MB, el kit ≈ 5 MB).
+- **Tamaño:** objetivo de descarga < 30 MB (hoy ≈ 27 MB sin comprimir; las voces son ≈ 17 MB, el kit ≈ 5 MB). Queda poco margen para otro idioma con voz.
 
 ## 5. Lo que ya hay narrativamente (para ordenarlo, no para tirarlo)
 
@@ -109,6 +109,8 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Abiertas:** ¿cuántos personajes? ¿Es la Sombra uno de ellos (el Rezagado = el primer revisor o un viajero)? ¿Son el mismo en todas las partidas o cambian con el `worldSeed` (nombres, ya hay `gen/names.json`)?
 
 ### 🟡 D. Ampliar la narrativa y hacerla natural, inspirándose en leyendas o noticias reales
+
+> **Hecho (2026-12-19):** biblia v2 y documentos; los cinco programas largos añaden los patrones de [NARRATIVA.md](NARRATIVA.md) §7.
 - **Hoy:** el tono es de «fábula burocrática» (partes de empleados, avisos), bastante universal. La premisa es un metro ficticio; la pregunta abierta del GDD (metro ficticio o inspirado en uno real) sigue sin cerrar.
 - **Se espera:** **anclar el misterio en patrones reales y reconocibles** para que se sienta *natural y verosímil* (no inventado a golpe de rareza): leyendas urbanas, estaciones fantasma, comunicaciones misteriosas, noticias de personas que se quedan dormidas hasta la última parada, etc. Es una **fuente de ideas**, no de copia.
 - **Fuentes a investigar (verificar antes de usar; no vienen de una búsqueda hecha, son puntos de partida):**
@@ -124,7 +126,9 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Comprobar:** cada elemento narrativo nuevo debe poder explicar «de qué patrón real viene» en una línea (se anota en la biblia §8.1); y debe funcionar **sin** que el jugador conozca la leyenda original.
 - **Abiertas:** ¿ciudad concreta (Madrid/Chamberí) o genérica? (afecta a nombres de estación, líneas y al idioma original; el juego es en español de origen).
 
-### ⬜ E. Notas, radio y tele más largas: programas de 2–3 minutos de narración
+### 🟡 E. Notas, radio y tele más largas: programas de 2–3 minutos de narración
+
+> **Hecho (2026-12-19), falta oírlo:** cinco programas, uno por nivel, en una estación fija de cada uno; se cortan y se retoman, quedan transcritos en el diario y dan una pista útil. Detalle en ESTADO.md. «Comprobar» sigue pendiente: si se escuchan enteros sin aburrir solo se sabe jugando.
 - **Hoy:** las 6 emisiones de radio son de 3–5 frases cortas cada una (`gen/radio.ts`, `i18n/*/radio.ts`; ids `good-night`, `numbers`, `bulletin`, `own-face`, `bench`, `wanted`), pregrabadas con las voces de la megafonía. Las teles solo muestran estática, imágenes y mensajes de 1–2 palabras (`tv.message.*` en `i18n/*/interact.ts`, `world/tvScreens.ts`, `systems/tvs.ts`). Las notas caben en un panel de lectura corto. Radio: se oye a ≤ 9 m (`RADIOS.hearing`), arranca a los 2–5 s y repite cada 16–34 s (`RADIOS`).
 - **Se espera:** **programas largos de 2–3 min de narración** (≈ 300–450 palabras a ritmo de locución) en radio y tele, y notas más largas, que **cuenten historia**: radioteatro/boletín que avanza, un documental de la tele, una grabación de un empleado, etc., con **aportación al hilo** (C) y a la leyenda (D), no solo ambiente.
 - **Impacto:** crea momentos de **escucha** (parar y oír) que son precisamente los que dan enganche narrativo; convierte la radio y la tele en recompensas de exploración. Es la herramienta más potente para «saber más» sin cinemáticas.
@@ -138,7 +142,9 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Comprobar:** que un programa dure realmente 2–3 min cronometrado en voz; que el jugador **no** se aburra (si lo hace, acortar o dar ritmo); que el subtítulo sea legible; que el peso total siga < 30 MB.
 - **Abiertas:** ¿cuántos programas por nivel? ¿Se oyen enteros o a trozos que se retoman? ¿Algunos solo una vez por partida?
 
-### ⬜ F. Dar anticipación al miedo (problema 4) — **requiere hablarlo antes con el diseñador**
+### 🟡 F. Dar anticipación al miedo (problema 4)
+
+> **Hecho (2026-12-19), falta jugarlo:** presagio de 6–9 s antes de que salga, escondites a oscuras, correr la atrae. El diseñador pidió hacer todo el punto 1, incluida esta tarea; se apaga con `SHADOW.omen.enabled` en `core/tension.ts` si no convence.
 - **Hoy:** nada se nota hasta mirar a la Sombra; sin pasos, sin parpadeos, sin señal. Una sola regla.
 - **Se espera:** un ciclo **oír → sospechar → decidir**: una **señal ambigua** previa (no un marcador) y **decisiones** con consecuencias (esconderse, correr, apagar la linterna, cambiar de ruta). Dar uso a lo que ya existe (`hideSpots`, `systems/noise.ts`, escondites, el grafo de navegación) y quizá una segunda regla para la Sombra.
 - **Impacto:** convierte el miedo en tensión sostenida (pre-miedo) en lugar de un susto puntual, y da **agencia** (cruza con G).
@@ -146,7 +152,9 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Comprobar:** jugar una sesión: ¿hay momentos de «ahí hay algo, ¿qué hago?» antes de verla? ¿Es justo (se puede evitar) y no frustrante?
 - **Abiertas:** ¿qué señal (sonido, parpadeo, objeto movido)? ¿qué se puede hacer con ella? ¿se mantiene la Sombra como única amenaza o se añade una segunda regla?
 
-### ⬜ G. Más decisiones, menos detalle decorativo (problema 5)
+### 🟡 G. Más decisiones, menos detalle decorativo (problema 5)
+
+> **Hecho (2026-12-19), falta jugarlo:** «¿me quedo a oír esto?», «¿acudo a la llamada por lo que han dejado?» y «¿me voy, me escondo o sigo?».
 - **Hoy:** mucho ambiente (gore, teles, radios, cuerpos, bichos, comida, aseos) con poco efecto en lo que decide el jugador.
 - **Se espera:** que parte de lo que ya hay **cambie lo que se hace**: p. ej. qué escuchar y a qué distancia, a quién seguir, qué leer antes de bajar, a qué sala acudir cuando te llaman (hoy es persecución/emboscada), qué arriesgar por una nota. **No** se piden más objetos: se piden **elecciones con coste** que se apoyen en lo existente (tele/radio como fuente de pistas útiles, billetes y tornos, electricidad, comida, escondites).
 - **Impacto:** el jugador siente que **elige** y que **lo aprendido sirve** (pilar «conocimiento como progresión»).
@@ -154,7 +162,9 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Comprobar:** ¿puedes explicar en una frase «qué decido aquí y qué cuesta»? Si no, es decoración.
 - **Abiertas:** ¿qué elecciones se refuerzan primero? (candidatas: oír la radio entera vs. avanzar; acudir a la llamada o no; qué nota leer.)
 
-### ⬜ H. Progreso visible entre runs (problema 6)
+### 🟡 H. Progreso visible entre runs (problema 6)
+
+> **Hecho (2026-12-19), falta jugarlo:** copias de lo leído en la pared del banco, «Lo que sé» en el diario y aviso al despertar.
 - **Hoy:** persisten llavero, diario, mapa, atajos y palancas. Morir deja sin inventario y en el banco.
 - **Se espera:** que tras cada run el jugador **vea y sienta** qué ha ganado: en **saber** (una pieza más del hilo C, una pregunta respondida o abierta), en **mundo** (un atajo abierto, un sitio nuevo) y en **marca** (el banco cambia, el diario se llena). Que al despertar de nuevo pueda decir «hoy sé algo que ayer no».
 - **Impacto:** da sentido a repetir; convierte la derrota en avance. Cumple la regla del GDD: «cada run debe dar al menos un avance tangible».
@@ -204,7 +214,7 @@ playtest base (§9) ──► biblia narrativa (§8.1) ─┬─► C notas/pers
 - **No** explicar el misterio: el jugador debe **deducirlo** (pilar del GDD: las respuestas más valiosas se aprenden, no se dan).
 - **No** usar cinemáticas largas ni diálogo directo con personajes; todo por entorno, notas y grabaciones.
 - **No** copiar hechos ni nombres de personas reales; **sí** patrones.
-- **No** reabrir las decisiones de §4 sin preguntar (en especial: sin llamadas en la Calma, final único, La Sombra sin señal previa).
+- **No** reabrir las decisiones de §4 sin preguntar (en especial: sin llamadas en la Calma, final único, la Sombra sin señal cuando ya está).
 - **No** cambiar los `id` de notas existentes ni la forma de `SaveData` sin migración.
 - **No** inflar el peso por encima de 30 MB con voz sin medirlo antes.
 

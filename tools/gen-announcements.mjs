@@ -64,7 +64,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'pa-'));
 const manifest = { version: 2, voices: {}, clips: {} };
 const jobs = [];
 const seen = new Set();
-for (const { lang, text, role } of wanted) {
+for (const { lang, text, role, low } of wanted) {
   const voice = VOICES[lang]?.[role];
   if (!voice) throw new Error(`Sin voz para ${lang} (${role})`);
   const id = createHash('sha1')
@@ -76,7 +76,7 @@ for (const { lang, text, role } of wanted) {
   if (role === 'main') manifest.voices[lang] = voice.voice;
   if (seen.has(id) || (!force && existsSync(join(outDir, file)))) continue;
   seen.add(id);
-  jobs.push({ ...voice, lang, text, wav: join(tmp, `${id}.wav`), file });
+  jobs.push({ ...voice, lang, text, wav: join(tmp, `${id}.wav`), file, low });
 }
 
 if (jobs.length) {
@@ -88,6 +88,7 @@ if (jobs.length) {
     env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
   });
   // Recorta silencios de los extremos y comprime: mono, 16 kHz, 24 kbps (unos 3 KB por segundo)
+  // o 16 kbps en los programas largos
   const trim = 'silenceremove=start_periods=1:start_threshold=-50dB';
   console.log('Comprimiendo…');
   for (const j of jobs) {
@@ -108,7 +109,8 @@ if (jobs.length) {
         '-c:a',
         'libmp3lame',
         '-b:a',
-        '24k',
+        // Los programas largos, a 16 kbps: suenan por una radio o una tele vieja
+        j.low ? '16k' : '24k',
         join(outDir, j.file),
       ],
       { stdio: 'inherit' },

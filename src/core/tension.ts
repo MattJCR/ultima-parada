@@ -358,6 +358,31 @@ export const SHADOW = {
   grabSeconds: 4.5,
   /** Más lejos que esto (m), la pierdes. */
   loseDistance: 24,
+  /**
+   * El presagio: algo suena donde va a salir y la linterna titubea, `seconds` s antes. Solo avisa
+   * de que llega: estando ya aquí y sin mirarla sigue sin notarse. Con `enabled: false`, sin aviso.
+   */
+  omen: { enabled: true, seconds: [6, 9] as const },
+  /** Lo que adelanta su llegada cada ruido (s): una zancada corriendo, un portazo. */
+  noise: { walk: 0, run: 0.9, door: 1.5 },
+  /** Con algo sonando cerca (un programa largo), el tiempo para que salga corre así de deprisa. */
+  noisyRate: 1.35,
+} as const;
+
+/**
+ * Escondites (`world/hideSpots.ts`): taquillas, aseos y camas. Con la linterna apagada y si no te
+ * ha visto meterte, se acaba yendo; la primera vez que estaba cerca, antes se asoma.
+ */
+export const HIDE = {
+  /** Si está más cerca que esto (m) cuando te metes, te ha visto: no sirve. */
+  sawYou: 3.5,
+  /** A menos de esto (m) al esconderte, viene hasta la puerta antes de irse… */
+  visitWithin: 12,
+  /** …tras `visit` s. A los `lose` s se ha ido. */
+  visit: 1.8,
+  lose: 6,
+  /** Al salir del escondite, lo mínimo que tarda en volver (s). */
+  calm: 10,
 } as const;
 
 /**
@@ -404,6 +429,12 @@ export const RADIOS = {
   restartLevel: 3,
   restartAway: 4,
 } as const;
+
+/**
+ * Programas largos (`gen/programmes.ts`): a qué distancia del aparato (m) se empiezan a oír y hasta
+ * dónde se siguen oyendo. Entre una cosa y otra, para que un paso atrás no los corte.
+ */
+export const PROGRAMME = { start: 9, keep: 13 } as const;
 
 /**
  * Cómo se mueve cada tramo de viaje en vagón. La brusquedad va de 0 a 1, y 1 (el techo) es el

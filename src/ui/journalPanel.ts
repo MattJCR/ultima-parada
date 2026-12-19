@@ -86,6 +86,10 @@ const CSS = /* css */ `
     background-image: repeating-linear-gradient(transparent 0 calc(16 * var(--rp)),
       rgba(0,0,0,0.45) calc(16 * var(--rp)) calc(17 * var(--rp)));
   }
+  #journal .sheet.tape {
+    --paper: #cfcab6; --ink: #22201a; --edge: #3f3b30; --mark: #8e1a12; --hand: #253a78; --dim: #625d4c;
+    border-left: calc(5 * var(--rp)) solid #2a2722;
+  }
   #journal .sheet.board {
     --paper: #d9d0ae; --ink: #2a251c; --edge: #6b4a2c; --mark: #8e1a12; --hand: #253a78; --dim: #6c6347;
     border-width: calc(6 * var(--rp));
@@ -131,9 +135,11 @@ interface Sheet {
 }
 
 const GROUPS: readonly DocGroup[] = [
+  'known',
   'marta',
   'ortega',
   'revisor',
+  'tapes',
   'press',
   'notes',
   'things',

@@ -60,6 +60,11 @@ export class Flashlight {
     this.spent = false; // la pulsación manda
   }
 
+  /** Un par de titubeos (algo anda cerca). */
+  stutter(seconds: number): void {
+    this.flickerUntil = Math.max(this.flickerUntil, this.clock + seconds);
+  }
+
   /** Cambia la batería (consumible). */
   recharge(amount = 1): void {
     this.battery = Math.min(1, this.battery + amount);

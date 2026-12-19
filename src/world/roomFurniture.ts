@@ -45,6 +45,8 @@ const counter = item('counter', 1.8, 0.66, 1.05);
 const ticketWindow = item('ticket_window', 1.5, 0.66, 2.3);
 const kioskShelf = item('magazine_rack', 1.3, 0.35, 1.7);
 const lockerBank = item('locker_bank', 1.5, 0.5, 1.9);
+/** La taquilla alta, cerrada: en ella cabe una persona (`world/hideSpots.ts`). */
+const tallLocker = item('locker', 0.9, 0.47, 1.9);
 const bed = item('bed', 0.9, 1.95, 0.55);
 const bunk = item('bunk', 2.0, 0.8, 2.1);
 const medcab = item('medcab', 0.8, 0.35, 0);
@@ -250,7 +252,7 @@ const LAYOUTS: Record<string, Layout> = {
     high: [clock],
   },
   luggage: {
-    back: [lockerBank, lockerBank],
+    back: [lockerBank, tallLocker],
     left: [lockerBank, lockerBank, lockerBank],
     right: [lockerBank, lockerBank, lockerBank],
     center: [islandBench],
@@ -263,7 +265,7 @@ const LAYOUTS: Record<string, Layout> = {
     center: [chair],
   },
   police: {
-    back: [cabinet, lockerBank, noticeboard],
+    back: [cabinet, tallLocker, noticeboard],
     left: [desk, desk],
     right: [bench, extinguisher],
     center: [chair],
@@ -277,7 +279,7 @@ const LAYOUTS: Record<string, Layout> = {
     drain: true,
   },
   crew_room: {
-    back: [lockerBank, noticeboard, lockerBank],
+    back: [tallLocker, noticeboard, lockerBank],
     left: [bench, coffee],
     right: [desk],
     center: [table],
@@ -294,7 +296,7 @@ const LAYOUTS: Record<string, Layout> = {
   },
   lockers: {
     back: [shower, shower, shower],
-    left: [lockerBank, lockerBank, lockerBank],
+    left: [lockerBank, tallLocker, lockerBank],
     right: [lockerBank, sink, sink],
     center: [islandBench],
     drain: true,

@@ -79,13 +79,14 @@ export function journalPages(save: SaveData): JournalPage[] {
   return save.journal.map((e: JournalEntry, i) => {
     const lore = e.id.startsWith('lore:') ? getLore(e.id.slice(5)) : undefined;
     const thread = lore && ['marta', 'ortega', 'revisor'].includes(lore.group);
+    const tape = lore?.group === 'tapes';
     return {
       ...pageOf(save, e),
       run: e.runDiscovered,
       style: lore?.style ?? (e.kind === 'note' ? 'thing' : 'note'),
       group: lore?.group ?? (e.kind === 'note' ? 'things' : 'hints'),
       // La hoja del banco va delante de los cinco capítulos de Marta
-      order: thread ? (lore.id.startsWith('bench') ? 0 : lore.level) : i,
+      order: thread ? (lore.id.startsWith('bench') ? 0 : lore.level) : tape ? lore.level : i,
     };
   });
 }

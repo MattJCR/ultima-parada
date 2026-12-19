@@ -1,4 +1,11 @@
 import { BROADCASTS, broadcastLines } from './radio';
+import {
+  PROGRAMMES,
+  PROGRAMME_LEVELS,
+  programmeLines,
+  voiceAt,
+  type ProgrammeVoice,
+} from './programmes';
 import { AVAILABLE_LANGS, getLang, hasKey, stationName, td, type Lang } from '../i18n';
 import { Random, subSeed } from '../core/prng';
 import { ANNOUNCE } from '../core/tension';
@@ -496,12 +503,28 @@ export function allStationNames(): string[] {
 /** Quién dice un clip: la voz principal del idioma, la segunda o la que habla al jugador. */
 export type VoiceRole = 'main' | 'alt' | 'address';
 
+export interface Clip {
+  lang: Lang;
+  text: string;
+  role: VoiceRole;
+  /** Se comprime más: los programas largos pesan y suenan por un aparato malo. */
+  low?: boolean;
+}
+
+/** Con qué voz de cada idioma se dice cada personaje de un programa (ver `tools/gen-announcements.mjs`). */
+function programmeRole(lang: Lang, voice: ProgrammeVoice): VoiceRole {
+  if (voice === 'other') return 'address';
+  // En el inglés americano la principal es de hombre y la segunda de mujer; en el resto, al revés
+  const woman = lang === 'en' ? 'alt' : 'main';
+  return voice === 'woman' ? woman : woman === 'alt' ? 'main' : 'alt';
+}
+
 /**
  * Todos los clips que hacen falta (idioma y texto): las frases de cada estilo, las de dirigirse al
  * jugador y cada nombre de estación en cada idioma. Los usa el generador de clips y las pruebas.
  */
-export function requiredClips(): { lang: Lang; text: string; role: VoiceRole }[] {
-  const out = new Map<string, { lang: Lang; text: string; role: VoiceRole }>();
+export function requiredClips(): Clip[] {
+  const out = new Map<string, Clip>();
   const add = (lang: Lang, text: string, role: VoiceRole = 'main'): void => {
     out.set(clipKey(lang, text), { lang, text, role });
   };
@@ -541,6 +564,14 @@ export function requiredClips(): { lang: Lang; text: string; role: VoiceRole }[]
     for (const b of BROADCASTS)
       for (const name of NAMES.players)
         for (const line of broadcastLines(b, spokenName(lang, name), lang)) add(lang, line, b.role);
+  // Los programas largos, igual: cada línea con la voz de quien la dice
+  for (const lang of AVAILABLE_LANGS)
+    for (const level of PROGRAMME_LEVELS)
+      for (const name of NAMES.players)
+        programmeLines(level, spokenName(lang, name), lang).forEach((text, i) => {
+          const role = programmeRole(lang, voiceAt(PROGRAMMES[level], i));
+          out.set(clipKey(lang, text), { lang, text, role, low: true });
+        });
   for (const lang of new Set(STYLE_IDS.map((id) => STYLE_TEXTS[id].lang))) {
     const t = CAR_TEXTS[lang];
     add(lang, t.next.local);

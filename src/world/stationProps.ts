@@ -112,6 +112,7 @@ const mapBoard: Item = {
   weight: 1,
 };
 const bunk = floor('bunk', 2.0, 0.8, 2.1, 2.1, 5);
+const locker = floor('locker', 0.9, 0.47, 1.9, 1.9, 2);
 
 type Catalogue = Record<string, { chance: number; items: Item[] }>;
 
@@ -125,13 +126,13 @@ const CATALOGUE: Catalogue = {
     chance: 0.4,
     items: [bench(2.0, 4), bin, vending, ad(1, 3), ad(3, 3), mapBoard],
   },
-  corridor: { chance: 0.28, items: [ad(0, 2), ad(2, 2), ad(3, 2), mapBoard] },
+  corridor: { chance: 0.28, items: [ad(0, 2), ad(2, 2), ad(3, 2), mapBoard, locker] },
 };
 /** En los refugios, literas en andenes y pasillos (como en los tubos de Londres). */
 const SHELTER: Catalogue = {
   hall: { chance: 0.42, items: [bench(1.8, 3), bunk, bin, mapBoard] },
   platform: { chance: 0.75, items: [bunk, bench(2.0, 1), bin] },
-  corridor: { chance: 0.3, items: [ad(3, 2), mapBoard] },
+  corridor: { chance: 0.3, items: [ad(3, 2), mapBoard, locker] },
 };
 
 /**

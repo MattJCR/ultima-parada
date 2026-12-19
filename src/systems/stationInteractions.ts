@@ -53,7 +53,9 @@ import {
   verticalEdge,
 } from './access';
 import { DEPOT_PUZZLE, isAligned, planDepotPuzzle, turnCrank } from '../gen/puzzles';
-import type { PanelLayout } from '../world/stationGeometry';
+import { BOARD_ALONG, type PanelLayout } from '../world/stationGeometry';
+import { createProgressBoard } from '../world/progressBoard';
+import { progressOf } from './progress';
 import { addItem, countItem, grantKey, hasKey, removeItems } from './inventory';
 import { addRefToJournal } from './journal';
 import { keyLabel } from '../core/bindings';
@@ -155,6 +157,12 @@ export interface PropLock {
 export interface StationInteractions {
   doors: readonly DoorControl[];
   items: Interactable[];
+  /**
+   * Deja algo en el suelo en `at` con la estación ya cargada: lo que espera a quien acude a la
+   * megafonía (una nota sin leer; si no queda ninguna, una pila). Devuelve con qué se apunta a
+   * ello y cómo quitarlo.
+   */
+  leave(id: string, at: THREE.Vector3, seed: number): { item: Interactable; remove(): void };
   /** La cerradura de la puerta de mueble `id`, si la tiene. */
   lockOf(prop: string): PropLock | undefined;
   /** Quitar de la escena y liberar. */
@@ -500,6 +508,16 @@ export function createStationInteractions(
 
   const spawn = built.geometry.spawn;
   const loot = planLoot(net, ctx.runs.run.runSeed);
+  /** Lo leído ya, y lo que esta run tiene puesto en algún sitio. */
+  const readIds = (): string[] => ctx.runs.save.journal.map((e) => e.id);
+  const elsewhere = (): Set<string> =>
+    new Set([
+      ...loot.flatMap((s) => s.lore ?? []),
+      ...planBench(ctx.runs.run.runNumber).items.flatMap((i) =>
+        i.kind === 'lore' ? [i.lore] : [],
+      ),
+      ...ctx.runs.run.collected.flatMap((id) => (id.startsWith('advance:') ? [id.slice(8)] : [])),
+    ]);
   const here = loot.filter((s) => s.station === station.id);
   // La taquilla de la llave: cerrada en una estación, la llave tirada en otra del nivel
   const lockerKey = planLockerKey(net, ctx.runs.run.runSeed);
@@ -579,13 +597,7 @@ export function createStationInteractions(
     // Algo sin leer, que no esté ya en otro sitio. Se decide una vez por run
     let inside = run.collected.find((id) => id.startsWith('locker:'))?.slice('locker:'.length);
     if (inside === undefined) {
-      const elsewhere = new Set([
-        ...loot.flatMap((s) => s.lore ?? []),
-        ...planBench(run.runNumber).items.flatMap((i) => (i.kind === 'lore' ? [i.lore] : [])),
-        ...run.collected.flatMap((id) => (id.startsWith('advance:') ? [id.slice(8)] : [])),
-      ]);
-      const read = ctx.runs.save.journal.map((e) => e.id);
-      inside = advanceLore(subSeed(run.runSeed, 'locker'), read, elsewhere) ?? '';
+      inside = advanceLore(subSeed(run.runSeed, 'locker'), readIds(), elsewhere()) ?? '';
       run.collected.push(`locker:${inside}`);
     }
     const lore = inside ? getLore(inside) : undefined;
@@ -669,6 +681,33 @@ export function createStationInteractions(
         prompt: () => t('prompt.benchMarks'),
         state: () => 'ready',
         use: () => ctx.hud.toast(plan.marksText, 6),
+      });
+    }
+    // Los papeles de lo que ya se ha leído, clavados en la pared de al lado
+    if (bench.board !== null) {
+      const progress = progressOf(ctx.runs.save);
+      const board = createProgressBoard(progress);
+      const along = bench.board * BOARD_ALONG;
+      board.mesh.position.copy(onBench(along, 0.012, 1.5));
+      board.mesh.rotation.y = Math.atan2(bench.nx, bench.nz);
+      group.add(board.mesh);
+      disposables.push(board);
+      items.push({
+        id: 'bench:board',
+        position: onBench(along, 0.06, 1.5),
+        ambient: true,
+        tolerance: 0.4,
+        prompt: () => t('board.prompt'),
+        state: () => 'ready',
+        use: () => {
+          const now = progressOf(ctx.runs.save);
+          const sheets = [...Object.values(now.threads).flat(), ...now.tapes];
+          const read = sheets.filter(Boolean).length;
+          ctx.hud.toast(
+            read === 0 ? t('board.empty') : t('board.some', { count: sheets.length - read }),
+            6,
+          );
+        },
       });
     }
     for (const item of plan.items) {
@@ -1394,6 +1433,20 @@ export function createStationInteractions(
   return {
     items,
     doors,
+    leave(id, at, seed) {
+      let gone = false;
+      const here = (): boolean => !gone;
+      const unread = advanceLore(seed, readIds(), elsewhere());
+      const lore = unread ? getLore(unread) : undefined;
+      if (lore && lore.shape !== 'bag') addLore(id, lore, at, here);
+      else addSupply(id, 'battery', at, 0.1, here);
+      return {
+        item: items[items.length - 1]!,
+        remove: () => {
+          gone = true;
+        },
+      };
+    },
     lockOf: (prop) =>
       locker && prop === locker.door
         ? {

@@ -85,12 +85,17 @@ export function planTvs(
   slots: readonly WallSlot[],
   stationId: string,
   level: number,
+  /** La estación de un programa de televisión: las hay sí o sí (`gen/programmes.ts`). */
+  force = false,
 ): { sets: TvSet[]; used: WallSlot[] } {
   const spec = BY_LEVEL[level];
   const rng = new Random(subSeed(hashString(stationId), 'tvs'));
   const sets: TvSet[] = [];
   const used: WallSlot[] = [];
-  if (!spec || !rng.chance(spec.chance)) return { sets, used };
+  if (!spec) return { sets, used };
+  // La tirada se hace siempre, para no cambiar lo que se sortea después
+  const lucky = rng.chance(spec.chance);
+  if (!lucky && !force) return { sets, used };
   const sizes = [rng.int(...spec.size)];
   if (rng.chance(spec.extra)) sizes.push(1);
   const free = rng.shuffle([...slots]);

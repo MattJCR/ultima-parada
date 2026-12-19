@@ -78,6 +78,17 @@ export class TvSim {
   readonly units: Unit[] = [];
   private readonly chorused = new Set<number>();
   private live = true;
+  /** El montón que está dando un programa, y lo que enseña ahora. */
+  private aired: { set: number; show: TvShow } | null = null;
+
+  /** Pone un programa en el montón `set`, o lo quita (`null`): vuelve la estática. */
+  air(on: { set: number; show: TvShow } | null): void {
+    if (this.aired && on?.set !== this.aired.set)
+      for (const u of this.units)
+        if (u.set === this.aired.set && !u.switchedOff && u.show.kind !== 'off')
+          u.show = { kind: 'static' };
+    this.aired = on;
+  }
 
   constructor(
     sets: readonly TvSet[],
@@ -189,6 +200,10 @@ export class TvSim {
         if (u.hold <= 0) u.show = { kind: 'static' };
       }
     }
+    // Lo que se está emitiendo manda sobre los fogonazos sueltos de ese montón
+    if (this.aired)
+      for (const u of this.units)
+        if (u.set === this.aired.set && !u.switchedOff) u.show = this.aired.show;
     return events;
   }
 }

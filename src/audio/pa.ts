@@ -133,6 +133,8 @@ export class PaPlayer {
   private readonly live = new Set<GainNode>();
   /** Cambia con cada corte: lo que aún estaba cargando ya no llega a sonar. */
   private generation = 0;
+  /** Igual, pero solo para la radio. */
+  private radioGeneration = 0;
 
   constructor(
     private readonly engine: AudioEngine,
@@ -147,6 +149,7 @@ export class PaPlayer {
 
   /** Corta en seco la emisión de la radio (se apaga, o se sale de la estación). */
   stopRadio(): void {
+    this.radioGeneration++;
     const ctx = this.engine.ctx;
     if (ctx) this.radioLevel?.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
     this.radioLevel = null;
@@ -160,6 +163,11 @@ export class PaPlayer {
     this.live.clear();
     this.radioLevel = null;
     this.busyUntil = 0;
+  }
+
+  /** Pide ya un clip que se va a decir enseguida, para que no haya huecos. */
+  preload(lang: Lang, text: string): void {
+    void this.buffer(lang, text);
   }
 
   private loadManifest(): Promise<Manifest | null> {
@@ -202,8 +210,10 @@ export class PaPlayer {
     radio = false,
   ): Promise<number> {
     const generation = this.generation;
+    const radioGeneration = this.radioGeneration;
     const buffers = await Promise.all(a.parts.map((p) => this.buffer(p.lang, p.text)));
     if (generation !== this.generation) return 0;
+    if (radio && radioGeneration !== this.radioGeneration) return 0;
     const engine = this.engine;
     const ctx = engine.ctx;
     const base = radio ? RADIO : PROFILES[a.style];

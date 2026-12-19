@@ -20,6 +20,7 @@ const bench: WakeBench = {
   nx: 1,
   nz: 0,
   floor: 0,
+  board: null,
   spawn: { x: 11.1, y: 0.02, z: 20 },
 };
 

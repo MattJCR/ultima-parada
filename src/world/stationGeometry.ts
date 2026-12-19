@@ -18,7 +18,7 @@ import { casingPiece, roomDoor, type DoorParts, type RoomDoor } from './roomDoor
 import { CHAIN } from '../gen/progression';
 import { findServiceDoor } from './serviceDoor';
 import { buildNavGraph, type NavGraph } from './navGraph';
-import { hideSpotsOf, type HideSpot } from './hideSpots';
+import { hideSpotsOf, lockerDoor, type HideSpot } from './hideSpots';
 import { CAB_D, placeCab, type CabSite } from './cabSite';
 import { furnishRoom } from './roomFurniture';
 import {
@@ -201,6 +201,9 @@ export interface TrainStop {
 }
 
 /** El banco en el que se despierta: su centro y hacia dónde da (unitario, de la pared a la sala). */
+/** A cuánto del centro del banco, a lo largo del muro, van los papeles (m). */
+export const BOARD_ALONG = 1.75;
+
 export interface WakeBench {
   x: number;
   z: number;
@@ -210,6 +213,11 @@ export interface WakeBench {
   floor: number;
   /** Donde se queda de pie (el `spawn` de la estación). */
   spawn: Vec3;
+  /**
+   * A qué lado del banco hay pared para los papeles (`world/progressBoard.ts`): el signo de la
+   * distancia a lo largo de la pared; `null` si no hay sitio a ninguno.
+   */
+  board: 1 | -1 | null;
 }
 
 /** Un coche aparcado en la nave de cocheras: centro a ras de suelo, con el largo sobre su z local. */
@@ -810,7 +818,12 @@ function motorSpot(
 
 export function computeStationGeometry(
   station: Station,
-  opts: { isStart?: boolean; hasControl?: boolean } = {},
+  opts: {
+    isStart?: boolean;
+    hasControl?: boolean;
+    /** Aquí suena un programa largo: tiene que haber su aparato. */
+    programme?: 'radio' | 'tv';
+  } = {},
 ): StationGeometry {
   const plan = BLUEPRINTS[station.style];
   const lang = LANG_OF[station.style];
@@ -1667,6 +1680,17 @@ export function computeStationGeometry(
     // El banco, contra un tramo de pared sin puertas de la zona de pago, lo más lejos de los tornos
     const open = (i: number, j: number, dir: Dir): boolean =>
       openings.has(openingKey(edgeOf(i, j, dir).key, hall.floor));
+    /** Pared seguida al lado del banco: hacia `s` (±1) a lo largo del muro `dir` de (i, j). */
+    const wallBeside = (i: number, j: number, dir: Dir, s: number): boolean => {
+      const [, di, dj] = SIDES[dir]!;
+      const [ni, nj] = dir % 2 === 0 ? [i + s, j] : [i, j + s];
+      return (
+        nj * CELL >= gateZ &&
+        cells.get(cellAt(ni, nj, hall.floor))?.mod === 0 &&
+        cells.get(cellAt(ni + di, nj + dj, hall.floor))?.mod !== 0 &&
+        !open(ni, nj, dir)
+      );
+    };
     const spots: { i: number; j: number; dir: Dir; score: number }[] = [];
     for (const [i, j] of hall.cells) {
       if (j * CELL < gateZ) continue;
@@ -1675,7 +1699,8 @@ export function computeStationGeometry(
         if (open(i, j, dir)) continue;
         const [si, sj] = dir % 2 === 0 ? [1, 0] : [0, 1];
         const clear = [-1, 1].every((s) => !open(i + s * si!, j + s * sj!, dir));
-        spots.push({ i, j, dir, score: j + (clear ? 100 : 0) });
+        const room = [-1, 1].some((s) => wallBeside(i, j, dir, s));
+        spots.push({ i, j, dir, score: j + (clear ? 100 : 0) + (room ? 50 : 0) });
       }
     }
     const spot = spots.sort((a, b) => b.score - a.score)[0];
@@ -1704,7 +1729,29 @@ export function computeStationGeometry(
         sx: 2 / 1.8,
       });
       spawn = { x: wx + nx * 1.4, y: hallY + 0.02, z: wz + nz * 1.4 };
-      wakeBench = { x: bench.x, z: bench.z, nx, nz, floor: hallY, spawn };
+      // A lo largo del muro, en el mismo sentido que usa el banco para lo que pone encima
+      const [tx, tz] = [-nz, nx];
+      const side = [-1, 1].find((s) => wallBeside(spot.i, spot.j, spot.dir, s));
+      const board =
+        side === undefined
+          ? null
+          : (Math.sign(spot.dir % 2 === 0 ? side * tx : side * tz) as 1 | -1);
+      if (board !== null) {
+        // Nada delante que los tape
+        const along = board * BOARD_ALONG;
+        props.push({
+          x: wx + tx * along + nx * 0.25,
+          y: hallY + 1.2,
+          z: wz + tz * along + nz * 0.25,
+          sx: nx !== 0 ? 0.5 : 1.3,
+          sy: 2.4,
+          sz: nx !== 0 ? 1.3 : 0.5,
+          // Ni mueble del kit ni sólido: solo aparta lo demás (tampoco da sombra)
+          mat: 'board',
+          hidden: true,
+        });
+      }
+      wakeBench = { x: bench.x, z: bench.z, nx, nz, floor: hallY, spawn, board };
     }
   }
 
@@ -2036,8 +2083,10 @@ export function computeStationGeometry(
     computeSpots(station, geos, cells, openings, [...props, ...swings], spawn),
     [...solids, ...swings],
   );
+  // Las taquillas altas del mobiliario, cerradas (la del candado lleva su puerta aparte, que se abre)
+  pieces.push(...pieces.filter((p) => p.piece === 'locker').map(lockerDoor));
   if (cache.solid) {
-    props.push({ ...cache.solid, mat: 'prop', hidden: true });
+    props.push({ ...cache.solid, mat: 'deco:locker', hidden: true });
     solids.push(cache.solid);
     const s = cache.site!;
     pieces.push({ piece: 'locker', x: s.x, y: s.y, z: s.z, yaw: s.yaw });
@@ -2275,7 +2324,23 @@ export function computeStationGeometry(
   const roomy = wide.filter((s) => !special.used.includes(s));
 
   // --- Teles abandonadas: contra paredes libres que no sean de pasillo estrecho ---
-  const tvs = opts.isStart ? { sets: [], used: [] } : planTvs(roomy, station.id, station.level);
+  // Con un programa que dar, si no queda pared amplia sirve cualquiera libre
+  const firstFree = (lists: (typeof roomy)[], taken: typeof roomy): typeof roomy =>
+    lists
+      .map((list) =>
+        list.filter(
+          (s) =>
+            !special.used.includes(s) &&
+            taken.every((u) => u.y !== s.y || Math.hypot(u.x - s.x, u.z - s.z) > 1.5),
+        ),
+      )
+      .find((list) => list.length) ?? [];
+  const roomFor = (forced: boolean): typeof roomy =>
+    forced && roomy.length === 0 ? firstFree([wide, unsigned], []) : roomy;
+  const forceTv = opts.programme === 'tv';
+  const tvs = opts.isStart
+    ? { sets: [], used: [] }
+    : planTvs(roomFor(forceTv), station.id, station.level, forceTv);
   for (const set of tvs.sets) {
     props.push({ ...set.solid, mat: 'prop', hidden: true });
     solids.push(set.solid);
@@ -2283,15 +2348,14 @@ export function computeStationGeometry(
   }
 
   // --- La radio, lejos de las teles para que se oiga ella ---
-  const radio = opts.isStart
-    ? null
-    : planRadio(
-        roomy.filter((s) =>
-          tvs.used.every((u) => u.y !== s.y || Math.hypot(u.x - s.x, u.z - s.z) > 8),
-        ),
-        station.id,
-        station.level,
-      );
+  const forceRadio = opts.programme === 'radio';
+  const quiet = roomFor(forceRadio).filter((s) =>
+    tvs.used.every((u) => u.y !== s.y || Math.hypot(u.x - s.x, u.z - s.z) > 8),
+  );
+  // La radio de un programa la hay aunque las teles se hayan quedado con las paredes buenas
+  const radioSlots =
+    quiet.length || !forceRadio ? quiet : firstFree([roomy, wide, unsigned], tvs.used);
+  const radio = opts.isStart ? null : planRadio(radioSlots, station.id, station.level, forceRadio);
   if (radio) {
     props.push({ ...radio.solid, mat: 'prop', hidden: true });
     solids.push(radio.solid);

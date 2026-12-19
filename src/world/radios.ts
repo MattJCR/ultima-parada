@@ -25,9 +25,13 @@ export function planRadio(
   slots: readonly WallSlot[],
   stationId: string,
   level: number,
+  /** La estación de un programa de radio: la hay sí o sí (`gen/programmes.ts`). */
+  force = false,
 ): RadioSite | null {
   const rng = new Random(subSeed(hashString(stationId), 'radio'));
-  if (!rng.chance(CHANCE[level] ?? 0) || !slots.length) return null;
+  // La tirada se hace siempre, para no cambiar lo que se sortea después
+  const lucky = rng.chance(CHANCE[level] ?? 0);
+  if ((!lucky && !force) || !slots.length) return null;
   const slot = rng.pick(slots);
   const y = slot.y ?? 0;
   const out = (d: number): { x: number; z: number } => ({

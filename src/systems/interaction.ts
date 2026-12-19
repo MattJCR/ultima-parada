@@ -20,6 +20,8 @@ export interface Interactable {
   use(): void;
   /** Mobiliario: si compite con algo del juego (una llave, una puerta), gana lo del juego. */
   ambient?: boolean;
+  /** Cede también ante el resto del mobiliario (meterse en un sitio, frente a abrir su puerta). */
+  yields?: boolean;
   /** Margen (m) para apuntar a algo metido dentro de su propio colisor. */
   tolerance?: number;
   /** Animación por fotograma (objetos que giran, luces de estado). */
@@ -62,6 +64,11 @@ export class InteractionSystem {
     this.target = null;
   }
 
+  /** Algo que aparece con la estación ya en marcha. */
+  add(item: Interactable): void {
+    this.items.push(item);
+  }
+
   /** Deja de apuntar a nada (el jugador no tiene el control) sin perder los objetos. */
   release(): void {
     this.target = null;
@@ -86,7 +93,7 @@ export class InteractionSystem {
       if (dist > REACH || dist < 1e-3) continue;
       _dir.divideScalar(dist);
       const dot = _dir.dot(_look);
-      const score = dot - (it.ambient ? AMBIENT_PENALTY : 0);
+      const score = dot - (it.ambient ? AMBIENT_PENALTY : 0) - (it.yields ? AMBIENT_PENALTY : 0);
       if (dot < aimCos || score < bestScore || !this.visible(dist, exclude, it.tolerance)) continue;
       best = it;
       bestScore = score;

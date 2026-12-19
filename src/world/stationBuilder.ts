@@ -343,7 +343,7 @@ export function buildStation(
   world: RAPIER.World,
   station: Station,
   kit: Kit,
-  opts: { isStart?: boolean; hasControl?: boolean } = {},
+  opts: { isStart?: boolean; hasControl?: boolean; programme?: 'radio' | 'tv' } = {},
 ): BuiltStation {
   const geometry = computeStationGeometry(station, opts);
   const root = new THREE.Group();
@@ -378,7 +378,11 @@ export function buildStation(
   const bake = createLightBaker({
     lamps: geometry.fixtures,
     acoustics: geometry.acoustics,
-    occluders: [...geometry.solids, ...geometry.ceilings, ...geometry.props],
+    occluders: [
+      ...geometry.solids,
+      ...geometry.ceilings,
+      ...geometry.props.filter((b) => b.mat !== 'board'),
+    ],
   });
   const light = (mesh: THREE.Mesh, position: ArrayLike<number>, normal: ArrayLike<number>) => {
     setBakedAttributes(mesh.geometry, bake(position, normal));

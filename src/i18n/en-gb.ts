@@ -46,7 +46,7 @@ const gb: Partial<Catalog> = {
   'inventory.flashlight': 'Torch',
 };
 
-/** Lo que cambia en las notas y documentos, palabra por palabra (son demasiados para copiarlos). */
+/** Lo que cambia en las notas, documentos y programas, palabra por palabra (son demasiados para copiarlos). */
 const SPELLING: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bgray\b/g, 'grey'],
   [/\bGray\b/g, 'Grey'],
@@ -77,8 +77,8 @@ const british = (text: string): string =>
 
 const documents = Object.fromEntries(
   Object.entries(en)
-    .filter(([key]) => key.startsWith('lore.'))
-    .map(([key, text]) => [key, british(text as string)]),
+    .filter(([key]) => key.startsWith('lore.') || key.startsWith('programme.'))
+    .map(([key, text]) => [key, Array.isArray(text) ? text.map(british) : british(text as string)]),
 ) as Partial<Catalog>;
 
 export const enGb: Catalog = { ...en, ...documents, ...gb } as Catalog;

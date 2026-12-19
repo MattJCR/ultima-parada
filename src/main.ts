@@ -6,7 +6,7 @@ import { Input, MOUSE_SENSITIVITY } from './player/input';
 import { PLAYER, PlayerController } from './player/controller';
 import { BATTERY_RECHARGE, Flashlight } from './player/flashlight';
 import { RunManager } from './core/run';
-import { ambientAt, POWER, RIDE, RUN_DURATION, runPhase, SHADOW } from './core/tension';
+import { ambientAt, POWER, PROGRAMME, RIDE, RUN_DURATION, runPhase, SHADOW } from './core/tension';
 import { playerName, withName } from './gen/player';
 import { stationsOfLevel } from './gen/graph';
 import { TICKET_FLAG, darkStations, motorFlag } from './gen/power';
@@ -47,6 +47,7 @@ import {
   removeItems,
 } from './systems/inventory';
 import { addRefToJournal, addToJournal, journalPages } from './systems/journal';
+import { knownPages, newPapers } from './systems/progress';
 import {
   discoverStation,
   lineEdgesBetween,
@@ -69,11 +70,19 @@ import { createCarShow, type CarShow } from './systems/carShow';
 import { createCarHaunts, type CarHaunts } from './systems/carHaunts';
 import { createCritterSim, planCritters, type CritterSim } from './systems/critters';
 import { createCritterMeshes, type CritterMeshes } from './world/critterMesh';
-import { screenAt, TvSim } from './systems/tvs';
+import { screenAt, TvSim, type TvShow } from './systems/tvs';
 import { createTvScreens, type TvScreens } from './world/tvScreens';
 import { createExhibitView, type ExhibitView } from './world/exhibitArt';
 import { RadioSim } from './systems/radios';
 import { broadcastLines } from './gen/radio';
+import { Programmes, forgetRunHints } from './systems/programmes';
+import {
+  PROGRAMMES,
+  programmeLines,
+  programmeStation,
+  type ProgrammeLevel,
+} from './gen/programmes';
+import { planLockerKey } from './gen/lockerKey';
 import { PaPlayer } from './audio/pa';
 import { createStationSigns, type StationSigns } from './world/signs';
 import { createWorldAnomalies, type WorldAnomalies } from './world/worldAnomalies';
@@ -82,7 +91,7 @@ import { planWorldAnomalies } from './gen/worldAnomalies';
 import { JournalPanel, type ReaderKey } from './ui/journalPanel';
 import { planBoard } from './gen/boards';
 import { ExamineView } from './ui/examine';
-import { controlRoomOf } from './gen/controlRooms';
+import { controlRoomOf, planControlRooms } from './gen/controlRooms';
 import { cabArrival } from './gen/cab';
 import { lightFlag, mastersOf } from './systems/control';
 import { createCarFind, type CarFind } from './systems/carFinds';
@@ -91,11 +100,23 @@ import { getLore, type LoreEntry } from './gen/lore';
 import { InventoryPanel, type InventorySnapshot } from './ui/inventoryPanel';
 import { MinigamePanel } from './ui/minigamePanel';
 import { ShadowStalker, type ShadowFrame } from './systems/shadow';
+import { canReach, hidePose, standingNear } from './systems/hiding';
+import type { HideSpot } from './world/hideSpots';
 import { createShadowFigure } from './world/shadowFigure';
 import { hasProgress, newSave, writeSave } from './core/save';
 import { setBindings, type Action } from './core/bindings';
 import { loadSettings, writeSettings } from './systems/settings';
-import { getLang, isAvailable, resolve, setLang, t, tList, type MsgRef } from './i18n';
+import {
+  getLang,
+  isAvailable,
+  resolve,
+  setLang,
+  t,
+  tList,
+  type ListKey,
+  type MsgRef,
+  type TextKey,
+} from './i18n';
 import { Menu } from './ui/menu';
 import { WatchFace } from './ui/watchFace';
 import { watchTime } from './systems/watch';
@@ -129,7 +150,7 @@ import { platformSpawn } from './world/trainMesh';
 import { ROLLING_STOCK, stockFor, type StockId } from './world/rollingStock';
 import { SUMMONS_ROOMS, composeSummons } from './gen/announcements';
 import { lockedRoom } from './gen/caches';
-import { Summons, inRoom } from './systems/summons';
+import { Summons, inRoom, type CalledRoom } from './systems/summons';
 import type { Route } from './systems/shadow';
 import type { StationGeometry } from './world/stationGeometry';
 import { findPath, nearestNode } from './world/navGraph';
@@ -307,6 +328,14 @@ async function boot(): Promise<void> {
   let critterMeshes: CritterMeshes | null = null;
   // --- La Sombra: aparece, acecha y, si te coge, caes y acaba la run ---
   const stalker = new ShadowStalker(new Random(subSeed(runs.run.runSeed, 'shadow')));
+  /** Lo que se ha dejado en la sala a la que llama la megafonía. */
+  let offering: { remove(): void } | null = null;
+  noise.listen((n) => stalker.hear(n.kind));
+  /** El escondite en el que se ha metido el jugador (o el último). */
+  let hideout: { kind: HideSpot['kind']; front: { x: number; y: number; z: number } } | null = null;
+  /** Lo que queda por sonar del presagio: cada cosa, con su espera. */
+  let omens: { left: number; sound: SoundName; at: { x: number; y: number; z: number } }[] = [];
+  let omenCount = 0;
   const shadowFigure = createShadowFigure(kit);
   scene.add(shadowFigure.object);
   /** Las bengalas encendidas en la estación cargada. */
@@ -350,8 +379,10 @@ async function boot(): Promise<void> {
   let radioLoop: { stop(fade?: number): void } | null = null;
   /** Las ganas que dan lo bebido y lo comido; duran la run. */
   const needs = { bladder: false, bowel: false };
-  /** Un aviso que sale un poco después, para no pisar al de llegada. */
-  let notice: { left: number; text: string } | null = null;
+  /** Avisos que salen un poco después, para no pisar al de llegada. */
+  let notices: { left: number; text: string }[] = [];
+  /** Por dónde va cada programa largo en esta run. */
+  const programmes = new Programmes();
   /** La megafonía llamando por tu nombre (ver `systems/summons.ts`). */
   const summons = new Summons(new Random(subSeed(runs.run.runSeed, 'summons')));
   /** Última combinación run·fase con la que se dibujaron los carteles. */
@@ -396,9 +427,12 @@ async function boot(): Promise<void> {
     if (!station) throw new Error(`estación desconocida: ${id}`);
     unloadStation();
     stalker.reset(new Random(subSeed(runs.run.runSeed, `shadow:${id}`)));
+    const level = station.level as ProgrammeLevel;
+    const hosts = programmeStation(net, level) === id;
     current = buildStation(RAPIER, world, station, kit, {
       isStart: id === net.startStation,
       hasControl: controlRoomOf(net, id) !== undefined,
+      programme: hosts ? PROGRAMMES[level].medium : undefined,
     });
     scene.add(current.root);
     const built = current;
@@ -520,7 +554,7 @@ async function boot(): Promise<void> {
       lockOf: (prop) => interactions?.lockOf(prop),
       openMap: () => {
         inventoryPanel.close();
-        journalPanel.openMap(journalPages(runs.save), diaryMap);
+        journalPanel.openMap(diaryPages(), diaryMap);
       },
       player: () => ({ x: player.position.x, y: feetY(), z: player.position.z }),
       elapsed: () => runs.run.elapsed,
@@ -531,6 +565,7 @@ async function boot(): Promise<void> {
         ...interactions.items,
         ...trains.items,
         ...props.items,
+        ...hideItems(current),
         ...loadTvs(current, id),
         ...loadRadio(current, id),
         ...loadExhibit(current),
@@ -566,6 +601,9 @@ async function boot(): Promise<void> {
           x >= z.minX && x <= z.maxX && zz >= z.minZ && zz <= z.maxZ && Math.abs(y - z.y - 3) < 4,
       );
     if (!hasPower()) cutStationPower(current);
+    // Para que se busque: en su estación suena aunque no se esté cerca del aparato
+    if (hosts && programmePending(level))
+      notices.push({ left: 7, text: t(`programme.heard.${PROGRAMMES[level].medium}`) });
 
     lastBlackout = 0;
     const g = current.geometry;
@@ -585,6 +623,78 @@ async function boot(): Promise<void> {
     stationView.select(net, id);
     if (discoverStation(runs.save, id)) writeSave(runs.save); // el mapa persiste entre runs
   }
+
+  /** Los escondites de la estación (menos la taquilla del candado, que tiene su puzle). */
+  function hideItems(built: BuiltStation): Interactable[] {
+    const { hideSpots, standing, cache } = built.geometry;
+    return hideSpots
+      .filter(
+        (s) => !cache || Math.hypot(s.x - cache.x, s.z - cache.z) > 0.5 || s.kind !== 'locker',
+      )
+      .map((spot, k) => {
+        const pose = hidePose(spot);
+        const front = standingNear(pose.front, standing, pose.eyes);
+        return {
+          id: `hide:${k}`,
+          position: new THREE.Vector3(pose.aim.x, pose.aim.y, pose.aim.z),
+          prompt: () => t(`prompt.hide.${spot.kind}`),
+          state: () => 'ready' as const,
+          enabled: () =>
+            !player.sitting &&
+            canReach(spot, { x: player.position.x, y: feetY(), z: player.position.z }),
+          ambient: true,
+          yields: true,
+          tolerance: 1,
+          use: () => {
+            hideout = { kind: spot.kind, front };
+            player.hide(new THREE.Vector3(pose.eyes.x, pose.eyes.y, pose.eyes.z), pose.yaw);
+            audio.onProp(spot.kind === 'locker' ? 'metal-door' : 'coat-rustle', pose.aim);
+            hud.toast(t(flashlight.on ? 'toast.hiddenLit' : 'toast.hidden'), 4);
+          },
+        };
+      });
+  }
+
+  /** Algo suena donde va a salir y la linterna titubea (`SHADOW.omen`). */
+  function omen(): void {
+    const at = stalker.omenAt;
+    if (!at) return;
+    const spot = { x: at.x, y: (at.y ?? 0) + 0.2, z: at.z };
+    const steps: [number, SoundName][][] = [
+      [
+        [0, 'footstep-concrete'],
+        [0.55, 'footstep-concrete'],
+        [1.1, 'footstep-concrete'],
+        [3.5, 'footstep-concrete'],
+      ],
+      [
+        [0, 'knock'],
+        [0.4, 'knock'],
+        [3.2, 'knock'],
+      ],
+      [
+        [0, 'creak'],
+        [2.8, 'coat-rustle'],
+      ],
+    ];
+    omens = steps[omenCount++ % steps.length]!.map(([left, sound]) => ({ left, sound, at: spot }));
+    if (settings.access.shadowStatic > 0) flashlight.stutter(0.35);
+    // La primera vez se apunta en el diario qué se puede hacer
+    const fresh = addRefToJournal(
+      runs.save,
+      'hint:omen',
+      { key: 'journal.omen' },
+      runs.run.runNumber,
+      'hint',
+    );
+    if (fresh) {
+      writeSave(runs.save);
+      notices.push({ left: 3, text: t('toast.omen') });
+    }
+  }
+
+  /** Lo que se sabe ya, delante de todo lo leído. */
+  const diaryPages = () => [...knownPages(runs.save), ...journalPages(runs.save)];
 
   /** El diario abierto por el mapa (la tecla del diario o un plano de pared). */
   const diaryMap = () => ({
@@ -734,8 +844,11 @@ async function boot(): Promise<void> {
     const eye = player.camera.position;
     const distance = Math.abs(at.y - eye.y) > 3 ? Infinity : Math.hypot(at.x - eye.x, at.z - eye.z);
     const out = radioSim.update(dt, distance);
+    const level = current.station.level as ProgrammeLevel;
+    // Mientras quede su programa por oír, no suelta las emisiones cortas
+    const airing = PROGRAMMES[level].medium === 'radio' && programmePending(level);
     if (out === 'on') audio.onProp('radio-tune', at);
-    else if (out) {
+    else if (out && !airing) {
       const lang = getLang();
       const lines = broadcastLines(out, spokenName(lang, playerName(net.worldSeed)), lang);
       const text = lines.join(' ');
@@ -761,11 +874,150 @@ async function boot(): Promise<void> {
     }
   }
 
+  // --- Programas largos (`gen/programmes.ts`): se oyen quedándose cerca y dejan algo útil ---
+  /** ¿Queda por oír en esta run el programa de ese nivel? Los que no cambian, una vez y ya. */
+  function programmePending(level: ProgrammeLevel): boolean {
+    if (programmes.heard(level)) return false;
+    return (
+      PROGRAMMES[level].repeats || !runs.save.journal.some((e) => e.id === `lore:programa-${level}`)
+    );
+  }
+
+  /** El aparato que puede dar el programa de aquí: dónde suena y, si es la tele, qué montón. */
+  function programmeDevice(
+    level: ProgrammeLevel,
+    range: number,
+  ): { at: { x: number; y: number; z: number }; set: number } | null {
+    if (!current) return null;
+    const eye = player.camera.position;
+    const near = (p: { x: number; y: number; z: number }): number =>
+      Math.abs(p.y - eye.y) > 3 ? Infinity : Math.hypot(p.x - eye.x, p.z - eye.z);
+    if (PROGRAMMES[level].medium === 'radio') {
+      const site = current.geometry.radio;
+      return site && radioSim?.on && near(site.speaker) <= range
+        ? { at: site.speaker, set: 0 }
+        : null;
+    }
+    let found: { at: { x: number; y: number; z: number }; set: number } | null = null;
+    let best = range;
+    for (const u of tvSim?.units ?? []) {
+      // Apagada no sirve; sin corriente, las de arriba tampoco
+      if (u.show.kind === 'off' || near(u.at) > best) continue;
+      best = near(u.at);
+      found = { at: u.at, set: u.set };
+    }
+    return found;
+  }
+
+  /** Lo que se averigua al oír entero un programa: se anota en el diario (y en el mapa). */
+  function programmeReward(level: ProgrammeLevel): void {
+    let ref: MsgRef = { key: `programme.${level}.note` };
+    if (level === 1) {
+      const key = planLockerKey(net, runs.run.runSeed);
+      if (!key) return;
+      ref = {
+        key: 'programme.1.note',
+        params: {
+          number: key.number,
+          stationKey: stationName(key.at.station),
+          stationLocker: stationName(key.station),
+        },
+      };
+    } else if (level === 3) {
+      const dark = stationsOfLevel(net, 3)
+        .filter((s) => isDark(s.id) && !runs.run.solved.includes(motorFlag(s.id)))
+        .slice(0, 3);
+      const count = (['none', 'one', 'two', 'three'] as const)[dark.length]!;
+      const params = Object.fromEntries(
+        dark.map((s, i) => [`station${'ABC'[i]}`, s.name] as const),
+      );
+      ref = { key: `programme.3.note.${count}`, params };
+    } else {
+      for (const s of stationsOfLevel(net, level)) discoverStation(runs.save, s.id);
+      const room = planControlRooms(net).find((r) => r.level === 5);
+      if (level === 5 && room)
+        ref = { key: 'programme.5.note', params: { stationControl: stationName(room.station) } };
+    }
+    // La de una run anterior ya no vale: se sustituye
+    const id = `programme:${level}`;
+    runs.save.journal = runs.save.journal.filter((e) => e.id !== `lore:${id}`);
+    addRefToJournal(runs.save, id, ref, runs.run.runNumber, 'hint');
+  }
+
+  /** Se ha oído entero: la grabación y lo que se saca de ella, al diario. */
+  function programmeHeard(level: ProgrammeLevel): void {
+    const tape = getLore(`programa-${level}`)!;
+    addToJournal(
+      runs.save,
+      { id: tape.id, title: tape.title, text: withName(tape.text, playerName(net.worldSeed)) },
+      runs.run.runNumber,
+    );
+    programmeReward(level);
+    writeSave(runs.save);
+    hud.toast(t('programme.noted', { title: t(`programme.${level}.title` as TextKey) }), 6);
+    audio.onProp('paper', player.camera.position);
+  }
+
+  /** Una línea tras otra mientras se siga cerca; la tele enseña lo que toca. */
+  function programmeFrame(dt: number): void {
+    const level = (current?.station.level ?? 1) as ProgrammeLevel;
+    const pending = current !== null && !ended && !dying && programmePending(level);
+    const device = pending
+      ? programmeDevice(level, programmes.active ? PROGRAMME.keep : PROGRAMME.start)
+      : null;
+    const lang = getLang();
+    const lines = programmeLines(level, spokenName(lang, playerName(net.worldSeed)), lang);
+    const step = programmes.update(dt, pending ? level : null, device !== null, lines.length);
+    if (step?.kind === 'cut') {
+      pa.stopRadio();
+      hud.silence();
+    } else if (step?.kind === 'done') programmeHeard(level);
+    else if (step?.kind === 'line' && device && current) {
+      const text = lines[step.index]!;
+      const a: Announcement = {
+        kind: 'service',
+        style: current.station.style,
+        lang,
+        parts: [{ lang, text }],
+        key: `programme.${level}`,
+        local: text,
+        translation: '',
+        lie: false,
+      };
+      const medium = t(PROGRAMMES[level].medium === 'tv' ? 'hud.tv' : 'hud.radio');
+      const label = `${medium} · ${t(`programme.${level}.name` as TextKey)}`;
+      const next = lines[step.index + 1];
+      if (next) pa.preload(lang, next);
+      void pa.play(a, runPhase(runs.run.elapsed), device.at, true).then((seconds) => {
+        if (!seconds || programmes.current(level) !== step.index) return;
+        programmes.hold(seconds);
+        hud.announce(text, '', seconds + 0.6, label);
+      });
+    }
+
+    // En la tele, la imagen de la línea en curso (antes de la primera, su rótulo de entrada)
+    const cues = PROGRAMMES[level].cues;
+    if (!tvSim) return;
+    if (!cues || !device || !programmes.active) return tvSim.air(null);
+    const cue = cues[programmes.current(level) ?? 0]!;
+    const show: TvShow =
+      typeof cue === 'number'
+        ? {
+            kind: 'text',
+            lines: tList(`programme.${level}.cards` as ListKey)[cue]!.split('|'),
+          }
+        : cue === 'static'
+          ? { kind: 'static' }
+          : { kind: 'picture', name: cue };
+    tvSim.air({ set: device.set, show });
+  }
+
   /** Descarga la estación actual (si hay) con sus objetos y trenes. */
   function unloadStation(): void {
     switchScreens(true); // las mallas se liberan con su material de siempre
     player.boost = null; // lo comido y lo bebido solo dura en la estación en la que se toma
-    notice = null;
+    notices = [];
+    programmes.interrupt();
     if (powerLights) {
       powerLights.object.removeFromParent();
       powerLights.dispose();
@@ -787,6 +1039,9 @@ async function boot(): Promise<void> {
     radioLoop = null;
     radioSim = null;
     stalker.reset();
+    offering = null;
+    hideout = null;
+    omens = [];
     shadowFigure.reset();
     flares.clear();
     if (!current) return;
@@ -864,10 +1119,7 @@ async function boot(): Promise<void> {
       'hint',
     );
     if (fresh) writeSave(runs.save);
-    notice = {
-      left: 2.5,
-      text: t('toast.powerBeacons'),
-    };
+    notices.push({ left: 2.5, text: t('toast.powerBeacons') });
   }
 
   /** El billete de la run: en él se lee por primera vez cómo se llama quien juega. */
@@ -1209,6 +1461,8 @@ async function boot(): Promise<void> {
       // Lo que se llega a distinguir de ella: menos que la niebla
       sight: clamp(ambientAt(runs.run.elapsed, runs.level).fogDistance * 0.7, 5, 14),
       canSee: seesPoint,
+      hidden: player.hidden && !flashlight.on && hideout ? { front: hideout.front } : null,
+      noisy: programmes.active,
     };
   }
 
@@ -1269,6 +1523,8 @@ async function boot(): Promise<void> {
 
   function die(): void {
     runs.save.stats.caught++;
+    // Si estaba escondido, te saca: la cámara vuelve a donde estás de pie
+    player.leave();
     dying = { t: 0, eye: player.camera.position.y, floor: feetY() };
     faceVictim();
     audio.onShadow('grab');
@@ -1323,11 +1579,20 @@ async function boot(): Promise<void> {
     // Fin de run: de vuelta al banco; el inventario normal y la batería se reinician.
     dying = null;
     needs.bladder = needs.bowel = false;
+    programmes.reset();
+    if (forgetRunHints(runs.save)) writeSave(runs.save);
     summons.reset(new Random(subSeed(runs.run.runSeed, 'summons')));
     disposeCar();
     audio.reset();
     announcer.reset(runs.run.runSeed);
     loadStation(net.startStation, 'start');
+    // Lo que se trae de la run anterior, para que se vaya a mirar
+    const fresh = newPapers(runs.save, runs.run.runNumber - 1);
+    if (fresh > 0)
+      notices.push({
+        left: 9,
+        text: fresh === 1 ? t('board.newOne') : t('board.newMany', { count: fresh }),
+      });
     player.camera.remove(flashlight.light, flashlight.light.target);
     flashlight = new Flashlight(player.camera, subSeed(runs.run.runSeed, 'flashlight'));
     journalPanel.close();
@@ -1501,6 +1766,7 @@ async function boot(): Promise<void> {
     });
     if (!room) return;
     summons.call(station.id, room);
+    offering = leaveInRoom(room);
     const phase = runPhase(runs.run.elapsed);
     const a = composeSummons(
       { style: station.style, phase, name: playerName(net.worldSeed), roomType: room.type },
@@ -1514,6 +1780,29 @@ async function boot(): Promise<void> {
     );
   }
 
+  /**
+   * A quien acude le han dejado algo: en el fondo de la sala, para tener que entrar del todo. Que
+   * merezca la pena el riesgo de lo que viene después.
+   */
+  function leaveInRoom(room: CalledRoom): { remove(): void } | null {
+    if (!current || !interactions) return null;
+    const here = { x: player.position.x, z: player.position.z };
+    const spot = current.geometry.standing
+      .filter((s) => inRoom(room, { x: s.x, y: s.y ?? 0, z: s.z }, 0.3))
+      .sort(
+        (a, b) => Math.hypot(b.x - here.x, b.z - here.z) - Math.hypot(a.x - here.x, a.z - here.z),
+      )[0];
+    if (!spot) return null;
+    const id = `summons:${Math.floor(runs.run.elapsed)}`;
+    const left = interactions.leave(
+      id,
+      new THREE.Vector3(spot.x, spot.y ?? 0, spot.z),
+      subSeed(runs.run.runSeed, id),
+    );
+    interaction.add(left.item);
+    return left;
+  }
+
   /** Has acudido (o te vas) de la sala a la que te llamaban. */
   function answerSummons(dt: number): void {
     if (!current) return;
@@ -1521,6 +1810,8 @@ async function boot(): Promise<void> {
     const at = { x: player.position.x, y: feetY(), z: player.position.z };
     const room = summons.called;
     const event = summons.update(dt, station.id, at);
+    // No se ha acudido a tiempo: ya no hay nada esperando
+    if (room && !summons.called && event !== 'entered') offering?.remove();
     if (event === 'entered' && room) {
       if (stalker.figure) return summons.awaitExit(station.id, room);
       stalker.hunt(shadowFrame(dt, false), geometry.standing, routeThrough(geometry));
@@ -1602,7 +1893,7 @@ async function boot(): Promise<void> {
         // Con F1 abierto, M es «silenciar» (depuración) y no abre el diario.
         if (input.wasPressed('journal') && !debug.visible) {
           inventoryPanel.close();
-          journalPanel.toggleDiary(journalPages(runs.save), diaryMap);
+          journalPanel.toggleDiary(diaryPages(), diaryMap);
         }
         if (input.wasPressed('inventory')) {
           journalPanel.close();
@@ -1636,7 +1927,8 @@ async function boot(): Promise<void> {
           if (input.wasPressed('interact')) {
             const t = interaction.target;
             const locked = t?.state() === 'locked';
-            if (interaction.use() && t) audio.onInteract(t.id, locked);
+            if (player.hidden) player.stand();
+            else if (interaction.use() && t) audio.onInteract(t.id, locked);
           }
         }
       }
@@ -1649,10 +1941,8 @@ async function boot(): Promise<void> {
       }
       interaction.update(dt, player.camera, player.collider);
       props?.update(dt);
-      if (notice && (notice.left -= dt) <= 0) {
-        hud.toast(notice.text, 5);
-        notice = null;
-      }
+      for (const n of notices) if ((n.left -= dt) <= 0) hud.toast(n.text, 5);
+      notices = notices.filter((n) => n.left > 0);
       if (trip) {
         advanceTrip(dt);
         carShow?.update(dt); // (null si el viaje acaba de terminar)
@@ -1666,12 +1956,16 @@ async function boot(): Promise<void> {
         }
         driftDoors(dt);
         answerSummons(dt);
+        programmeFrame(dt);
         tvFrame(dt);
         radioFrame(dt);
         exhibitView?.update();
         const busy = journalPanel.isOpen || inventoryPanel.isOpen || minigamePanel.isOpen;
         const event = stalker.update(shadowFrame(dt, busy), current.geometry.standing);
-        if (event === 'sighted' && stalker.figure) {
+        for (const o of omens) if ((o.left -= dt) <= 0) audio.onProp(o.sound, o.at);
+        omens = omens.filter((o) => o.left > 0);
+        if (event === 'omen') omen();
+        else if (event === 'sighted' && stalker.figure) {
           // Encontrártela: cuanto más cerca, más golpe y un estallido de estática
           const closeness = closenessOf(
             Math.hypot(
@@ -1690,7 +1984,9 @@ async function boot(): Promise<void> {
     // El objeto se suelta al cerrar el panel, se cierre como se cierre
     if (examine.active && !journalPanel.isExamining) examine.close();
     psx.overlay = examine.active ? examine : null;
-    const target = minigamePanel.isOpen || journalPanel.isExamining ? null : interaction.target;
+    hud.setHiding(player.hidden && hideout ? hideout.kind : null);
+    const target =
+      minigamePanel.isOpen || journalPanel.isExamining || player.hidden ? null : interaction.target;
     hud.setTarget(target ? { text: target.prompt(), locked: target.state() === 'locked' } : null);
     hud.setStatus(statusText(), statusKey());
     hud.update(dt);
@@ -1723,6 +2019,7 @@ async function boot(): Promise<void> {
       ended ||
       wake !== null ||
       closing !== null ||
+      programmes.active || // no se habla encima de un programa
       pa.busy ||
       now < paUntil;
     // Sin llamadas en la Calma: todavía no hay nadie que acuda
@@ -2164,6 +2461,8 @@ async function boot(): Promise<void> {
       summons,
       tvs: () => tvSim,
       radio: () => radioSim,
+      programmes,
+      programmeStation: (level: ProgrammeLevel) => programmeStation(net, level),
       summonShadow: () =>
         current ? stalker.summon(shadowFrame(0, false), current.geometry.standing) : false,
       psxUniforms,

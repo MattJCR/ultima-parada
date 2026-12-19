@@ -17,6 +17,7 @@ import { lore } from './lore';
 import { minigame } from './minigame';
 import { names } from './names';
 import { press } from './press';
+import { programmes } from './programmes';
 import { props } from './props';
 import { radio } from './radio';
 import { rooms } from './rooms';
@@ -37,6 +38,7 @@ export const en: Catalog = {
   ...minigame,
   ...names,
   ...press,
+  ...programmes,
   ...props,
   ...radio,
   ...rooms,

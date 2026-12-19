@@ -43,6 +43,18 @@ Los `id` `revisor-*` se conservan (el diario guardado los usa); el hilo es el de
 
 **El final del juego** (la escalera) es lo mismo que le pasó a Marta, visto desde quien sí se vuelve.
 
+### Los programas largos (radio y tele)
+
+Uno por nivel, en una estación fija. No añaden hechos que cambien lo de arriba: lo cuentan desde otro lado y cada uno deja algo útil para jugar.
+
+| Nivel | Programa | Quién habla | Qué deja ver |
+| --- | --- | --- | --- |
+| −1 | Radio «Objetos recogidos» | la emisora | la lista de lo olvidado acaba con el billete del jugador |
+| −2 | Tele «Un siglo bajo la ciudad» | el periódico de los Belmonte | la versión oficial, con sus costuras |
+| −3 | Radio, la cinta de Rosa Cifuentes | la periodista | cómo se sobrevive: el cuadro, la taquilla a oscuras, no correr |
+| −4 | Tele, formación del turno de noche | la compañía, y algo que se cuela | que la empresa lo sabe |
+| −5 | Radio, Ortega lee la lista | Ortega | los nombres, y el del jugador |
+
 ## 5. Conexiones sutiles
 
 Ningún texto señala a otro ni explica la relación. Se unen por cosas:
@@ -71,6 +83,10 @@ Se toma la forma del relato, nunca nombres ni hechos de personas reales. Periód
 | Tirso de Molina (Madrid) | huesos que aparecen al excavar y se tapan con azulejo para no parar la obra |
 | Chamberí (Madrid, cerrada en 1966) | la estación a oscuras que se ve desde el tren |
 | Leyendas del metro de México | el que se duerme y despierta solo; el personal que ve a alguien y nadie lo apunta |
+| Emisiones de objetos perdidos y estaciones de números | la voz monótona que enumera y de pronto dice algo tuyo |
+| Documentales de empresa de aniversario | la historia oficial, contada con orgullo, que se contradice sola |
+| Cintas de periodistas apartados | la grabación hecha deprisa para quien venga detrás |
+| Intrusiones en emisiones (Max Headroom, 1987) | la cinta de formación que se rompe y te habla a ti |
 
 ## 8. Cómo se escribe
 

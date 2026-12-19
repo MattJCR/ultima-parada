@@ -1,6 +1,6 @@
 import { clamp, lerp } from '../core/math';
 import type { Random } from '../core/prng';
-import { SHADOW, SUMMONS } from '../core/tension';
+import { HIDE, SHADOW, SUMMONS } from '../core/tension';
 
 /**
  * La Sombra: una figura negra sin rostro que aparece y desaparece. Solo reglas (sin Three.js ni
@@ -14,6 +14,8 @@ import { SHADOW, SUMMONS } from '../core/tension';
  * - Quieta mientras la miras; cuando no, se acerca (siempre por donde no ves).
  * - Se le escapa dejando de mirarla y alejándose; si la dejas llegar a tu lado, te coge.
  * - Quedarse esperando en el andén la atrae: perder un tren tiene un precio.
+ * - Antes de salir se anuncia (el presagio): hay tiempo de irse o de esconderse.
+ * - Escondido y a oscuras, si no te ha visto meterte, se va. Correr y los portazos la traen antes.
  */
 
 export interface Point {
@@ -44,10 +46,17 @@ export interface ShadowFrame {
   sight: number;
   /** ¿Hay línea de visión desde los ojos del jugador hasta una figura en ese punto? */
   canSee(at: Point): boolean;
+  /** Metido en un escondite con la linterna apagada; `front`: dónde se planta quien se asome. */
+  hidden?: { front: Point } | null;
+  /** Hay algo sonando a su lado. */
+  noisy?: boolean;
 }
 
-/** Lo que acaba de pasar: para el sonido. `sighted`: la encuentras (por primera vez o movida). */
-export type ShadowEvent = 'sighted' | 'vanished' | 'caught' | null;
+/**
+ * Lo que acaba de pasar: para el sonido. `omen`: va a salir (ver `omenAt`). `sighted`: la
+ * encuentras (por primera vez o movida).
+ */
+export type ShadowEvent = 'omen' | 'sighted' | 'vanished' | 'caught' | null;
 
 /** Medio ángulo (rad) en el que se considera que la está mirando. */
 export const STARE_CONE = (35 * Math.PI) / 180;
@@ -94,6 +103,8 @@ export class ShadowStalker {
   private unfound = false;
   /** Segundos de persecución que quedan (ver `hunt`); 0 = no persigue. */
   private chase = 0;
+  private omen: { at: Point; left: number } | null = null;
+  private hiding: { found: boolean; time: number; visited: boolean } | null = null;
   private route: Route = () => null;
   private path: Point[] = [];
   private reroute = 0;
@@ -111,6 +122,8 @@ export class ShadowStalker {
     this.done = false;
     this.grab = 0;
     this.chase = 0;
+    this.omen = null;
+    this.hiding = null;
     this.age = 0;
     this.waited = 0;
     this.rest = SHADOW.arrivalGrace + this.rng.range(...SHADOW.rest) * 0.5;
@@ -126,6 +139,16 @@ export class ShadowStalker {
     return clamp(this.stress + 0.25 + near * 0.2, 0, 1);
   }
 
+  /** Dónde va a salir, mientras dura el presagio. */
+  get omenAt(): Point | null {
+    return this.omen?.at ?? null;
+  }
+
+  /** Un ruido del jugador: la trae antes (pero no se va acumulando para luego). */
+  hear(kind: keyof typeof SHADOW.noise): void {
+    if (!this.figure && !this.omen) this.rest = Math.max(0, this.rest - SHADOW.noise[kind]);
+  }
+
   private distance(player: Point): number {
     return this.figure ? Math.hypot(this.figure.x - player.x, this.figure.z - player.z) : Infinity;
   }
@@ -137,7 +160,23 @@ export class ShadowStalker {
     return d < 0.01 || (dx * f.forward.x + dz * f.forward.z) / d >= CONE_COS;
   }
 
-  /** Coloca la figura en un punto de `spots` entre `min` y `max` m. `false` si no hay ninguno. */
+  /** Un punto de `spots` entre `min` y `max` m donde pueda estar, o `null`. */
+  private pick(
+    f: ShadowFrame,
+    spots: readonly Point[],
+    min: number,
+    max: number,
+    unseen: boolean,
+  ): Point | null {
+    const fits = spots.filter((s) => {
+      const d = Math.hypot(s.x - f.player.x, s.z - f.player.z);
+      if (rise(s, f.player) > OTHER_FLOOR) return false;
+      return d >= min && d <= max && !(unseen && this.inView(f, s)) && f.canSee(s);
+    });
+    return fits.length === 0 ? null : { ...this.rng.pick(fits) };
+  }
+
+  /** Coloca la figura en uno de esos puntos. `false` si no hay ninguno. */
   private place(
     f: ShadowFrame,
     spots: readonly Point[],
@@ -145,14 +184,9 @@ export class ShadowStalker {
     max: number,
     unseen: boolean,
   ): boolean {
-    const fits = spots.filter((s) => {
-      const d = Math.hypot(s.x - f.player.x, s.z - f.player.z);
-      if (rise(s, f.player) > OTHER_FLOOR) return false;
-      return d >= min && d <= max && !(unseen && this.inView(f, s)) && f.canSee(s);
-    });
-    if (fits.length === 0) return false;
-    this.figure = { ...this.rng.pick(fits) };
-    return true;
+    const at = this.pick(f, spots, min, max, unseen);
+    if (at) this.figure = at;
+    return at !== null;
   }
 
   /** La hace aparecer ya (depuración y pruebas), delante del jugador si se puede. */
@@ -239,6 +273,7 @@ export class ShadowStalker {
   }
 
   private arrive(f: ShadowFrame): void {
+    this.omen = null;
     this.watched = 0;
     this.away = 0;
     this.grab = 0;
@@ -253,6 +288,7 @@ export class ShadowStalker {
 
   private vanish(f: ShadowFrame, soon = false): ShadowEvent {
     this.figure = null;
+    this.omen = null;
     this.chase = 0;
     this.grab = 0;
     this.seen = false;
@@ -283,26 +319,100 @@ export class ShadowStalker {
     );
   }
 
+  /** Sin nadie todavía: corre el tiempo, avisa y, al acabar el aviso, sale. */
+  private wait(f: ShadowFrame, spots: readonly Point[]): ShadowEvent {
+    const { dt } = f;
+    // A lo lejos, donde se la pueda descubrir
+    const min = Math.min(6, f.sight * 0.5);
+    if (this.omen) {
+      this.omen.left -= dt;
+      if (this.omen.left > 0) return null;
+      // Donde sonaba, si aún puede ser; si el jugador se ha movido mucho, donde toque
+      const there = this.pick(f, [this.omen.at], min * 0.5, f.sight, false);
+      this.omen = null;
+      if (there) this.figure = there;
+      if (there || this.place(f, spots, min, f.sight, this.rng.chance(0.5))) this.arrive(f);
+      else this.rest = 2;
+      return null;
+    }
+    const hurry = this.waited > SHADOW.waitDelay ? SHADOW.waitRate : 1;
+    this.rest -= dt * hurry * (f.noisy ? SHADOW.noisyRate : 1);
+    // Por mucho que se espere, la tregua de llegada se respeta
+    if (this.rest > 0 || this.age < SHADOW.arrivalGrace) return null;
+    // Unas veces delante y otras a la espalda
+    const behind = this.rng.chance(0.5);
+    const at = this.pick(f, spots, min, f.sight, behind);
+    if (!at) {
+      this.rest = 2;
+      return null;
+    }
+    if (!SHADOW.omen.enabled) {
+      this.figure = at;
+      this.arrive(f);
+      return null;
+    }
+    this.omen = { at, left: this.rng.range(...SHADOW.omen.seconds) };
+    return 'omen';
+  }
+
+  /** Sigue el escondite; `true` si ahí dentro está a salvo. */
+  private hide(f: ShadowFrame): boolean {
+    if (!f.hidden) {
+      this.hiding = null;
+      return false;
+    }
+    if (this.hiding) this.hiding.time += f.dt;
+    else {
+      const found =
+        this.figure !== null &&
+        this.distance(f.player) < HIDE.sawYou &&
+        rise(this.figure, f.player) < 1.5;
+      const far = this.distance(f.player) > HIDE.visitWithin;
+      this.hiding = { found, time: 0, visited: far };
+    }
+    return !this.hiding.found;
+  }
+
+  /** Estás escondido y anda por ahí: se asoma, mira y se va. */
+  private lurk(f: ShadowFrame): ShadowEvent {
+    const hiding = this.hiding!;
+    this.grab = 0;
+    this.stress = Math.max(0, this.stress - SHADOW.recover * f.dt);
+    if (hiding.time >= HIDE.lose) {
+      const event = this.vanish(f);
+      this.rest = Math.max(this.rest, HIDE.calm);
+      return event;
+    }
+    let event: ShadowEvent = null;
+    if (!hiding.visited && hiding.time >= HIDE.visit) {
+      hiding.visited = true;
+      this.figure = { ...f.hidden!.front };
+      event = 'sighted';
+    }
+    // Desde dentro solo se la ve cuando está en la puerta
+    this.seen = hiding.visited && this.distance(f.player) < 4 && this.inView(f, this.figure!);
+    return event;
+  }
+
   update(f: ShadowFrame, spots: readonly Point[]): ShadowEvent {
     if (this.done) return null;
     const { dt } = f;
     this.age += dt;
     this.waited = f.waiting ? this.waited + dt : 0;
+    const safe = this.hide(f);
 
     if (!this.figure) {
       this.seen = false;
       this.stress = Math.max(0, this.stress - SHADOW.recover * dt);
-      if (!f.active) return null;
-      this.rest -= dt * (this.waited > SHADOW.waitDelay ? SHADOW.waitRate : 1);
-      // Por mucho que se espere, la tregua de llegada se respeta
-      if (this.rest > 0 || this.age < SHADOW.arrivalGrace) return null;
-      // A lo lejos, donde se la pueda descubrir: unas veces delante y otras a la espalda
-      const min = Math.min(6, f.sight * 0.5);
-      const behind = this.rng.chance(0.5);
-      if (this.place(f, spots, min, f.sight, behind)) this.arrive(f);
-      else this.rest = 2;
-      return null;
+      if (safe || !f.active) {
+        this.omen = null;
+        if (safe) this.rest = Math.max(this.rest, HIDE.calm);
+        return null;
+      }
+      return this.wait(f, spots);
     }
+
+    if (safe) return this.lurk(f);
 
     let distance = this.distance(f.player);
     const hunting = this.chase !== 0;

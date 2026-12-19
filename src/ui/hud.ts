@@ -32,6 +32,20 @@ const CSS = /* css */ `
   }
   #hud-pa small { display: block; margin-top: var(--px); font-size: inherit; color: #9a9578; }
   #hud-pa .tag { display: block; margin-bottom: var(--px); color: #7d7656; }
+  #hud-hide { position: fixed; inset: 0; pointer-events: none; }
+  /* La rejilla de la puerta: tres rendijas a la altura de los ojos */
+  #hud-hide.locker {
+    background:
+      linear-gradient(#000 0 36%, transparent 36% 41%, #000 41% 47%, transparent 47% 52%,
+        #000 52% 58%, transparent 58% 63%, #000 63%),
+      transparent;
+  }
+  /* La hoja entornada */
+  #hud-hide.stall { background: linear-gradient(90deg, #000 0 38%, transparent 40% 60%, #000 62%); }
+  /* El somier encima y el suelo pegado a la cara */
+  #hud-hide.bed, #hud-hide.bunk {
+    background: linear-gradient(#000 0 32%, transparent 46% 80%, #000 96%);
+  }
 `;
 
 /** Segundos que se ve la línea de estado desde que cambia algo. */
@@ -43,6 +57,7 @@ export class Hud {
   private readonly toastEl = this.make('hud-toast');
   private readonly status = this.make('hud-status');
   private readonly pa = this.make('hud-pa');
+  private readonly hideEl = document.createElement('div');
   private toastLeft = 0;
   private paLeft = 0;
   private statusLeft = 0;
@@ -52,6 +67,10 @@ export class Hud {
     const style = document.createElement('style');
     style.textContent = CSS;
     document.head.append(style);
+    this.hideEl.id = 'hud-hide';
+    this.hideEl.style.display = 'none';
+    // Debajo de los textos, encima de la imagen
+    document.body.insertBefore(this.hideEl, this.crosshair);
     this.toastEl.style.opacity = '0';
   }
 
@@ -76,6 +95,13 @@ export class Hud {
     this.toastEl.textContent = text;
     this.toastEl.style.opacity = '1';
     this.toastLeft = seconds;
+  }
+
+  /** Lo que se ve desde dentro de un escondite; `null` al salir. */
+  setHiding(kind: string | null): void {
+    const name = kind ?? '';
+    if (this.hideEl.className !== name) this.hideEl.className = name;
+    this.hideEl.style.display = kind ? '' : 'none';
   }
 
   /** Subtítulo de la megafonía (o de la radio): lo que se dice y, debajo, su traducción. */

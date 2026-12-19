@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Random } from '../src/core/prng';
-import { SHADOW, SUMMONS } from '../src/core/tension';
+import { HIDE, SHADOW, SUMMONS } from '../src/core/tension';
 import { generateWorld } from '../src/gen/world';
+import { canReach, hidePose, standingNear } from '../src/systems/hiding';
 import { ShadowStalker, type Point, type Route, type ShadowFrame } from '../src/systems/shadow';
 import { computeStationGeometry } from '../src/world/stationGeometry';
 
@@ -284,5 +285,161 @@ describe('la persecución (has acudido a la llamada)', () => {
     expect(caught).toBe(false);
     expect(s.figure).toBeNull();
     expect(s.hunting).toBe(false);
+  });
+});
+
+describe('el presagio', () => {
+  /** Avanza hasta que ocurre `event`; devuelve los segundos que han pasado. */
+  const until = (s: ShadowStalker, event: string, over: Partial<ShadowFrame> = {}): number =>
+    run(
+      s,
+      600,
+      () => over,
+      (e) => e === event,
+    );
+
+  it('avisa antes de salir, y sale donde sonaba', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const s = new ShadowStalker(new Random(seed));
+      expect(until(s, 'omen')).toBeLessThan(600);
+      expect(s.figure).toBeNull();
+      const at = { ...s.omenAt! };
+      let waited = 0;
+      while (!s.figure && waited < 30) {
+        s.update(frame(), SPOTS);
+        waited += DT;
+      }
+      expect(waited).toBeGreaterThanOrEqual(SHADOW.omen.seconds[0] - DT);
+      expect(waited).toBeLessThanOrEqual(SHADOW.omen.seconds[1] + DT);
+      expect(s.figure).toEqual(at);
+      expect(s.omenAt).toBeNull();
+    }
+  });
+
+  it('correr la trae antes; andar, no', () => {
+    const arrival = (kind: 'walk' | 'run'): number => {
+      const s = new ShadowStalker(new Random(3));
+      let t = 0;
+      for (; t < 600; t += DT) {
+        if (Math.floor(t / 0.4) !== Math.floor((t - DT) / 0.4)) s.hear(kind);
+        if (s.update(frame(), SPOTS) === 'omen') break;
+      }
+      return t;
+    };
+    expect(arrival('run')).toBeLessThan(arrival('walk'));
+    expect(arrival('run')).toBeGreaterThanOrEqual(SHADOW.arrivalGrace - DT);
+  });
+
+  const hidden = { front: { x: 0, z: 1.5 } };
+
+  it('escondido a oscuras no llega a salir', () => {
+    const s = new ShadowStalker(new Random(5));
+    expect(until(s, 'omen')).toBeLessThan(600);
+    for (let t = 0; t < 120; t += DT) expect(s.update(frame({ hidden }), SPOTS)).toBeNull();
+    expect(s.figure).toBeNull();
+    expect(s.omenAt).toBeNull();
+    // Al salir hay un respiro
+    expect(until(s, 'omen')).toBeGreaterThanOrEqual(HIDE.calm - DT);
+  });
+
+  it('si ya andaba por ahí, se asoma a la puerta y se va sin cogerte', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const s = summoned(seed);
+      const far = Math.hypot(s.figure!.x, s.figure!.z);
+      if (far < HIDE.sawYou || far > HIDE.visitWithin) continue;
+      let asomada = false;
+      let gone = 0;
+      for (let t = 0; t < 30 && s.figure; t += DT) {
+        const event = s.update(frame({ hidden }), SPOTS);
+        expect(event).not.toBe('caught');
+        if (event === 'sighted') asomada = true;
+        gone = t;
+      }
+      expect(s.figure).toBeNull();
+      expect(asomada).toBe(true);
+      expect(gone).toBeLessThanOrEqual(HIDE.lose + DT);
+      expect(s.stress).toBeLessThan(0.2);
+    }
+  });
+
+  it('si te ve meterte, el escondite no sirve', () => {
+    const s = summoned(1);
+    s.figure = { x: 0, z: -(HIDE.sawYou - 1.8) };
+    expect(
+      run(
+        s,
+        30,
+        () => ({ hidden, forward: { x: 0, z: 1 } }),
+        (e) => e === 'caught',
+      ),
+    ).toBeLessThan(30);
+  });
+});
+
+describe('los escondites', () => {
+  it('se mira desde dentro hacia fuera y quien se asoma queda delante', () => {
+    for (const kind of ['locker', 'stall', 'bed', 'bunk'] as const)
+      for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        const pose = hidePose({ x: 3, y: -3.2, z: 7, yaw, kind });
+        const out = { x: pose.front.x - pose.eyes.x, z: pose.front.z - pose.eyes.z };
+        // Hacia donde mira el jugador con ese yaw: (-sin, -cos)
+        const dot = -Math.sin(pose.yaw) * out.x - Math.cos(pose.yaw) * out.z;
+        expect(dot).toBeGreaterThan(0.9);
+        expect(pose.eyes.y).toBeGreaterThan(-3.2);
+        expect(pose.front.y).toBe(-3.2);
+      }
+  });
+
+  it('quien se asoma pisa un sitio libre de su planta si lo hay cerca, sin echarse encima', () => {
+    const front = { x: 0, y: 0, z: 0 };
+    const eyes = { x: -1.6, y: 1.5, z: 0 };
+    const spots = [
+      { x: 1, z: 0 },
+      { x: 0.2, y: 3.2, z: 0 },
+    ];
+    expect(standingNear(front, spots, eyes)).toEqual({ x: 1, y: 0, z: 0 });
+    expect(standingNear(front, [{ x: 9, z: 9 }], eyes)).toEqual(front);
+    expect(standingNear(front, [{ x: -0.5, z: 0 }], eyes)).toEqual(front);
+  });
+
+  it('solo se ofrece a quien está delante, no al otro lado del muro', () => {
+    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const spot = { x: 3, y: 0, z: 7, yaw, kind: 'locker' as const };
+      const at = (out: number, aside = 0) => ({
+        x: 3 + Math.sin(yaw) * out + Math.cos(yaw) * aside,
+        y: 0,
+        z: 7 + Math.cos(yaw) * out - Math.sin(yaw) * aside,
+      });
+      expect(canReach(spot, at(1.2))).toBe(true);
+      expect(canReach(spot, at(1, 1))).toBe(true);
+      expect(canReach(spot, at(-0.8))).toBe(false);
+      expect(canReach(spot, at(1, 2.5))).toBe(false);
+      expect(canReach(spot, { ...at(1.2), y: 3.2 })).toBe(false);
+    }
+  });
+
+  it('el ruido no se guarda para después', () => {
+    const s = new ShadowStalker(new Random(11));
+    for (let i = 0; i < 500; i++) s.hear('run');
+    // Aun así respeta la tregua de llegada y avisa antes de salir
+    expect(
+      run(
+        s,
+        600,
+        () => ({}),
+        (e) => e === 'omen',
+      ),
+    ).toBeGreaterThanOrEqual(SHADOW.arrivalGrace - DT);
+  });
+
+  it('hay dónde meterse en casi todas las estaciones', () => {
+    let total = 0;
+    let without = 0;
+    for (let seed = 1; seed <= 10; seed++)
+      for (const station of generateWorld(seed).network.stations) {
+        total++;
+        if (computeStationGeometry(station).hideSpots.length === 0) without++;
+      }
+    expect(without / total).toBeLessThan(0.02);
   });
 });
