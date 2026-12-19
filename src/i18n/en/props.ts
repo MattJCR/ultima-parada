@@ -14,7 +14,7 @@ export const props = {
   'prop.prompt.comer_el_bocadillo': 'Eat the sandwich',
   'prop.prompt.golpear_la_caja': 'Knock on the crate',
   'prop.prompt.leer_el_libro_de_registro': 'Read the logbook',
-  'prop.prompt.mirar_los_periodicos': 'Look at the newspapers',
+  'prop.prompt.mirar_los_periodicos': 'Read the newspaper',
   'prop.prompt.mirar_la_bascula': 'Look at the scale',
   'prop.prompt.mirar_los_tarros': 'Look at the jars',
   'prop.prompt.mirar_las_tazas': 'Look at the cups',
@@ -45,7 +45,7 @@ export const props = {
   'prop.prompt.mirar_las_mascaras': 'Look at the masks',
   'prop.prompt.mirar_el_carro': 'Look at the cart',
   'prop.prompt.registrar_los_abrigos': 'Search the coats',
-  'prop.prompt.hojear_una_revista': 'Leaf through a magazine',
+  'prop.prompt.hojear_una_revista': 'Read a newspaper cutting',
   'prop.label.la_taquilla': 'the locker',
   'prop.label.el_cajon': 'the drawer',
   'prop.label.el_armario': 'the cabinet',
@@ -55,14 +55,6 @@ export const props = {
   'prop.label.el_botiquin': 'the first-aid box',
   'prop.label.la_caja': 'the box',
   // Effects and messages when using furniture (systems/propInteractions.ts)
-  'look.counter_ledger': [
-    'The last entry breaks off mid-word',
-    'Columns of lost objects. No one came for any of them',
-  ],
-  'look.counter_papers': [
-    'Newspapers from different dates, all with the same front page',
-    "The headline is about a train that didn't arrive",
-  ],
   'look.counter_scale': ['The needle reads eleven kilos. The pan is empty'],
   'look.counter_jars': ['Sweets stuck together', 'Buttons, old coins and a tooth'],
   'look.counter_cups': ['The coffee dried up long ago. One cup is still lukewarm'],
@@ -96,24 +88,12 @@ export const props = {
     'In one pocket there is a used ticket',
     'The coat still holds some warmth',
   ],
-  'rummage.magazine_rack': [
-    'A crossword magazine, every puzzle solved with the same word',
-    'An ad for a trip that no longer exists',
-    'The pages are stuck together with damp',
-  ],
   'rummage.table': ['Crumbs, rings from glasses and a half-finished game of solitaire'],
   'rummage.table_chairs': [
     'Someone left their meal half eaten',
     'One chair is pushed back, as if someone had just got up',
   ],
   'look.nothing': 'Nothing useful',
-  'notice.list': [
-    '"Last service: 00:12. No complaints accepted."',
-    '"Please do not sleep on the platforms."',
-    '"Night shift: check the doors. ALL the doors."',
-    '"Abandoned objects will be removed. Persons, too."',
-    '"If you hear your name over the PA, do not go."',
-  ],
   'poster.list': [
     '"Get home sooner. Ride the metro."',
     '"Now closer to you: a new line."',

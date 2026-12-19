@@ -31,36 +31,6 @@ const gb: Partial<Catalog> = {
   'status.energized': 'energised',
   'journal.control.stations.text':
     "It's at {station}. The panel wants the stations of a line in order. The order is learnt by travelling: the journal map draws it as you go.",
-  'lore.l1-o2.text':
-    'Inside, a stale loaf and a pencil list: "milk, eggs, call mum". Everything crossed out is crossed out twice.',
-  'lore.l1-o3.title': 'Dead mobile',
-  'lore.l2-n3.text':
-    'Someone has drawn the lines in blue biro and written in the margin: "Line 2 doesn\'t leave from here, it arrives." Underlined twice. In another margin: "Count the transfers. They are always the same."',
-  'lore.l2-o3.title': 'Mobile with a cracked screen',
-  'lore.l3-n1.text':
-    'Damp in tunnels 3 and 4. Drainage pump at its limit. The water coming out is not the same colour as the water going in. It is advised not to drink it and not to look at it for long.',
-  'lore.l3-n4.title': 'Note taped to a torch',
-  'lore.l3-o2.title': 'Soaked rucksack',
-  'lore.l3-o2.text':
-    'It weighs as if it held something alive. Inside there is a sandwich, a hat and a torch with no batteries. Everything smells of stagnant water. The torch has a name engraved on it: {name}.',
-  'lore.l3-o3.title': 'Dead mobile',
-  'lore.l3-o3.text':
-    "A half-written message: \"mum, don't be scared, I'm on a train that doesn't stop at any\" — and it cuts off. The recording indicator is still on.",
-  'lore.l4-n4.text':
-    'THE LAST TRAIN IS NOT THE LAST. Underneath, in another colour: "Neither is the first". Underneath that, an arrow pointing down.',
-  'lore.l4-o3.title': 'Dead mobile',
-  'lore.l5-n3.text':
-    'Dear passenger: thank you for your patience. We have recognised your file. Your journey has been long. Please do not leave the train until we tell you. The exit is the usual one.',
-  'lore.l5-n5.text':
-    "If you find the exit, don't look back. If you don't find it, look back: someone has been following you for a while with a torch and wants you to give back their cap.",
-  'lore.l5-n6.text':
-    'Relief: no one. Relief: no one. Relief: you. When you finish reading this page the shift begins. Everything you have learnt up to here is good for the exit and for the opposite.',
-  'lore.l5-o3.title': 'Dead mobile',
-  'lore.t3-o1.title': 'Mobile with the camera open',
-  'lore.bench-n3.text':
-    "This is my handwriting. I don't remember writing the other two, but it is my handwriting. If you recognise it as yours, don't keep reading and go down now, before",
-  'lore.ex1-foto.text':
-    'The empty platform, at the hour of the last train. On the back, in biro: "When I took it there was no one". You have to look at it for a long time to understand why he says so.',
   'minigame.switches.help': 'Light all nine: each key flips its neighbours',
   'name.Centro Cívico': 'Civic Centre',
   'rummage.toolbench': [
@@ -76,4 +46,39 @@ const gb: Partial<Catalog> = {
   'inventory.flashlight': 'Torch',
 };
 
-export const enGb: Catalog = { ...en, ...gb } as Catalog;
+/** Lo que cambia en las notas y documentos, palabra por palabra (son demasiados para copiarlos). */
+const SPELLING: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bgray\b/g, 'grey'],
+  [/\bGray\b/g, 'Grey'],
+  [/\bcolor(s?)\b/g, 'colour$1'],
+  [/\bneighbor(s?|hood)\b/g, 'neighbour$1'],
+  [/\btravel(ed|ing|er|ers)\b/g, 'travell$1'],
+  [/\bTraveler\b/g, 'Traveller'],
+  [/\brecogniz(e|ed)\b/g, 'recognis$1'],
+  [/\bwoolen\b/g, 'woollen'],
+  [/\bmustache\b/g, 'moustache'],
+  [/\bhonor(ed|s?)\b/g, 'honour$1'],
+  [/\bfavor(s?)\b/g, 'favour$1'],
+  [/\blearned\b/g, 'learnt'],
+  [/\bdreamed\b/g, 'dreamt'],
+  [/\bmom\b/g, 'mum'],
+  [/\bMom\b/g, 'Mum'],
+  [/\bflashlight\b/g, 'torch'],
+  [/\bbackpack\b/g, 'rucksack'],
+  [/\bapartment\b/g, 'flat'],
+  [/\bthe truck\b/g, 'the lorry'],
+  [/\bphone charger\b/g, 'mobile charger'],
+  [/\b([Dd])ead phone\b/g, '$1ead mobile'],
+  [/\bPhone\b/g, 'Mobile'],
+];
+
+const british = (text: string): string =>
+  SPELLING.reduce((out, [from, to]) => out.replace(from, to), text);
+
+const documents = Object.fromEntries(
+  Object.entries(en)
+    .filter(([key]) => key.startsWith('lore.'))
+    .map(([key, text]) => [key, british(text as string)]),
+) as Partial<Catalog>;
+
+export const enGb: Catalog = { ...en, ...documents, ...gb } as Catalog;

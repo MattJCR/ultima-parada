@@ -1,5 +1,5 @@
 import type { JournalEntry, SaveData } from '../gen/types';
-import { getLore, type LoreEntry } from '../gen/lore';
+import { getLore, type DocGroup, type DocStyle, type LoreEntry } from '../gen/lore';
 import { playerName, withName } from '../gen/player';
 import { hasKey, resolve, type MsgRef } from '../i18n';
 
@@ -55,6 +55,12 @@ export interface JournalPage {
   title: string;
   body: string;
   run: number;
+  /** Sobre qué papel se lee. */
+  style: DocStyle;
+  /** En qué apartado del diario queda. */
+  group: DocGroup;
+  /** Orden dentro del apartado (los capítulos de un hilo van por nivel). */
+  order: number;
 }
 
 /** Título y texto de una entrada en el idioma vigente (o el que se guardó, si no hay otro). */
@@ -70,5 +76,16 @@ function pageOf(save: SaveData, e: JournalEntry): { title: string; body: string 
 
 /** Páginas del diario en el orden en que se descubrieron. */
 export function journalPages(save: SaveData): JournalPage[] {
-  return save.journal.map((e: JournalEntry) => ({ ...pageOf(save, e), run: e.runDiscovered }));
+  return save.journal.map((e: JournalEntry, i) => {
+    const lore = e.id.startsWith('lore:') ? getLore(e.id.slice(5)) : undefined;
+    const thread = lore && ['marta', 'ortega', 'revisor'].includes(lore.group);
+    return {
+      ...pageOf(save, e),
+      run: e.runDiscovered,
+      style: lore?.style ?? (e.kind === 'note' ? 'thing' : 'note'),
+      group: lore?.group ?? (e.kind === 'note' ? 'things' : 'hints'),
+      // La hoja del banco va delante de los cinco capítulos de Marta
+      order: thread ? (lore.id.startsWith('bench') ? 0 : lore.level) : i,
+    };
+  });
 }

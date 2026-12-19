@@ -36,7 +36,8 @@ describe('catálogo de notas', () => {
       expect(e.title.length).toBeGreaterThan(2);
       expect(e.title.length).toBeLessThanOrEqual(44);
       expect(e.text.length).toBeGreaterThan(40);
-      expect(e.text.length).toBeLessThanOrEqual(420);
+      // Los periódicos y libros son largos; el lector los pagina
+      expect(e.text.length).toBeLessThanOrEqual(1600);
       expect(e.kind === 'object').toBe(e.shape !== undefined);
     }
     for (let level = 1; level <= 5; level++) {
@@ -147,7 +148,7 @@ describe('diario', () => {
     expect(addToJournal(save, lore, 3)).toBe(true);
     expect(addToJournal(save, lore, 4)).toBe(false);
     expect(save.journal).toHaveLength(1);
-    expect(journalPages(save)).toEqual([{ title: lore.title, body: lore.text, run: 3 }]);
+    expect(journalPages(save)).toMatchObject([{ title: lore.title, body: lore.text, run: 3 }]);
   });
 
   it('el diario sobrevive a un guardado y recarga', () => {

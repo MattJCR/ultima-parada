@@ -1,6 +1,6 @@
 # Enganche y narrativa: encargo, objetivo y plan
 
-Documento de trabajo para **retomar el encargo en otra sesión sin perder contexto**. Lo pidió el diseñador el 2026-12-18. Estado: **⬜ nada de esto está hecho**; es el análisis, lo que se espera conseguir y cómo atacarlo. El resumen en una línea vive en [ESTADO.md](ESTADO.md) («Enganche y narrativa»); el detalle, aquí. Si algo de aquí choca con el GDD, **manda el GDD y se pregunta**.
+Documento de trabajo para **retomar el encargo en otra sesión sin perder contexto**. Lo pidió el diseñador el 2026-12-18. Estado: **🟡 A, B y C hechas el 2026-12-19, sin jugar en tiempo real; D, empezada en los documentos; E–H, pendientes**. Los apartados §3, §5 y el «Hoy» de cada ficha describen cómo estaba antes. El resumen en una línea vive en [ESTADO.md](ESTADO.md) («Enganche y narrativa»); el detalle, aquí. Si algo de aquí choca con el GDD, **manda el GDD y se pregunta**.
 
 > Cómo usarlo: leer §1–§3 (qué y por qué), elegir una tarea de §6 siguiendo el orden de §8, hacer su «Antes de empezar» (§9), y al terminar actualizar ESTADO.md y marcar aquí su casilla.
 
@@ -83,7 +83,7 @@ Observaciones de partida:
 
 Cada una: **estado actual → qué se espera → impacto → restricciones → cómo se comprueba → preguntas abiertas.** Marcar la casilla al terminar.
 
-### ⬜ A. Acortar la Calma y garantizar un incidente temprano (problema 1)
+### 🟡 A. Acortar la Calma y garantizar un incidente temprano (problema 1)
 - **Hoy:** Calma = minutos 0–8 sin eventos; el despertar solo varía con la run (`wakeVariant`, `systems/cinematics.ts`: la run 1 es neutra, `{ mirror: false, sound: null, line: '' }`); el banco no tiene marcas hasta la run 2.
 - **Se espera:** que en los **primeros 2–3 min de la run 1** pase algo **inexplicable y no un susto** (una anomalía legible: «esto no es normal»). La Calma se acorta (o se llena) sin que la run 1 se vuelva un recorrido de sustos: el contraste «calma inquietante → urgencia» del GDD debe seguir.
 - **Candidatos a evaluar** (ninguno elegido): el banco con **marcas ya en la run 1** (no eres el primero; hoy solo desde la run 2); un reloj de estación detenido en la hora del último tren (00:42, ver `l1-n1`); un tren que llega vacío y con un cartel/anuncio que dice algo que no debería; un objeto de pasajero **con tu nombre** muy cerca del banco; un sonido aislado y breve (de los «sonidos del catálogo») que no se repite. Mejor 1 incidente **firme** que 3 vagos.
@@ -92,7 +92,7 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Comprobar:** jugar la run 1 con cronómetro; ¿qué pasa en 3 min y lo notas? Probarlo con alguien que no conozca el juego.
 - **Abiertas:** ¿se acorta solo la Calma de la run 1 o la de todas? ¿El incidente reaparece en runs siguientes con variaciones, o se «consume»?
 
-### ⬜ B. Dar al jugador una pregunta y una promesa desde el principio (problema 3)
+### 🟡 B. Dar al jugador una pregunta y una promesa desde el principio (problema 3)
 - **Hoy:** el despertar es mudo (salvo `wake.lines` desde la run 2); el jugador no sabe qué buscar ni por qué.
 - **Se espera:** **una pregunta** concreta («¿quién estuvo aquí antes?», «¿por qué hay un billete con mi nombre?») y **una promesa** («la respuesta está más abajo»). Sin cinemáticas ni texto flotante: por el mundo (un objeto, una frase del banco, un anuncio, una inscripción).
 - **Impacto:** da dirección emocional al descenso. Hoy el jugador baja por la cadena de llaves (mecánica); esto añade el *porqué* (narrativa). Conecta con la ironía central del GDD: «cada puerta que abre le lleva más abajo».
@@ -100,7 +100,7 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Comprobar:** tras 5 min, preguntar al jugador «¿qué crees que está pasando y qué quieres averiguar?». Si no responde, falla.
 - **Abiertas:** ¿cuál es la pregunta central? (propuesta provisional: «el metro recoge pasajeros; ¿quién te recogió a ti y para qué?»). ¿Se resuelve al final o queda abierta (hoy el final cierra con la Sombra y créditos)?
 
-### ⬜ C. Conectar las notas con 2–3 personajes recurrentes que avancen nivel a nivel (problema 3)
+### 🟡 C. Conectar las notas con 2–3 personajes recurrentes que avancen nivel a nivel (problema 3)
 - **Hoy:** `LORE` en `gen/lore.ts` = 6 notas + 3 objetos por nivel (+ un objeto y una nota por nivel en los trenes, `t1`…`t5`, y `bench-*`), independientes. Los ids son estables; el texto se puede reescribir.
 - **Se espera:** **2 o 3 personajes** (propuesta de partida en §5: el turno sin relevo, el viajero que baja, el primer revisor) con **una aparición por nivel** (o casi) donde su historia **avanza** y cambia de tono con la profundidad (el mismo patrón que ya tiene el juego: limpio y burocrático arriba, antiguo y extraño abajo). Que el jugador, al leer la nota del nivel −3, **reconozca** al personaje del −1 y vea qué le pasó. Y que **cada run** pueda descubrir al menos una pieza nueva de esos hilos (`advanceLore` ya garantiza una nota nueva junto al banco).
 - **Impacto:** convierte notas sueltas en una historia que se junta; da razón para leer, recordar y volver. Alimenta «No se siente progreso» (H): el progreso es saber más.
@@ -108,7 +108,7 @@ Cada una: **estado actual → qué se espera → impacto → restricciones → c
 - **Comprobar:** leer **todas** las notas de un hilo seguidas, en el orden de nivel: ¿cuenta una historia con principio, giro y final? Y jugar: ¿se las encuentra el jugador en un orden que tenga sentido, o en cualquiera (sin que se rompa)? Los hilos deben funcionar **en cualquier orden de lectura** (el jugador descubre al azar) con la información clave repetida con variación.
 - **Abiertas:** ¿cuántos personajes? ¿Es la Sombra uno de ellos (el Rezagado = el primer revisor o un viajero)? ¿Son el mismo en todas las partidas o cambian con el `worldSeed` (nombres, ya hay `gen/names.json`)?
 
-### ⬜ D. Ampliar la narrativa y hacerla natural, inspirándose en leyendas o noticias reales
+### 🟡 D. Ampliar la narrativa y hacerla natural, inspirándose en leyendas o noticias reales
 - **Hoy:** el tono es de «fábula burocrática» (partes de empleados, avisos), bastante universal. La premisa es un metro ficticio; la pregunta abierta del GDD (metro ficticio o inspirado en uno real) sigue sin cerrar.
 - **Se espera:** **anclar el misterio en patrones reales y reconocibles** para que se sienta *natural y verosímil* (no inventado a golpe de rareza): leyendas urbanas, estaciones fantasma, comunicaciones misteriosas, noticias de personas que se quedan dormidas hasta la última parada, etc. Es una **fuente de ideas**, no de copia.
 - **Fuentes a investigar (verificar antes de usar; no vienen de una búsqueda hecha, son puntos de partida):**
@@ -220,4 +220,4 @@ playtest base (§9) ──► biblia narrativa (§8.1) ─┬─► C notas/pers
 
 ---
 
-Historial: 2026-12-18, creación del documento a petición del diseñador, tras un análisis de por qué el juego no termina de atrapar (sin código). Nada implementado.
+Historial: 2026-12-18, creación del documento a petición del diseñador, tras un análisis de por qué el juego no termina de atrapar (sin código). 2026-12-19: biblia ([NARRATIVA.md](NARRATIVA.md)), Calma de 5 min y contador de viajeros (A), hoja de Marta en el banco (B), tres hilos por nivel (C), documentos y lector nuevos, traducidos a `en`, `en-gb` y `ja`. Quedan sin comprobar los criterios de §2, que piden jugadores.

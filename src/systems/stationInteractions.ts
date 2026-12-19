@@ -33,6 +33,8 @@ import { planLoot } from '../gen/loot';
 import { planLockerKey } from '../gen/lockerKey';
 import { TICKET_FLAG, motorFlag } from '../gen/power';
 import { CODE_CARD, getLore, type LoreEntry } from '../gen/lore';
+import { HEADCOUNT_FLAG, headcountDue, headcountFlips } from '../gen/headcount';
+import { createHeadcount } from '../world/headcount';
 import type { KeyId, StationId } from '../gen/types';
 import type { BuiltStation } from '../world/stationBuilder';
 import type { CacheSite } from '../world/cacheSite';
@@ -92,6 +94,10 @@ export interface InteractionContext {
    * girar; `card` dice qué hay por detrás y qué pasa al verlo.
    */
   read(lore: LoreEntry, card?: CardBack): void;
+  /** ¿Hay algo abierto en el lector? */
+  reading(): boolean;
+  /** El contador de viajeros acaba de cambiar. */
+  clack(at: { x: number; y: number; z: number }): void;
   /** ¿Está abierta la puerta de ese mueble? (para lo que hay guardado dentro) */
   isOpen(prop: string): boolean;
   /** Abre la pantalla de un puzle; `solved` se llama si el jugador lo resuelve. */
@@ -209,7 +215,10 @@ export function createStationInteractions(
   const mount = (mesh: THREE.Mesh, at: THREE.Vector3): THREE.Mesh => {
     mesh.position.copy(at);
     group.add(mesh);
-    disposables.push(mesh.geometry, mesh.material as THREE.Material);
+    // Con sus piezas, que las hay compuestas (un libro, un periódico)
+    mesh.traverse((o) => {
+      if (o instanceof THREE.Mesh) disposables.push(o.geometry, o.material as THREE.Material);
+    });
     return mesh;
   };
   const spin = (mesh: THREE.Mesh, baseY: number) => (dt: number, clock: { v: number }) => {
@@ -459,7 +468,7 @@ export function createStationInteractions(
     card?: CardBack,
     tolerance?: number,
   ): void => {
-    const shape = lore.shape ?? 'note';
+    const shape = lore.prop ?? lore.shape ?? 'note';
     const mesh = paperMesh(shape);
     // Apoyado, con un giro propio para que no parezcan colocados con regla.
     const at = new THREE.Vector3(p.x, p.y + (shape === 'bag' ? 0.1 : 0.05), p.z);
@@ -608,6 +617,42 @@ export function createStationInteractions(
     }
     const extra = fresh ? getLore(fresh) : undefined;
     if (extra) addLore(`advance:${extra.id}`, extra, onBench(-1.25, 0.62, 0));
+
+    // El contador de viajeros, en la pared, sobre las rayas
+    const flipped = (): boolean => run.solved.includes(HEADCOUNT_FLAG);
+    const counter = createHeadcount(flipped() ? 2 : 1);
+    counter.mesh.position.copy(onBench(0, 0.03, 2.02));
+    counter.mesh.rotation.y = Math.atan2(bench.nx, bench.nz);
+    group.add(counter.mesh);
+    disposables.push(counter);
+    const due = headcountDue(run.runSeed, run.runNumber);
+    let noteClosedAt: number | null = null;
+    let last = run.elapsed;
+    items.push({
+      id: 'bench:count',
+      position: onBench(0, 0.08, 1.95),
+      ambient: true,
+      prompt: () => t('headcount.prompt'),
+      state: () => 'ready',
+      use: () => ctx.hud.toast(t(flipped() ? 'headcount.two' : 'headcount.one'), 5),
+      update: () => {
+        // Con el reloj de la run: en pausa no cambia nada
+        const dt = Math.max(0, run.elapsed - last);
+        last = run.elapsed;
+        counter.update(dt);
+        if (flipped() || dt === 0) return;
+        const read = ctx.runs.save.journal.some((e) => e.id === 'lore:bench-m1');
+        if (run.runNumber === 1 && read && !ctx.reading()) noteClosedAt ??= run.elapsed;
+        const player = ctx.player();
+        const distance = player
+          ? Math.hypot(player.x - counter.mesh.position.x, player.z - counter.mesh.position.z)
+          : Infinity;
+        if (!headcountFlips(run.elapsed, due, distance, noteClosedAt)) return;
+        run.solved.push(HEADCOUNT_FLAG);
+        counter.set(2, true);
+        ctx.clack(counter.mesh.position);
+      },
+    });
     if (plan.marks > 0) {
       const marks = createTallyMarks(plan.marks);
       marks.mesh.position.copy(onBench(0, 0.012, 1.28));

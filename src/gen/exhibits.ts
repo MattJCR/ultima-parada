@@ -36,6 +36,8 @@ const exhibit = (
   kind: 'object',
   level,
   shape,
+  style: 'thing',
+  group: 'things',
   picture,
   get title() {
     return td(`lore.${id}.title`);

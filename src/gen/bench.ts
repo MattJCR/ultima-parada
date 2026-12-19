@@ -23,7 +23,10 @@ export function advanceLore(
     const left = [...loreOfLevel(level, 'note'), ...loreOfLevel(level, 'object')].filter(
       (l) => !read.has(`lore:${l.id}`) && !elsewhere.has(l.id),
     );
-    if (left.length) return new Random(subSeed(runSeed, 'advance')).pick(left).id;
+    // Primero, los capítulos de los hilos: son lo que hace avanzar la historia
+    const story = left.filter((l) => ['marta', 'ortega', 'revisor'].includes(l.group));
+    if (left.length)
+      return new Random(subSeed(runSeed, 'advance')).pick(story.length ? story : left).id;
   }
   return null;
 }
@@ -54,6 +57,8 @@ const SEAT = 0.5;
 
 /** Desde qué run está cada cosa. Lo que aparece, se queda. */
 const APPEARS: readonly (BenchItem & { from: number })[] = [
+  // La hoja de Marta, sobre el asiento: está desde el primer despertar
+  { from: 1, kind: 'lore', lore: 'bench-m1', along: -0.15, out: 0.34, height: SEAT },
   {
     from: 2,
     kind: 'cup',

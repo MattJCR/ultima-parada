@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createPsxMaterial } from '../render/psxMaterial';
 import { keyLabel } from '../core/bindings';
 import type { RunState, SaveData } from '../gen/types';
-import type { LoreEntry, ObjectShape } from '../gen/lore';
+import type { LoreEntry, ObjectShape, WorldProp } from '../gen/lore';
 import { t, td } from '../i18n';
 import { addItem, countItem } from './inventory';
 import type { Hud } from '../ui/hud';
@@ -18,8 +18,30 @@ const PAPER_COLOR = 0xd8d0a8;
 export const glow = (color: number): THREE.MeshLambertMaterial =>
   createPsxMaterial({ color, emissive: color, emissiveIntensity: 0.9 });
 
+/** Una caja con otra encima, de otro color: lo justo para que un libro no parezca un periódico. */
+function stack(
+  base: [number, number, number, number],
+  top: [number, number, number, number],
+  x = 0,
+): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(base[0], base[1], base[2]), glow(base[3]));
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(top[0], top[1], top[2]), glow(top[3]));
+  lid.position.set(x, (base[1] + top[1]) / 2, 0);
+  mesh.add(lid);
+  return mesh;
+}
+
+/** Periódico doblado, libro o libreta. */
+function documentMesh(prop: WorldProp): THREE.Mesh {
+  if (prop === 'newspaper')
+    return stack([0.34, 0.022, 0.46, 0xb4ae9a], [0.28, 0.004, 0.06, 0x2e2c28]);
+  if (prop === 'book') return stack([0.24, 0.05, 0.32, 0xcfc4a0], [0.26, 0.012, 0.34, 0x5a2420]);
+  return stack([0.22, 0.03, 0.3, 0x33404a], [0.025, 0.006, 0.3, 0x8a2a22], 0.07);
+}
+
 /** Aspecto de una nota (hoja) o de un objeto de pasajero. Todos pequeños y apoyados. */
-export function paperMesh(shape: ObjectShape | 'note'): THREE.Mesh {
+export function paperMesh(shape: ObjectShape | WorldProp | 'note'): THREE.Mesh {
+  if (shape === 'newspaper' || shape === 'book' || shape === 'notebook') return documentMesh(shape);
   const geo =
     shape === 'note'
       ? new THREE.BoxGeometry(0.28, 0.02, 0.38)

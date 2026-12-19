@@ -7,6 +7,7 @@
 import type { Catalog } from '../catalogs';
 import { access } from './access';
 import { bench } from './bench';
+import { boards } from './boards';
 import { control } from './control';
 import { drawn } from './drawn';
 import { haunt } from './haunt';
@@ -15,15 +16,18 @@ import { journal } from './journal';
 import { lore } from './lore';
 import { minigame } from './minigame';
 import { names } from './names';
+import { press } from './press';
 import { props } from './props';
 import { radio } from './radio';
 import { rooms } from './rooms';
 import { signs } from './signs';
+import { threads } from './threads';
 import { ui } from './ui';
 
 export const en: Catalog = {
   ...access,
   ...bench,
+  ...boards,
   ...control,
   ...drawn,
   ...haunt,
@@ -32,9 +36,11 @@ export const en: Catalog = {
   ...lore,
   ...minigame,
   ...names,
+  ...press,
   ...props,
   ...radio,
   ...rooms,
   ...signs,
+  ...threads,
   ...ui,
 };

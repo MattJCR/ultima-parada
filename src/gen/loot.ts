@@ -35,8 +35,14 @@ export interface LootSpot {
 export const BATTERIES_PER_LEVEL = [3, 3, 2, 2, 1] as const;
 /** Bengalas por nivel: raras, y solo del −3 para abajo (GDD). */
 export const FLARES_PER_LEVEL = [0, 0, 1, 1, 1] as const;
-/** Notas y objetos de pasajero que aparecen por nivel en cada run (el catálogo tiene más). */
-export const NOTES_PER_LEVEL = 4;
+/**
+ * Lo que aparece por nivel en cada run (el catálogo tiene más): capítulos de los hilos, papeles
+ * de prensa o libros y notas sueltas. El capítulo que falta lo deja el banco (`gen/bench.ts`).
+ */
+export const CHAPTERS_PER_LEVEL = 2;
+export const PAPERS_PER_LEVEL = 2;
+export const PLAIN_NOTES_PER_LEVEL = 2;
+export const NOTES_PER_LEVEL = CHAPTERS_PER_LEVEL + PAPERS_PER_LEVEL + PLAIN_NOTES_PER_LEVEL;
 export const OBJECTS_PER_LEVEL = 2;
 /** Peso de cada tipo de celda al elegir sitio: las salas escondidas, las mejores. */
 const WEIGHT = { filler: 4, corridor: 2, hall: 1 } as const;
@@ -125,7 +131,14 @@ export function planLoot(net: Network, runSeed: number): LootSpot[] {
     const counter = new Map<StationId, number>();
 
     // Lo que hay que colocar este nivel, ya mezclado.
-    const notes = rng.shuffle(loreOfLevel(level, 'note')).slice(0, NOTES_PER_LEVEL);
+    const all = loreOfLevel(level, 'note');
+    const some = (group: (g: string) => boolean, count: number) =>
+      rng.shuffle(all.filter((e) => group(e.group))).slice(0, count);
+    const notes = [
+      ...some((g) => g === 'marta' || g === 'ortega' || g === 'revisor', CHAPTERS_PER_LEVEL),
+      ...some((g) => g === 'press', PAPERS_PER_LEVEL),
+      ...some((g) => g === 'notes', PLAIN_NOTES_PER_LEVEL),
+    ];
     const objects = rng.shuffle(loreOfLevel(level, 'object')).slice(0, OBJECTS_PER_LEVEL);
     const todo: { kind: LootKind; lore?: string }[] = rng.shuffle([
       ...notes.map((e) => ({ kind: 'note' as const, lore: e.id })),

@@ -8,6 +8,7 @@ import { BATTERY_RECHARGE, Flashlight } from './player/flashlight';
 import { RunManager } from './core/run';
 import { ambientAt, POWER, RIDE, RUN_DURATION, runPhase, SHADOW } from './core/tension';
 import { playerName, withName } from './gen/player';
+import { stationsOfLevel } from './gen/graph';
 import { TICKET_FLAG, darkStations, motorFlag } from './gen/power';
 import { createPowerLights, type PowerLights } from './world/powerLights';
 import { clamp, lerp } from './core/math';
@@ -78,20 +79,21 @@ import { createStationSigns, type StationSigns } from './world/signs';
 import { createWorldAnomalies, type WorldAnomalies } from './world/worldAnomalies';
 import { createLandmarkViews, type LandmarkViews } from './world/landmarkMeshes';
 import { planWorldAnomalies } from './gen/worldAnomalies';
-import { JournalPanel } from './ui/journalPanel';
+import { JournalPanel, type ReaderKey } from './ui/journalPanel';
+import { planBoard } from './gen/boards';
 import { ExamineView } from './ui/examine';
 import { controlRoomOf } from './gen/controlRooms';
 import { cabArrival } from './gen/cab';
 import { lightFlag, mastersOf } from './systems/control';
 import { createCarFind, type CarFind } from './systems/carFinds';
 import { planWagon } from './gen/wagon';
-import type { LoreEntry } from './gen/lore';
+import { getLore, type LoreEntry } from './gen/lore';
 import { InventoryPanel, type InventorySnapshot } from './ui/inventoryPanel';
 import { MinigamePanel } from './ui/minigamePanel';
 import { ShadowStalker, type ShadowFrame } from './systems/shadow';
 import { createShadowFigure } from './world/shadowFigure';
 import { hasProgress, newSave, writeSave } from './core/save';
-import { setBindings } from './core/bindings';
+import { setBindings, type Action } from './core/bindings';
 import { loadSettings, writeSettings } from './systems/settings';
 import { getLang, isAvailable, resolve, setLang, t, tList, type MsgRef } from './i18n';
 import { Menu } from './ui/menu';
@@ -141,6 +143,15 @@ import { AcousticSpace } from './audio/acoustics';
 import { closenessOf } from './audio/mix';
 import { AudioDirector } from './audio/director';
 import { playSound, renderStats, SOUND_NAMES, type SoundName } from './audio/synth';
+
+/** Con un texto abierto: qué hace cada tecla en el lector. */
+const READER_KEYS: ReadonlyArray<readonly [Action, ReaderKey]> = [
+  ['forward', 'up'],
+  ['back', 'down'],
+  ['left', 'left'],
+  ['right', 'right'],
+  ['interact', 'interact'],
+];
 
 async function boot(): Promise<void> {
   const [, kit] = await Promise.all([RAPIER.init(), loadKit()]);
@@ -418,6 +429,12 @@ async function boot(): Promise<void> {
         hud.toast(`Nivel -${runs.level}`, 4);
       },
       read: readLore,
+      reading: () => journalPanel.isOpen,
+      clack: (at) => {
+        // Dos fichas que caen
+        audio.onProp('breaker', at);
+        audio.onProp('knock', at);
+      },
       isOpen: (prop) => props?.isOpen(prop) ?? false,
       solve: (game, solved) => {
         input.consumePointer();
@@ -483,6 +500,7 @@ async function boot(): Promise<void> {
       sound: (name, at) => audio.onProp(name, at),
       loop: (kind, at) => audio.propLoop(kind, at),
       sit: (eyes, yaw) => player.sit(eyes, yaw),
+      read: readStationPaper,
       seated: () => player.sitting,
       drink: () => {
         player.consume('drink');
@@ -862,6 +880,8 @@ async function boot(): Promise<void> {
         id: 'ticket:name',
         kind: 'object',
         level: 1,
+        style: 'thing',
+        group: 'things',
         title: resolve(ref, '.title'),
         text: resolve(ref, '.text'),
         shape: 'ticket',
@@ -881,9 +901,33 @@ async function boot(): Promise<void> {
     const fresh = addToJournal(runs.save, lore, runs.run.runNumber, 'note', ref);
     if (fresh) writeSave(runs.save); // las notas leídas persisten entre runs
     // Los objetos se cogen en la mano y se giran; las notas se leen
-    if (!lore.shape) return journalPanel.read(lore.title, lore.text, fresh);
+    const doc = { title: lore.title, body: lore.text, style: lore.style };
+    if (!lore.shape) return journalPanel.read(doc, fresh);
     examine.open({ shape: lore.shape, ...card }, psx.aspect);
-    journalPanel.examine(lore.title, lore.text, fresh);
+    journalPanel.examine(doc, fresh);
+  }
+
+  /** Un tablón, o el periódico o el registro de un mostrador de la estación en la que se está. */
+  function readStationPaper(kind: 'board' | 'papers' | 'clipping' | 'ledger', board: number): void {
+    if (!current) return;
+    const { id, level } = current.station;
+    if (kind !== 'board') {
+      const series = { papers: 'periodico', clipping: 'recorte', ledger: 'registro' }[kind];
+      const paper = getLore(`${series}-${level}`);
+      if (paper) readLore(paper);
+      return;
+    }
+    const ordinal = stationsOfLevel(net, level).findIndex((s) => s.id === id);
+    const name = playerName(net.worldSeed);
+    let fresh = false;
+    const docs = planBoard(net.worldSeed, level, ordinal, board).map((note) => {
+      const found = getLore(note)!;
+      const lore = { id: note, title: found.title, text: withName(found.text, name) };
+      fresh = addToJournal(runs.save, lore, runs.run.runNumber, 'note') || fresh;
+      return { title: lore.title, body: lore.text, style: found.style };
+    });
+    if (fresh) writeSave(runs.save);
+    journalPanel.readSeries(docs, fresh);
   }
 
   /** El jugador sube al tren: se descarga la estación, se para el reloj y empieza el viaje. */
@@ -1565,10 +1609,9 @@ async function boot(): Promise<void> {
           inventoryPanel.toggle(inventorySnapshot());
         }
         if (journalPanel.isOpen) {
-          if (input.wasPressed('interact')) journalPanel.close();
-          if (input.wasPressed('left')) journalPanel.turn(-1);
-          if (input.wasPressed('right')) journalPanel.turn(1);
-          if (input.wasPressed('forward') || input.wasPressed('back')) journalPanel.switchSection();
+          for (const [action, key] of READER_KEYS)
+            if (input.wasPressed(action) && journalPanel.press(key) === 'turn')
+              audio.onProp('paper', player.camera.position);
         } else if (inventoryPanel.isOpen) {
           if (input.wasPressed('left')) inventoryPanel.move(-1, INVENTORY_SLOTS);
           if (input.wasPressed('right')) inventoryPanel.move(1, INVENTORY_SLOTS);
@@ -1830,7 +1873,11 @@ async function boot(): Promise<void> {
       player.camera.rotation.set(pose.pitch, pose.yaw, pose.roll, 'YXZ');
       fade = 0; // lo que se ve lo mandan los párpados
       lids = pose.lids;
-      if (wake.t >= WAKE_SECONDS) wake = null;
+      if (wake.t >= WAKE_SECONDS) {
+        wake = null;
+        // La primera vez no hay final de run que lo diga: que se mire el banco
+        if (runs.run.runNumber <= 1) hud.toast(wakeVariant(1).line, 10);
+      }
     }
     if (ending !== null) {
       const before = ending;

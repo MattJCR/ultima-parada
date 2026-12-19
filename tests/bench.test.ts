@@ -4,8 +4,9 @@ import { BENCH_LORE, getLore, loreOfLevel } from '../src/gen/lore';
 import { wakeVariant } from '../src/systems/cinematics';
 
 describe('el banco entre runs', () => {
-  it('la primera run está limpio y cada run añade una raya', () => {
-    expect(planBench(1)).toMatchObject({ marks: 0, items: [] });
+  it('la primera run solo tiene la hoja de Marta y cada run añade una raya', () => {
+    expect(planBench(1).marks).toBe(0);
+    expect(planBench(1).items).toMatchObject([{ kind: 'lore', lore: 'bench-m1' }]);
     for (let run = 2; run < 200; run++)
       expect(planBench(run).marks).toBe(Math.min(MAX_MARKS, run - 1));
   });
@@ -42,7 +43,8 @@ describe('el banco entre runs', () => {
   });
 
   it('el despertar va cambiando y siempre dice algo desde la segunda run', () => {
-    expect(wakeVariant(1)).toEqual({ mirror: false, sound: null, line: '' });
+    expect(wakeVariant(1)).toMatchObject({ mirror: false, sound: null });
+    expect(wakeVariant(1).line).toContain('banco');
     for (let run = 2; run < 60; run++) {
       expect(wakeVariant(run).line).not.toBe('');
       expect(wakeVariant(run).line).not.toBe(wakeVariant(run + 1).line);

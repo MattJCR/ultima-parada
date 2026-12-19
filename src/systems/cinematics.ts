@@ -1,6 +1,6 @@
 import { clamp, lerp } from '../core/math';
 import type { WakeBench } from '../world/stationGeometry';
-import { tList } from '../i18n';
+import { t, tList } from '../i18n';
 
 /**
  * El principio y el final de cada run (GDD, «La run»). Puro (sin Three.js ni DOM): a partir del
@@ -117,9 +117,9 @@ export interface WakeVariant {
 /** Nueve frases en el catálogo (`wake.lines`): el número no depende del idioma. */
 const WAKE_LINE_COUNT = 9;
 
-/** La primera run es la de siempre; las demás van cambiando sin sorteos, por su número. */
+/** La primera run avisa de la hoja del banco; las demás van cambiando sin sorteos, por número. */
 export function wakeVariant(run: number): WakeVariant {
-  if (run <= 1) return { mirror: false, sound: null, line: '' };
+  if (run <= 1) return { mirror: false, sound: null, line: t('wake.first') };
   // Las primeras frases, en orden; después se repiten desde la quinta
   const i = run - 2;
   const lines = tList('wake.lines');

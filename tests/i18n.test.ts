@@ -20,7 +20,7 @@ import { placeholders, pluralForm } from '../src/i18n/format';
 import { langOfTag } from '../src/i18n/lang';
 import NAMES from '../src/gen/names.json';
 import { ROOM_NAMES, signName } from '../src/gen/signLang';
-import { BENCH_LORE, LORE, TRAIN_LORE } from '../src/gen/lore';
+import { BENCH_LORE, BOARD_LORE, LORE, TRAIN_LORE } from '../src/gen/lore';
 import { EXHIBITS } from '../src/gen/exhibits';
 import { MODULES } from '../src/gen/modules';
 import { roomName, secondLine, drawnKey } from '../src/world/drawnText';
@@ -86,7 +86,7 @@ describe('catálogos', () => {
   });
 
   it('cada lore, documento y expuesto tiene título y texto', () => {
-    for (const e of [...LORE, ...TRAIN_LORE, ...BENCH_LORE, ...EXHIBITS]) {
+    for (const e of [...LORE, ...BOARD_LORE, ...TRAIN_LORE, ...BENCH_LORE, ...EXHIBITS]) {
       expect(hasKey(`lore.${e.id}.title`), e.id).toBe(true);
       expect(hasKey(`lore.${e.id}.text`), e.id).toBe(true);
       expect(e.title).toBe(td(`lore.${e.id}.title`));

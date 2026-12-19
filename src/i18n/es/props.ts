@@ -14,7 +14,7 @@ export const props = {
   'prop.prompt.comer_el_bocadillo': 'Comer el bocadillo',
   'prop.prompt.golpear_la_caja': 'Golpear la caja',
   'prop.prompt.leer_el_libro_de_registro': 'Leer el libro de registro',
-  'prop.prompt.mirar_los_periodicos': 'Mirar los periódicos',
+  'prop.prompt.mirar_los_periodicos': 'Leer el periódico',
   'prop.prompt.mirar_la_bascula': 'Mirar la báscula',
   'prop.prompt.mirar_los_tarros': 'Mirar los tarros',
   'prop.prompt.mirar_las_tazas': 'Mirar las tazas',
@@ -45,7 +45,7 @@ export const props = {
   'prop.prompt.mirar_las_mascaras': 'Mirar las máscaras',
   'prop.prompt.mirar_el_carro': 'Mirar el carro',
   'prop.prompt.registrar_los_abrigos': 'Registrar los abrigos',
-  'prop.prompt.hojear_una_revista': 'Hojear una revista',
+  'prop.prompt.hojear_una_revista': 'Leer un recorte de periódico',
   'prop.label.la_taquilla': 'la taquilla',
   'prop.label.el_cajon': 'el cajón',
   'prop.label.el_armario': 'el armario',
@@ -55,14 +55,6 @@ export const props = {
   'prop.label.el_botiquin': 'el botiquín',
   'prop.label.la_caja': 'la caja',
   // Efectos y mensajes al usar los muebles (systems/propInteractions.ts)
-  'look.counter_ledger': [
-    'La última anotación se corta a media palabra',
-    'Columnas de objetos perdidos. Nadie vino a por ninguno',
-  ],
-  'look.counter_papers': [
-    'Periódicos de fechas distintas, todos con la misma portada',
-    'El titular habla de un tren que no llegó',
-  ],
   'look.counter_scale': ['La aguja marca once kilos. El plato está vacío'],
   'look.counter_jars': ['Caramelos pegados unos a otros', 'Botones, monedas viejas y un diente'],
   'look.counter_cups': ['El café se secó hace mucho. Una taza aún está tibia'],
@@ -93,24 +85,12 @@ export const props = {
   ],
   'rummage.mop_cart': ['El agua del cubo está negra'],
   'rummage.coat_hooks': ['En un bolsillo hay un billete usado', 'El abrigo aún conserva calor'],
-  'rummage.magazine_rack': [
-    'Una revista de crucigramas, todos resueltos con la misma palabra',
-    'Publicidad de un viaje que ya no existe',
-    'Las páginas están pegadas por la humedad',
-  ],
   'rummage.table': ['Migas, cercos de vasos y un solitario a medias'],
   'rummage.table_chairs': [
     'Alguien dejó la comida a medias',
     'Una silla está apartada, como si se acabaran de levantar',
   ],
   'look.nothing': 'No hay nada útil',
-  'notice.list': [
-    '«Último servicio: 00:12. No se admiten reclamaciones.»',
-    '«Se ruega no dormir en los andenes.»',
-    '«Turno de noche: revisar las puertas. TODAS las puertas.»',
-    '«Objetos abandonados serán retirados. Personas, también.»',
-    '«Si oye su nombre por megafonía, no acuda.»',
-  ],
   'poster.list': [
     '«Llegue a casa antes. Viaje en metro.»',
     '«Ahora más cerca de usted: nueva línea.»',

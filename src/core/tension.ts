@@ -49,8 +49,8 @@ export const PHASE_AMBIENT = {
   /** `[segundo de run, luz, niebla en m]` */
   keys: [
     [0, 1, 20],
-    [420, 1, 20],
-    [540, 0.75, 15],
+    [240, 1, 20],
+    [360, 0.75, 15],
     [1020, 0.75, 15],
     [1140, 0.45, 11],
     [2340, 0.45, 11],
@@ -100,7 +100,7 @@ export const TRAINS = {
     [60, 90], // (en la fase Fin solo pasa `lastTrain`)
   ] as const,
   /** Inicio de cada fase (s de run): 0–8, 8–18, 18–40, 40–57, 57–60 min. */
-  phaseStarts: [0, 480, 1080, 2400, 3420] as const,
+  phaseStarts: [0, 300, 1080, 2400, 3420] as const,
   /**
    * La fase «Fin» trae un solo tren por andén, el último (GDD): cuántos segundos después de empezar la
    * fase llega (mín, máx) y lo que deja como poco desde que se va el anterior.

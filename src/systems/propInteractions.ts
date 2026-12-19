@@ -41,6 +41,8 @@ export interface PropContext {
   /** ¿Sigue sentado el jugador? (levantarse a mitad de algo lo deja sin hacer) */
   seated(): boolean;
   openMap(): void;
+  /** Leer lo de un tablón (`board`: cuál de los de la estación), un periódico, un recorte… */
+  read(kind: 'board' | 'papers' | 'clipping' | 'ledger', board: number): void;
   /** Se ha bebido algo de una máquina. */
   drink(): void;
   /** Se ha comido algo. */
@@ -92,6 +94,14 @@ const URINE = 0xc8b050;
 const WATER = 0x9ab8c4;
 /** En las profundidades el agua sale con óxido. */
 const RUSTY = 0x8a5a3c;
+
+/** Lo que hay sobre los mostradores y en los revisteros y se lee entero. */
+const READABLE: Partial<Record<PieceName, 'papers' | 'clipping' | 'ledger'>> = {
+  counter_papers: 'papers',
+  // En el revistero, un recorte: no el mismo periódico que hay en el mostrador
+  magazine_rack: 'clipping',
+  counter_ledger: 'ledger',
+};
 
 /** Qué se ve al mirar o rebuscar en cada pieza: lista del catálogo (`look.<pieza>` / `rummage.<pieza>`). */
 const linesFor = (use: 'look' | 'rummage', piece: PieceName): readonly string[] => {
@@ -987,12 +997,14 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
           );
         });
         break;
-      case 'notice':
+      case 'notice': {
+        const board = boards++;
         simple(() => {
           ctx.sound('paper', at);
-          say(pick(tList('notice.list'), inst.id, turn++), 5);
+          ctx.read('board', board);
         });
         break;
+      }
       case 'poster':
         simple(() => say(pick(tList('poster.list'), inst.id, p.variant ?? 0), 4));
         break;
@@ -1010,6 +1022,15 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
         break;
       case 'look':
       case 'rummage': {
+        // Lo que se puede leer de verdad no se resume en un aviso
+        const paper = READABLE[p.piece];
+        if (paper) {
+          simple(() => {
+            ctx.sound('paper', at);
+            ctx.read(paper, 0);
+          });
+          break;
+        }
         const lines = linesFor(def.use === 'look' ? 'look' : 'rummage', p.piece);
         simple(() =>
           work(
@@ -1035,6 +1056,8 @@ export function createPropInteractions(built: BuiltStation, ctx: PropContext): P
   };
 
   const busyPoints = built.geometry.services;
+  /** Cuántos tablones van en la estación: cada uno enseña lo suyo. */
+  let boards = 0;
   for (const inst of planProps(built.geometry.pieces, busyPoints, ctx.seed)) {
     if (inst.def.kind === 'use') addUse(inst, inst.def);
     else addMover(inst, inst.def);

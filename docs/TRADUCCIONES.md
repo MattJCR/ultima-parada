@@ -82,6 +82,7 @@ Catálogo en `src/i18n/en/` (mismas secciones que `es/`); se hereda en la tarea 
 
 - **Catálogo:** `src/i18n/en-gb.ts` es el americano (`./en`) con solo lo que cambia (37 claves): ortografía (colour, neighbours, manoeuvring, recognised, learnt, dreamt, energised, Civic Centre), léxico (torch, mobile, mum, rucksack, spanners, biro, dialling tone) y poco más. El resto se hereda: un arreglo en `en` llega a los dos. Si más adelante un texto británico tiene que diferir, se añade su clave en `en-gb.ts`. Un test (`tests/i18n.test.ts`) avisa de americanismos que se cuelen y de que el británico no se aleje demasiado del americano.
 - **Glosario:** el del inglés americano salvo flashlight → torch, phone (objetos) → mobile, mom → mum. Las placas y nombres de estación son los de la rotulación inglesa, que ya era británica (`TOILETS`, `CIVIL DEFENCE`, `LIFT`).
+- **Notas y documentos (`lore.*`):** son demasiados para copiarlos uno a uno, así que `en-gb.ts` los saca del americano cambiando palabras (`SPELLING`: gray → grey, mom → mum, flashlight → torch…). Un documento nuevo en `en` se escribe con ortografía americana; si usa una palabra que falta en la lista, el test de americanismos avisa.
 - **Megafonía:** los subtítulos y lo dirigido al jugador heredan el inglés americano salvo 10 frases con campo `en-gb` en el JSON (Traveller, torch, grey, mobile). Las frases heredadas las lee igualmente la voz británica (`bm_lewis` para lo dirigido al jugador; `bf_emma` y `bm_george` para el resto): clips `en-gb` propios, 161 nuevos. El inglés americano y el británico no se subtitulan entre sí.
 
 ## Japonés (tarea 3)
@@ -115,6 +116,10 @@ Catálogo en `src/i18n/ja/` (mismas secciones que `es/`, sin variantes regionale
 ### Para las tareas siguientes (ruso)
 
 - **Decisión del diseñador (2026-12-18):** los nombres genéricos de estación se pronuncian en español (`spokenName('en', 'Estación Central')`) aunque el cartel diga «Central Station» y el locutor sea inglés: queda bien que suene distinto, como si le costase pronunciarlo. No hay que traducir la pronunciación en ningún idioma; solo `ja` y `ru` leen los nombres en su escritura (`nameReadings.json`), como hasta ahora.
+
+## Documentos largos
+
+Los hilos, la prensa y los tablones van en `threads.ts`, `press.ts` y `boards.ts`. Sus marcas (`# `, `## `, `> `, `-- `, `===`, `*rojo*`) se conservan en cada idioma; `tests/narrative.test.ts` comprueba que ningún renglón se salga de la columna y que los asteriscos vayan emparejados.
 
 ## Cómo se añade un idioma (resultado de la tarea 0)
 
