@@ -37,7 +37,7 @@ describe('catálogo de notas', () => {
       expect(e.title.length).toBeLessThanOrEqual(44);
       expect(e.text.length).toBeGreaterThan(40);
       // Los periódicos y libros son largos; el lector los pagina
-      expect(e.text.length).toBeLessThanOrEqual(1600);
+      expect(e.text.length).toBeLessThanOrEqual(3200);
       expect(e.kind === 'object').toBe(e.shape !== undefined);
     }
     for (let level = 1; level <= 5; level++) {

@@ -1551,9 +1551,9 @@
     },
     {
       "from": 4,
-      "local": "Usted fue el revisor. Usted cerró las puertas.",
-      "en": "You were the inspector. You closed the doors.",
-      "ja": "あなたが検札係でした。扉を閉めたのは、あなたです。"
+      "local": "Usted ya ha estado aquí. Se dejó a alguien.",
+      "en": "You have been here before. You left someone behind.",
+      "ja": "あなたは、前にもここに来ました。誰かを置いて行きましたね。"
     },
     {
       "from": 4,

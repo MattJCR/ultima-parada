@@ -83,11 +83,11 @@ Al margen: «La Línea 2 no sale de aquí. *Llega*». Subrayado dos veces, hasta
 
 En el otro margen: «Cuenta los trasbordos. A mí siempre me salen los mismos, vaya por donde vaya».`,
   'lore.l2-n4.title': 'Nota de relevo',
-  'lore.l2-n4.text': `Me voy, que ya no me tengo en pie. Te dejo el turno a ti.
+  'lore.l2-n4.text': `Ortega, me voy, que no me tengo de pie y mañana madruga la niña.
 
-Ortega, si estás leyendo esto, *es tu turno otra vez*. No te enfades conmigo.
+Te he dejado café en el puchero. Los partes están firmados menos el del banco, que ese lo firmas tú como siempre, que a ti se te da mejor. No me mires así cuando leas esto. Yo tengo hipoteca.
 
-El café de la sala de control sigue caliente. No sé cuánto lleva así y prefiero no echar la cuenta.
+Si vuelve la señora del canario a preguntar, yo no estaba.
 
 -- Valls`,
   'lore.l2-n5.title': 'Aviso interno',
@@ -109,11 +109,11 @@ Van todos llenos y ninguno para. He intentado fijarme en alguna cara. No se pued
 
 Detrás de ella, en la foto, se ve este mismo pasillo. El mismo azulejo desconchado, en el mismo sitio.`,
   'lore.l2-o2.title': 'Maletín abierto',
-  'lore.l2-o2.text': `Facturas, una corbata enrollada y una tarjeta plastificada, nueva, todavía sin las esquinas gastadas:
+  'lore.l2-o2.text': `Facturas, una corbata enrollada y un sobre de la Fundación Belmonte sin cerrar.
 
-«*{name}*. Revisor en prácticas».
+Dentro hay una carta de pésame muy bien redactada y un cheque. La carta lamenta la marcha voluntaria de *{name}* y ruega a la familia la máxima discreción.
 
-Es tu nombre. No recuerdas haber solicitado nada.`,
+Lleva fecha de la semana que viene.`,
   'lore.l2-o3.title': 'Móvil con la pantalla rota',
   'lore.l2-o3.text': `Debajo del cristal astillado hay un mensaje sin enviar:
 
@@ -150,13 +150,19 @@ Cuando me fui *seguía de espaldas*. Pero más cerca.`,
 
 Dejo de anotar la hora porque *ya no paran*. Andan despacio y arrastran un poco un pie.`,
   'lore.l3-n6.title': 'Carta sin echar',
-  'lore.l3-n6.text': `Querida Marta:
+  'lore.l3-n6.text': `Marta, no te enfades. Me he dormido, ya lo sé, me lo has dicho mil veces.
 
-No te asustes. Me he pasado de parada, nada más. Dicen que estos andenes son más antiguos que el resto del metro, y se ve: las paredes son de otra época y huele como el taller cuando llueve.
+Me he despertado en una estación que no conozco y al principio he pensado que era cosa de obras. Hay un señor muy atento que me ha ofrecido sitio en el banco. Le he dicho que no porque si me siento me vuelvo a dormir, y se ha quedado mirándome sin decir nada, así que me he venido a la otra punta.
 
-Hay un señor muy correcto que me ha ofrecido asiento. Le he dicho que no, que yo de pie, que me conozco. *Me he dado mis dos vueltas* y aquí estoy.
+Voy marcando las esquinas con el lápiz para no dar vueltas. Te escribo en el reverso de un cartel porque no tengo otra cosa.
 
-Si no llego, no me esperes levantada. Iba a decirte esta noche, pero ya no estoy seguro de que sea de noche.
+===
+
+Te quería decir lo de la tarjeta. He cogido cuarenta euros para la lotería y no te lo había contado.
+
+Me cuesta acordarme de si tenemos el tercero o el segundo. Me acuerdo de la balda, de que la puse baja. Me acuerdo de la medida. Mientras me acuerde de la medida voy bien, digo yo.
+
+No me esperes con la tortilla.
 
 -- Andrés`,
   'lore.l3-o1.title': 'Billete de 1987',
@@ -205,10 +211,10 @@ Dentro, en la chapa, alguien ha rascado un reloj con las dos manecillas clavadas
 No toques lo que no entiendas. Y no intentes volver arriba con la máquina, que no eres el primero que lo piensa.
 
 La cabina *solo va adonde quiere el metro*.`,
-  'lore.l4-o1.title': 'Pase de empleado',
-  'lore.l4-o1.text': `La foto, en blanco y negro, es de un hombre con gorra que no mira a la cámara.
+  'lore.l4-o1.title': 'Pase de favor',
+  'lore.l4-o1.text': `Un cartón amarillento con orla y el sello de la Compañía: «Válido a perpetuidad para el vigilante D. Eusebio Garrido y familia. Por especial deferencia de D. Augusto Belmonte».
 
-El nombre está raspado. Debajo asoma otro, también raspado, y otro debajo. El de encima está en tinta fresca: «*{name}*».`,
+Por detrás, a lápiz, con letra apretada: «No lo uséis». Y más abajo, con otro lápiz: «Tú tampoco, {name}».`,
   'lore.l4-o2.title': 'Fiambrera oxidada',
   'lore.l4-o2.text': `El óxido ha soldado la tapa. Al moverla suena dentro un golpecito seco y regular, como de reloj.
 
@@ -217,18 +223,26 @@ No te apetece abrirla.`,
   'lore.l4-o3.text': `Un móvil moderno con la carcasa roñosa, como si llevara cien años a la intemperie.
 
 En la pantalla de bloqueo, un recordatorio: «*coser botón abrigo A.*»`,
-  'lore.l5-n1.title': 'Inscripción del mosaico',
-  'lore.l5-n1.text': `ESTA ESTACIÓN FUE ABIERTA AL SERVICIO ANTES QUE LA LÍNEA
+  'lore.l5-n1.title': 'La placa de la entrada',
+  'lore.l5-n1.text': `«ESTA ESTACIÓN FUE PROYECTADA Y LEVANTADA POR D. AUGUSTO BELMONTE Y SANZ. AÑO 1919.»
 
-> Rayado debajo, con un clavo: «Los obreros dicen que no la construyeron. Que la encontraron picando, con los bancos puestos y la luz dada, *esperando*».`,
-  'lore.l5-n2.title': 'Primera página de un diario',
-  'lore.l5-n2.text': `## Del revisor de noche
+La placa está atornillada de mala manera, un poco torcida. Por los bordes asoma lo que tapa: otra inscripción, grabada en la piedra, en unas letras que no sabes leer.
 
-Me han dado la gorra y un silbato. Me han dicho: «Usted cuide de que no se quede nadie».
+> Alguien ha intentado hacer palanca. Quedan las marcas y un destornillador en el suelo.`,
+  'lore.l5-n2.title': 'Hoja de un cuaderno escolar',
+  'lore.l5-n2.text': `Hoy tampoco ha venido el tren. La señorita de al lado dice que es normal, que los festivos pasan menos.
 
-Llevo mucho tiempo cuidando.
+Yo iba a casa de mi abuela. Me acuerdo de que iba a casa de mi abuela porque lo tengo puesto aquí arriba. Lo que no me acuerdo es de su cara, ni de para qué llevaba la huevera.
 
-He llegado a pensar que el oficio es justo el contrario, *dejar que se queden*, y que por eso hago aquí tanta falta.`,
+===
+
+La señorita me ha preguntado cómo me llamo y he tardado. Voy a apuntarlo cada día en una hoja.
+
+Lunes, Julia.
+Martes, Julia.
+Miércoles, Julia.
+Miércoles, Julia.
+Miércoles,`,
   'lore.l5-n3.title': 'Texto de un anuncio grabado',
   'lore.l5-n3.text': `«Estimado viajero: le agradecemos su paciencia. Hemos reconocido su ficha.
 
@@ -242,26 +256,35 @@ La primera ponía «sal». La segunda, «quédate».
 
 Ahora pone «*{name}*» y no pone nada más.`,
   'lore.l5-n5.title': 'Carta sin firmar',
-  'lore.l5-n5.text': `Si encuentras la salida, no mires atrás.
+  'lore.l5-n5.text': `A quien suba: yo lo intenté y me quedé a mitad, así que hágame caso.
 
-Si no la encuentras, mira: llevan un buen rato siguiéndote. No quieren hacerte daño. Quieren *devolverte la gorra*.`,
-  'lore.l5-n6.title': 'Última hoja del libro de turnos',
-  'lore.l5-n6.text': `Relevo: nadie.
-Relevo: nadie.
-Relevo: nadie.
-Relevo: *tú*.
+La escalera es más larga de lo que parece desde abajo y a la mitad entra mucho cansancio. No se siente a descansar.
 
-Cuando acabes de leer esta hoja empieza el turno. Todo lo que has aprendido hasta aquí sirve para salir. Sirve también para lo otro.`,
+Va a oír pasos detrás. Luego va a oír que le llaman, y será alguien a quien usted tiene muchas ganas de oír. Siga. Aunque le diga que se ha torcido el pie. Aunque llore.
+
+No se vuelva. Yo me volví.`,
+  'lore.l5-n6.title': 'Lista clavada junto al banco',
+  'lore.l5-n6.text': `«Los que estamos, para que no se nos olvide. Leerla en voz alta por las noches.»
+
+Antolín, pastor.
+Una mujer que dice que hace cestos.
+Paco, de Lorca, barrenero.
+Cipriano, que silba.
+Consuelo, de la limpieza.
+Julia, nueve años.
+Peláez, de Cocheras.
+
+Debajo hay más sitio y un lápiz atado con un cordel. Nadie ha escrito la hora ni el día, pero la última línea está empezada y es la primera letra de tu nombre.`,
   'lore.l5-o1.title': 'Billete de cartón',
   'lore.l5-o1.text': `De los gruesos, con las esquinas redondeadas, de antes de que hubiera máquinas.
 
 «Válido para un viaje. *Sin vuelta*.»
 
 El hueco de la fecha está en blanco.`,
-  'lore.l5-o2.title': 'Gorra de revisor',
-  'lore.l5-o2.text': `De uniforme, muy vieja y muy cepillada. Por dentro, en la badana, a tinta: «Para quien venga después».
+  'lore.l5-o2.title': 'Hatillo anudado',
+  'lore.l5-o2.text': `Un pañuelo grande atado por las cuatro puntas.
 
-Es exactamente tu talla. No te la has probado. ¿Cómo lo sabes?`,
+Dentro hay un caballito de madera, unos anteojos redondos, una moneda con un emperador, una cinta de casete y un teléfono de este año. Todo está igual de gastado.`,
   'lore.l5-o3.title': 'Móvil con una llamada abierta',
   'lore.l5-o3.text': `Todavía hay una llamada en curso, con el contacto «Yo».
 
@@ -326,10 +349,14 @@ Así que fíjate bien en las cosas y apúntalas. Lo que sabes es lo único que *
   'lore.bench-o1.text': `Picado tantas veces que ya casi no queda billete.
 
 Todas las picadas son de la misma estación y del mismo día: tu primera noche aquí.`,
-  'lore.bench-n3.title': 'Tercer papel, sin terminar',
-  'lore.bench-n3.text': `Esta es mi letra. No recuerdo haber escrito los otros dos papeles, pero son mi letra.
+  'lore.bench-n3.title': 'Tercer papel, a medias y terminado',
+  'lore.bench-n3.text': `Esta es mi letra. No me acuerdo de haber escrito los otros dos papeles, pero son mi letra.
 
-Si tú también la reconoces como tuya, no sigas leyendo, levántate ya y baja antes de que`,
+Si usted también la reconoce como suya, levántese y eche a andar antes de que
+
+> La frase se corta. Más abajo, con el pulso mucho más firme:
+
+> Antes de que le entren ganas de esperar el tren. Perdón, me había quedado traspuesto. Ahora estoy muy bien. No tenga prisa.`,
   'lore.ficha-control.title': 'Ficha de mantenimiento',
   'lore.ficha-control.text': `Una ficha plastificada, de las que se llevan colgadas del cinturón: «Sala de control».
 

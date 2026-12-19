@@ -59,9 +59,9 @@ Si preguntan por qué no coincide con lo que ven, contesten que *está en prueba
 
 Rogamos no cuenten los escalones al bajar.`,
   'lore.tablon-2-2.title': 'Que quede claro',
-  'lore.tablon-2-2.text': `El relevo de las seis entra a las seis. Si a las seis y cuarto no ha llegado, *no se sale a buscarlo*.
+  'lore.tablon-2-2.text': `El relevo de las seis entra a las seis. Si a las seis y cuarto el compañero de noche no ha salido a dar la novedad, no bajéis a buscarlo.
 
-Se hace café y se espera.`,
+Se hace café, se espera y se llama a la Fundación.`,
   'lore.tablon-2-3.title': 'Llaves encontradas',
   'lore.tablon-2-3.text': `Con un llavero de la Virgen del Carmen. Dicen que llevan aquí colgadas desde antes de que yo entrase.
 
@@ -128,10 +128,10 @@ Es la iluminación. Se va a tapar el espejo.`,
   'lore.tablon-3-8.text': `Ya no se dice «turno de noche».
 
 Turno, y punto.`,
-  'lore.tablon-3-9.title': 'Norma sobre el rezagado',
-  'lore.tablon-3-9.text': `No se le habla. No se le toca. No se le mira más de lo que se tarda en contar tres. Ver dibujo.
+  'lore.tablon-3-9.title': 'Viajeros tras el cierre',
+  'lore.tablon-3-9.text': `El personal que encuentre viajeros en los andenes después del cierre les indicará la salida y no entablará conversación con ellos.
 
-> El dibujo está arrancado.`,
+> Con bolígrafo: «Y si dicen que llevan ahí desde el año sesenta, tampoco».`,
 
   // ------------------------------------------------------------ Nivel −4: cocheras
   'lore.tablon-4-1.title': 'Falta una herramienta',
@@ -150,12 +150,10 @@ La colecta sigue en pie.`,
   'lore.tablon-4-4.text': `Si alguna vez cuentan siete, no digan cuál sobra.
 
 Váyanse a casa. Si saben ir.`,
-  'lore.tablon-4-5.title': 'Se necesita personal',
-  'lore.tablon-4-5.text': `Puesto de responsabilidad. Se facilita uniforme.
+  'lore.tablon-4-5.title': 'Se ruega discreción',
+  'lore.tablon-4-5.text': `Con motivo del centenario vendrán visitas y prensa.
 
-No se exige experiencia *ni haber venido por su propio pie*.
-
-Razón: aquí.`,
+Se ruega al personal que no comente en presencia de extraños las averías, las obras pendientes ni las costumbres de la casa. Habrá gratificación.`,
   'lore.tablon-4-6.title': 'Señora Sanjuán',
   'lore.tablon-4-6.text': `Los zapatos que busca no se los lleve.
 
@@ -183,20 +181,18 @@ Los que excedan quedarán en depósito.`,
 
 El ocupante anterior, persona formal.`,
   'lore.tablon-5-3.title': 'Para mi madre',
-  'lore.tablon-5-3.text': `Madre: estoy bien. Aquí no hace frío. Me han dejado una gorra.
+  'lore.tablon-5-3.text': `Madre, estoy bien, no pase apuro. Aquí no hace frío y hay gente muy educada.
 
-No me quedo, ¿eh? Solo hasta que pase el siguiente.`,
-  'lore.tablon-5-4.title': 'Pendientes de recuento',
-  'lore.tablon-5-4.text': `Lozano, A.
-Sanjuán, M.
-Ortega, J.
-*{name}.*
-
-> Uno de ellos está tachado. No se ve cuál.`,
+Me quedo hasta que venga el siguiente, que ya no puede tardar. Guárdeme la cena.`,
+  'lore.tablon-5-4.title': 'Familias pendientes de avisar',
+  'lore.tablon-5-4.text': `Lozano, A. Avisada. Insiste.
+Peláez, R. Avisada. Conforme.
+Ortega, J. No avisar a la hija.
+*{name}.* Preparar sobre.`,
   'lore.tablon-5-5.title': 'Normas de urbanidad',
-  'lore.tablon-5-5.text': `Se ruega a los señores rezagados que no se coloquen detrás del personal.
+  'lore.tablon-5-5.text': `Se ruega a los señores que esperan que cedan el asiento a los recién llegados.
 
-Es de mal gusto.`,
+Los recién llegados suelen venir muy cansados.`,
   'lore.tablon-5-6.title': 'Horario',
   'lore.tablon-5-6.text': `Salidas: —
 

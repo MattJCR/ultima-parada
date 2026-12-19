@@ -1,90 +1,90 @@
 # Biblia narrativa
 
-Fuente de verdad de la historia. Todo texto nuevo sale de aquí; si algo contradice esto, se cambia esto primero. Creada el 2026-12-19 (encargo «Enganche y narrativa», tareas A, B y C de [ENGANCHE.md](ENGANCHE.md)). Aquí hay destripes completos.
+Fuente de verdad de la historia. Todo texto nuevo sale de aquí; si algo contradice esto, se cambia esto primero. Versión 2 (2026-12-19), con los cambios del diseñador: la Sombra ya estaba allí, fuera la gorra, alguien con poder mantiene el metro abierto, conexiones sutiles y relatos terminados. Aquí hay destripes completos.
 
-## 1. Premisa y pregunta
+## 1. Premisa
 
-Te duermes en el último tren. Despiertas en un banco. Cada salida te devuelve abajo.
+Te duermes en el último tren y despiertas en un banco. No eres el primero. Hace más de un siglo que desaparece gente en este metro, y quien manda lo sabe.
 
-**La pregunta que el jugador se hace:** ¿quién estuvo en este banco antes que yo, y por qué sabe alguien mi nombre?
-**La promesa:** «He bajado a buscarlo. Voy dejando en cada planta lo que averiguo» (la hoja de Marta, en el banco, primer minuto).
-**Cómo muta:** quién es Marta → a quién busca → qué es el recuento → quién tiene que quedarse.
+**Lo que el jugador se pregunta:** quién dejó estos papeles, qué les pasó, qué hay abajo y por qué nadie cierra esto.
 
-## 2. La verdad (nunca se dice entera)
+## 2. La verdad (ningún texto la cuenta entera)
 
-**El metro cuenta.** Cada noche, al cierre, los que han entrado tienen que ser los mismos que han salido. Quien se queda dormido y no sale descuadra la cuenta, y el metro no lo devuelve: es un *rezagado*. Alguien tiene que llevar el recuento. Ese es **el revisor**, y solo puede irse cuando otro se pone la gorra.
+**Las estaciones ya estaban.** En 1919 las cuadrillas del contratista **don Augusto Belmonte** abrían el primer túnel y dieron con una estación terminada: azulejo, bancos, un reloj parado y las lámparas encendidas. Debajo de los bancos había ropa y zapatos de muchas épocas.
 
-Cronología:
-1. **1919.** Al excavar la prolongación hacia abajo, las cuadrillas encuentran una estación ya hecha, con bancos y la luz encendida. La compañía la abre sin preguntar y contrata un revisor para cuadrar el cierre: **Eusebio Garrido**.
-2. **1919–1951.** Garrido descubre la regla. Aprende que «que nadie se quede» no se puede cumplir, y que el metro quiere lo contrario. Espera sucesor.
-3. **Años 60.** Se tapian las plantas bajas. La cuenta sigue. La prensa da cifras redondas.
-4. **Hace unos años. Andrés Lozano**, carpintero, vuelve en el último tren. Se duerme de pie, con la correa del asidero enrollada dos veces en la muñeca para no caerse. No sale. Es un rezagado.
-5. **Marta Sanjuán**, su mujer, baja a buscarlo. Es metódica: horarios, recortes, preguntas. Habla con **Julián Ortega**, jefe de estación de noche, que la deja quedarse tras el cierre.
-6. **Ortega** lleva el recuento «de prestado». No se pone la gorra, así que no puede irse ni ser relevado: turnos repetidos, la misma fecha, el mismo café caliente. Intenta salir en el tren de mantenimiento y vuelve al punto de partida.
-7. **Marta** llega abajo, encuentra a Andrés (ya no la reconoce; mide demasiado; sigue con la correa en la muñeca) y entiende que para sacar a uno tiene que quedarse otro. No sabemos qué decide.
-8. **Hoy.** Falta uno desde hace mucho. Te han sentado en su banco. El billete lleva tu nombre porque ya estás contado como candidato a la gorra.
+**Belmonte dijo que la había construido él.** Inauguró la línea en un tiempo que nadie se explicó, se hizo rico y puso su nombre en placas y estatuas. Pagó el silencio de los obreros y despidió al ingeniero.
 
-**El final** (la Sombra en la escalera): lo que te arrastra de vuelta es Andrés. No lo dice nadie; lo dice la correa de la muñeca. La cuenta vuelve a cuadrar.
+**Dentro ya vivía algo.** Los empleados lo llaman **el inquilino** o «el de abajo». Es muy alto, no tiene cara y se queda quieto mientras lo miran; mirarlo mucho rato hace daño. No es ninguno de los desaparecidos ni lo fue nunca. No se explica qué es ni desde cuándo está. Se queda con la gente que se duerme: despiertan en su estación y, con el tiempo, olvidan la calle y se quedan sentados esperando un tren.
 
-## 3. Los tres hilos
+**No se cierra porque cerrar es investigar.** Una inspección vería que no hay proyecto, ni jornales de excavación, ni escombro, y que la piedra es más vieja que la ciudad. Los herederos de Belmonte siguen en el consejo, son dueños de un periódico, indemnizan a las familias y archivan «sin novedad».
 
-Cada uno tiene una pieza por nivel. Se deben entender en cualquier orden: cada pieza repite un dato clave con otras palabras.
+## 3. Cronología
 
-| Nivel | Marta (busca) | Ortega (aguanta) | El revisor (origen) |
+1. **1919.** Aparece la estación. **Eusebio Garrido**, capataz, se lo cuenta por carta a su mujer. Desaparece Paco, el barrenero.
+2. **1919–1948.** Belmonte hace a Garrido vigilante de noche, con casa, para tenerlo callado. Garrido ve que se llevan viajeros y deja escrito dónde hay pruebas.
+3. **1966.** Se tapian las plantas bajas. Los trenes siguen pasando.
+4. **Los últimos veinte años.** **Julián Ortega**, jefe de estación de noche, firma «sin novedad» a cambio de un sobre y apunta en secreto los nombres.
+5. **Este año.** **Andrés Lozano**, carpintero, no vuelve. Su mujer, **Marta Sanjuán**, baja a buscarlo. La periodista **Rosa Cifuentes** investiga con la lista de Ortega y la apartan. El periódico de los Belmonte celebra el centenario.
+6. **Hoy.** Despiertas en un banco.
+
+## 4. Los tres hilos (completos, una pieza por nivel)
+
+| Nivel | Marta (este año) | Ortega (la tapadera) | Eusebio (el origen, 1919–1948) |
 | --- | --- | --- | --- |
-| −1 | `marta-1` quién es Andrés y cómo desapareció | `ortega-1` parte: un dormido que no sale en la cuenta | `revisor-1` el nombramiento: la gorra y el silbato |
-| −2 | `marta-2` los horarios no cuadran; Ortega la deja quedarse | `ortega-2` el relevo no llega; su propia letra | `revisor-2` descubre que la cuenta se comprueba sola |
-| −3 | `marta-3` testigos: alguien alto, con una correa | `ortega-3` la regla: entran los que salen | `revisor-3` intenta echar a un dormido y falta otro |
-| −4 | `marta-4` los zapatos de Andrés; empieza a olvidar su cara | `ortega-4` se sube a la locomotora y vuelve | `revisor-4` el primer sucesor que rechaza |
-| −5 | `marta-5` lo encuentra | `ortega-5` «no cojas la gorra» | `revisor-5` la última página: la petición |
+| −1 | `marta-1` cómo desapareció Andrés | `ortega-1` el parte que firma y lo que pasó de verdad | `revisor-1` la estación que ya estaba |
+| −2 | `marta-2` Ortega la deja quedarse; una cruz de lápiz rojo | `ortega-2` el sobre, veintidós años | `revisor-2` Belmonte la presenta como suya |
+| −3 | `marta-3` lo que cuenta la limpiadora; lo ve | `ortega-3` se ve a sí mismo en Marta | `revisor-3` desaparece Paco |
+| −4 | `marta-4` los que esperan sentados; la chaqueta | `ortega-4` habla con la periodista | `revisor-4` lo que había bajo el andén |
+| −5 | `marta-5` lo encuentra y suben | `ortega-5` carta a su hija y baja | `revisor-5` dónde dejó la prueba |
 
-Piezas antiguas que se enganchan: `l1-n2` y `l1-n6` (Ortega), `l2-n4` (relevo a Ortega), `l3-n6` (carta de Andrés a Marta), `l4-n6` (cabina), `l5-n2` (diario del revisor), `l5-o2` (gorra), `bench-*` (quien despertó antes).
+Los `id` `revisor-*` se conservan (el diario guardado los usa); el hilo es el de Eusebio.
 
-## 4. Qué debe sospechar el jugador
+**Finales de cada hilo.** Marta encuentra a Andrés y suben; él le pide que vaya delante. Ella llega sola arriba (`periodico-5`). Ortega manda la lista y baja a buscar a los que dio por buenos. Eusebio muere sin contarlo, pero deja la prueba (el informe del ingeniero, `libro-5`).
 
-- **−1:** hay alguien más buscando a alguien. La empresa cuenta a la gente.
-- **−2:** el tiempo no pasa igual. Los empleados tampoco pueden salir.
-- **−3:** la cuenta es la causa. Lo que vigila los andenes fue una persona.
-- **−4:** bajar no es huir. Me están preparando.
-- **−5:** el que me sigue tiene nombre. La gorra es mi talla.
+**El final del juego** (la escalera) es lo mismo que le pasó a Marta, visto desde quien sí se vuelve.
 
-## 5. Lo que nunca se dice
+## 5. Conexiones sutiles
 
-- Qué es el metro ni quién construyó la estación encontrada.
-- Que la Sombra es Andrés (solo la correa: `marta-1`, `marta-3`, `marta-5`, `l3-n6`, y el asidero del modelo).
-- Qué decide Marta.
-- La cifra exacta de desaparecidos (hay tres versiones).
-- Ningún texto dice «no hay salida».
+Ningún texto señala a otro ni explica la relación. Se unen por cosas:
 
-## 6. Patrones reales de los que bebe
+- El **lápiz rojo de carpintero** y las medidas de Andrés: cruces en la pared, objetos perdidos, la mujer de las escaleras. `1,58` es lo que mide Marta.
+- **Tres pitidos** de la locomotora, o un silbido: el inquilino imita lo que oye.
+- El **dos de la calle Alameda**: la casa que Belmonte dio a Eusebio.
+- Los **sobres** de la Fundación y la frase «sin novedad».
+- **No volverse** en las escaleras.
 
-Se toma el patrón, nunca nombres ni hechos de personas reales. Los periódicos y compañías son inventados.
+## 6. Lo que nunca se dice
 
-| Patrón real | Qué se toma | Dónde |
-| --- | --- | --- |
-| Estación de Chamberí (cerrada en 1966; los trenes seguían pasando despacio; billetes en las papeleras) | la estación tapiada que se cruza sin parar | `recorte-2`, `periodico-2` |
-| Torre del Bierzo, 1944 (cifra oficial frente a «vox populi») | la nota oficial que da una cifra y el pueblo otra | `recorte-4`, `periodico-4` |
-| Balvano, 1944 (viajeros sin billete que nadie había contado) | la lista que no coincide | `recorte-4` |
-| Estación Kisaragi (mensajes en directo con la batería bajando) | mensajes transcritos con el porcentaje de batería | `recorte-3` |
-| UVB-76 (señal continua de la que a veces se escapa una voz) | el zumbido de la línea interior | `periodico-3`, `registro-3` |
-| Leyendas de vagón fantasma y de maquinistas que ven gente en los túneles | testimonios a medias, «yo no lo cuento en casa» | `periodico-5`, tablones |
-| Rumor de que los empleados evitan ciertos destinos | el cuadrante con turnos que nadie quiere | `registro-1`, tablones |
+- Qué es el inquilino ni quién construyó la estación.
+- Qué pasó con Andrés en el último escalón, ni si Marta se volvió.
+- La cifra de desaparecidos (hay varias).
+- Cómo se sale de verdad. Ningún texto dice «no hay salida».
 
-## 7. Cómo se escribe (español)
+## 7. De qué relatos bebe
 
-Referencias leídas: Bécquer («El monte de las ánimas») y Quiroga («El almohadón de pluma», «La gallina degollada», «El conductor del rápido»).
+Se toma la forma del relato, nunca nombres ni hechos de personas reales. Periódicos, compañías y personas son inventados.
 
-1. Primero el dato vulgar, luego lo que no encaja, **sin comentarlo**. «El café de hoy sabe salado».
-2. No se nombra el miedo. Se cuenta lo que hace el cuerpo o lo que la persona deja de hacer.
-3. Un adjetivo exacto, o ninguno. Nada de «siniestro», «inquietante», «ancestral».
-4. Detalles con número: la vía, la hora, las pesetas, el número de chapa.
-5. Quien escribe duda y se explica mal que bien: «Será el cansancio», «no me hagas mucho caso».
-6. Habla de la calle en lo personal («que no», «ya ves», «total», «a ver»); giros de oficio en lo oficial («se ruega», «sin novedad», «doy parte»).
-7. Frases largas que se acumulan y una corta que cierra.
-8. El final es una cosa concreta o una frase plana, nunca una moraleja.
-9. Sin tríadas simétricas ni «como si» encadenados.
-10. Cada voz tiene sus manías: Marta apunta horas y se corrige; Ortega es seco y tiene guasa amarga; Garrido escribe como en 1920, correcto y ceremonioso; la prensa es pomposa y prudente; la empresa nunca admite nada.
+| Relato | Qué se toma |
+| --- | --- |
+| La estación Kisaragi (foro japonés, 2004) | mensajes en directo con la batería bajando, el hombre amable, el último mensaje raro |
+| Leyendas del metro de Moscú | el empleado que no se jubila y camina los túneles; el tren de madrugada con gente de otra época |
+| Tirso de Molina (Madrid) | huesos que aparecen al excavar y se tapan con azulejo para no parar la obra |
+| Chamberí (Madrid, cerrada en 1966) | la estación a oscuras que se ve desde el tren |
+| Leyendas del metro de México | el que se duerme y despierta solo; el personal que ve a alguien y nadie lo apunta |
 
-## 8. Formato de los textos
+## 8. Cómo se escribe
 
-Marcas que entiende el lector (`ui/documentLayout.ts`): `# ` titular, `## ` fecha o subtítulo, `> ` anotación a mano, `-- ` firma, `===` salto de página, `*así*` resaltado en rojo (pocas veces y solo en lo que el jugador debe recordar).
+Referencias: Bécquer («El monte de las ánimas») y Quiroga («El almohadón de pluma», «El conductor del rápido»).
+
+1. Se escribe **como habla y escribe una persona**, no como un eslogan. Se cuenta una historia con sus rodeos: qué hacía, quién estaba, qué le dijeron, y en medio aparece lo raro.
+2. Frases normales, encadenadas. Nada de parrafitos de una línea para dar golpe, ni remates ingeniosos.
+3. Lo cotidiano va primero y con detalle: la cena, el sueldo, el frío, los niños.
+4. No se nombra el miedo ni se comenta lo raro.
+5. Cada voz tiene la suya. **Marta** escribe deprisa, se va por las ramas y se disculpa. **Ortega** es seco, de oficio, con guasa amarga. **Eusebio** es un capataz de pueblo de 1919: llano, respetuoso, con alguna frase hecha. La **prensa** es pomposa si es de los Belmonte y sobria si es La Linterna.
+6. Prohibido lo que suene a traducción («no obstante haber», «se ha visto», juegos de palabras que solo funcionan en inglés).
+7. Todo relato y toda noticia **terminan**.
+8. El rojo (`*así*`) casi nunca: como mucho una vez en un documento y solo en algo que une piezas.
+
+## 9. Formato de los textos
+
+Marcas que entiende el lector (`ui/documentLayout.ts`): `# ` titular, `## ` fecha o subtítulo, `> ` anotación a mano, `-- ` firma, `===` salto de página, `*así*` en rojo.

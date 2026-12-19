@@ -6,236 +6,266 @@
 export const threads = {
   // ------------------------------------------------------------ La hoja del banco (primer minuto)
   'lore.bench-m1.title': 'Hoja arrancada de un cuaderno',
-  'lore.bench-m1.text': `## Para quien se despierte en este banco
+  'lore.bench-m1.text': `## Para quien se despierte aquí
 
-No te asustes. O asústate, pero no salgas corriendo, que yo lo hice y no sirve de nada.
+Mire, no sé quién es usted ni si va a leer esto, pero yo también me desperté en un sitio así sin saber cómo había llegado, bueno, yo no, yo bajé andando, ya me lío. Lo que quiero decir es que no salga corriendo. La salida que parece la salida no suele serlo y se cansa uno para nada.
 
-Me llamo Marta. Busco a mi marido. Cogió el tren de las 00:42, se quedó dormido y no ha vuelto a subir a la calle. En este banco ha dormido más gente que en mi casa. Mira la pared y lo verás.
+Me llamo Marta. Mi marido cogió el último tren hace tres semanas y no ha llegado a casa. En la comisaría me dicen que los hombres a veces se van, que le dé tiempo. Mi marido no sabe ni irse de una comida de trabajo.
 
-He bajado a buscarlo. En cada planta voy dejando lo que averiguo, por si alguien viene detrás. Por si luego no puedo contarlo yo.
+He visto dónde guardan los abrigos que nadie reclama y no son tres ni cuatro, son percheros enteros. Así que voy a bajar. Si por el camino ve una cruz pequeña hecha con lápiz rojo de carpintero, de esos planos, hágame el favor de fijarse hacia dónde apunta.
 
-Una cosa antes. Aquí abajo *cuentan*. Cuentan a la gente. Si ves un contador, míralo bien y acuérdate del número.
+Y no se duerma. Ya sé que entran ganas.
 
--- Marta S.
+-- Marta Sanjuán
 
-> Debajo, con otra tinta y otra letra, muy apretada: *{name}*. Es tu nombre.`,
+> Debajo, con otra letra, muy despacio, como copiada: {name}.`,
 
   // ------------------------------------------------------------ Marta: la que busca
-  'lore.marta-1.title': 'Cuaderno de Marta (I): el día once',
-  'lore.marta-1.text': `## Martes, de noche. Estación Central
+  'lore.marta-1.title': 'Cuaderno de Marta: la noche del once',
+  'lore.marta-1.text': `## Domingo. En la mesa de la cocina
 
-Lo apunto todo porque en la comisaría me preguntaron cosas que no supe contestar y me dio vergüenza.
+Voy a escribirlo todo seguido porque cada vez que lo cuento me preguntan algo distinto y acabo dudando hasta de la hora.
 
-Andrés salió del taller a las once y media. Me llamó desde el andén: que cogía el de las 00:42, que no le esperase con la cena, que venía muerto. Le dije que no se durmiera. Se rio. Él se duerme de pie, es así. Va agarrado y, para no caerse, *se da dos vueltas con la correa del asidero en la muñeca*. Tiene la marca de hacerlo. Se la he visto mil noches al quitarse la camisa.
+Andrés tenía que entregar una cocina entera el lunes y se quedó en el taller. A las doce y veinte me llamó desde el andén. Que ya estaba, que venía muerto, que no le esperase con la tortilla porque se la iba a comer fría igual. Le dije que no se durmiera, que la última vez acabó en Cocheras y tuve que ir a por él en bata. Se rio y me dijo que iba de pie. Como si eso fuera una garantía, con él.
 
-Abrigo gris. Le falta el tercer botón, se lo iba a coser el domingo.
+Oí llegar el tren. Oí las puertas. Luego me preguntó si quedaba pan.
 
-A las dos y cuarto le llamé y daba señal. A las tres seguía dando señal. A las cuatro descolgó alguien que no era él, *respiró un rato* y colgó.
+A las dos calenté la tortilla otra vez, no sé para qué. A las tres llamé a su hermana y me llevé una bronca. A las cuatro daba señal y lo cogió alguien. No dijo nada. Se oía como un sitio muy grande, con goteras, y muy lejos una mujer anunciando que el tren con destino a no sé dónde iba a efectuar su entrada. A esas horas no hay trenes, eso lo sabe cualquiera.
 
-El de la taquilla dice que el 00:42 llegó a la última parada vacío. Lo dice mirando el cajón. He venido tres noches seguidas a la misma hora. La tercera se ha levantado y me ha dicho, muy bajito, que pregunte por Ortega, el de noche. Y que él no me ha dicho nada.`,
+===
 
-  'lore.marta-2.title': 'Cuaderno de Marta (II): los horarios',
-  'lore.marta-2.text': `## Jueves. Intercambiador
+En las taquillas un señor me dijo que el último llegó a Cocheras vacío, que lo ponía en el parte, y me lo dijo sin levantar la vista del cajón. He vuelto tres noches a la misma hora. La tercera cerró la ventanilla, salió a fumar conmigo y me preguntó si mi marido era de los que se duermen. Le dije que de los peores. Estuvo un rato callado y me dijo que preguntara por Ortega, el de noche, y que de él yo no sabía nada.`,
 
-He copiado el cuadro de horarios a mano, dos veces. El que está en la pared y el que me ha dejado Ortega, que es el de ellos. Se diferencian en un solo tren, el de las 00:42. En el de la calle termina en Cocheras. En el suyo no termina: hay una raya.
+  'lore.marta-2.title': 'Cuaderno de Marta: el hombre del café',
+  'lore.marta-2.text': `## Jueves, ya de madrugada. En la garita
 
-Ortega es un hombre seco, de unos cincuenta, que huele a café recalentado. Cuando le enseñé la foto no le miró la cara a Andrés, le miró las muñecas. Luego me preguntó si era de los que se duermen. Le dije que sí y se quedó tanto rato callado que pensé que se había dormido él.
+Ortega no es lo que me esperaba. Me esperaba un tipo antipático y me ha salido un tipo antipático que hace café de puchero en un infiernillo y te lo pone en vaso de duralex sin preguntar si quieres.
 
-Me deja quedarme después del cierre con tres condiciones, y las apunto:
+Le enseñé la foto de la boda de mi prima, que es la única en la que Andrés sale de frente. La miró mucho. Luego abrió el cajón, sacó una libreta de tapas negras, pasó el dedo por unas cuantas hojas y la volvió a cerrar. No me dejó verla. Me preguntó la hora de la llamada, la línea, el coche. Cuando le dije lo de la mujer que anunciaba el tren se le cayó ceniza en el pantalón y no se la sacudió.
 
-No sentarme en ningún banco del vestíbulo.
-No contestar si la megafonía dice mi nombre.
-Y no preguntarle cuánto lleva él aquí.
+Me deja quedarme después del cierre. Me ha puesto condiciones como a una niña: que no me siente en los bancos del vestíbulo, que si me llaman por megafonía no vaya, y que si veo a alguien muy alto al fondo no le aparte los ojos hasta que esté detrás de una puerta, pero que tampoco me quede mirando como una boba, que sienta mal. Me reí. Él no.
 
-La tercera me la he saltado a la media hora. Me ha dicho que *desde el lunes*. Yo estuve aquí el lunes. Me ha dicho que él hablaba de otro lunes.`,
+===
 
-  'lore.marta-3.title': 'Cuaderno de Marta (III): la limpiadora',
-  'lore.marta-3.text': `## Andenes profundos. No sé qué día
+Volviendo del aseo me fijé en el azulejo, a la altura de la cadera. Una cruz pequeñita en rojo y al lado un número, *1,58*.
 
-Aquí abajo el teléfono no coge nada y marca siempre la misma hora. Voy contando las noches con rayas en el cuaderno: llevo cinco, o seis, la de ayer puede que la haya puesto dos veces.
+Me he tenido que sentar en el suelo. Andrés me midió con su lápiz contra el marco de la puerta la semana que alquilamos el piso, para saber a qué altura ponerme la balda de la cocina. Se pasó años llamándome uno cincuenta y ocho cuando quería hacerme rabiar.
 
-He hablado con una limpiadora. No quiso decirme cómo se llama, y lo entiendo. Dice que hay uno que se queda en la boca del túnel cuando se va el último tren. Que es muy alto, *demasiado*, y que no se mueve mientras lo miras. Que ella friega de espaldas.
+Ortega ha venido a ver por qué tardaba. Ha mirado la pared y ha dicho: «Esa es de hoy». Es la primera vez que le oigo la voz temblar.`,
 
-Le pregunté si llevaba un abrigo gris. Me dijo que un abrigo sí llevaba, que el color ya no se distinguía. Que le colgaba algo de la mano, como una correa.
+  'lore.marta-3.title': 'Cuaderno de Marta: la señora Consuelo',
+  'lore.marta-3.text': `## No sé qué día, el móvil marca siempre lo mismo
 
-Le enseñé la foto. La miró un buen rato y me la devolvió diciendo que en los hombros se daba un aire, y que hiciera el favor de no volver a sacarla en ese andén.
+Aquí abajo he conocido a Consuelo, que limpia, o limpiaba, no me ha quedado claro. Debe de andar por los setenta y lleva una bata de una contrata que no existe desde que yo iba al colegio. Me ha dado medio bocadillo de mortadela y me ha contado su vida entera mientras fregaba el mismo tramo una y otra vez.
 
-La he sacado esta noche.
+Que entró a trabajar para pagarle la carrera al chico. Que el chico ya la habrá terminado. Que las primeras semanas subía a casa y que un día se echó una cabezada en el cuarto de las escobas. Me lo ha contado sin darle importancia, como quien cuenta que perdió el autobús.
 
-Desde el fondo del túnel *algo ha dado un paso*.`,
+También me ha hablado del inquilino, así lo llama. Que ya estaba cuando esto se abrió, que su suegro se lo oyó a un capataz. Que no es mala persona, ha dicho, y luego se ha quedado pensando y ha dicho que persona tampoco. Que le gusta la gente dormida. Que friega siempre de cara al túnel.
 
-  'lore.marta-4.title': 'Cuaderno de Marta (IV): los zapatos',
+===
+
+Esta noche lo he visto. Estaba yo atándome una zapatilla y al levantar la cabeza había alguien al final del andén, tan alto que la cabeza le daba casi en el cartel de la estación. No tenía cara. No es que estuviera oscuro, es que no había dónde ponerla. Me acordé de Ortega y no dejé de mirarlo mientras andaba hacia atrás hasta la puerta, con los ojos ardiendo y un dolor de cabeza que todavía me dura.
+
+No se movió nada. Cerré la puerta y le oí silbar lo que silba Andrés cuando lija.`,
+
+  'lore.marta-4.title': 'Cuaderno de Marta: los que esperan',
   'lore.marta-4.text': `## Cocheras
 
-Estaban en el suelo de un coche apagado, uno al lado del otro, como los deja él debajo de la cama: los zapatos marrones, con las medias suelas que le puso el de la calle Toledo. Los cordones atados. Dentro del izquierdo, un billete del 00:42.
+He encontrado a los demás.
 
-Me he sentado en el suelo del coche y no sé cuánto he estado. No he llorado. Me he puesto a hacer cuentas: si ha dejado los zapatos, va descalzo. Va a coger frío en los pies, con lo que es él para los pies.
+Están en un vagón apagado al final de la nave, sentados como se sienta cualquiera, con el bolso en las rodillas, las manos cruzadas. Un señor con un periódico abierto. Dos chicas con mochila. Un soldado de los de antes, con polainas. Una mujer con la cesta de la compra y los puerros asomando, secos como esparto. Ninguno duerme, que es lo peor, tienen los ojos abiertos y miran a la puerta como se mira cuando tarda el tren. Di las buenas noches y la de la cesta me contestó muy amable que ya no podía tardar.
 
-Luego he querido acordarme de su cara y me ha costado. Me acuerdo del botón, de la marca de la muñeca, de cómo carraspea antes de decir que no. De la cara, a trozos.
+Andrés no está. Está su chaqueta de pana, doblada en un asiento, con las mangas metidas para dentro como la dobla él. En el bolsillo, el metro amarillo y un billete. Me la he puesto. Huele a cola blanca y a tabaco, y eso que me juró que lo había dejado.
 
-Ortega dice que eso es lo primero que se pierde aquí, la cara de los demás, y que después viene la propia. Lo ha dicho pasándose la mano por la suya, como quien comprueba que sigue ahí.
+===
 
-Si alguien lee esto: se llama *Andrés Lozano*. Que conste en algún sitio.`,
+Me he sentado un momento al lado de la señora, solo por descansar las piernas. No sé cuánto ha sido. Cuando he querido darme cuenta tenía yo también las manos cruzadas y estaba mirando la puerta, y no me acordaba de cómo se llama nuestra calle. Me la he tenido que mirar en el carné.
 
-  'lore.marta-5.title': 'Cuaderno de Marta (V): abajo del todo',
+Escribo su nombre para que no se me vaya: *Andrés Lozano*. Carpintero. Se muerde el bigote cuando echa cuentas. Ronca solo del lado izquierdo. Tiene una cruz más abajo, en la puerta de las escaleras.`,
+
+  'lore.marta-5.title': 'Cuaderno de Marta: abajo del todo',
   'lore.marta-5.text': `## La estación vieja
 
-Lo he visto.
+Lo tengo. Lo tengo aquí al lado, comiéndose lo que quedaba del bocadillo de Consuelo.
 
-Estaba de pie al final del andén, agarrado a un asidero que no cuelga de ningún vagón. Dos vueltas en la muñeca. Me he ido acercando mientras le hablaba de cosas de casa, de la persiana que no baja, de su hermana, para que me oyera la voz. Mientras le miraba no se movía. He aguantado sin pestañear hasta que se me caían las lágrimas, y cuando ya no he podido más, *estaba pegado a mí*.
+Estaba sentado en el último banco, muy derecho él, que en su vida se ha sentado derecho. Me miró como se mira a una señora que pregunta por una calle. Le dije quién era y me pidió perdón, muy educado, que no caía. Me senté, no al lado, enfrente, en el suelo, y empecé a contarle cosas. La persiana que no baja. Lo de su hermana. Que se le ha muerto el geranio. Que me debe cuarenta euros de la lotería. Estuve así no sé si una hora o dos y él, nada, muy correcto, asintiendo.
 
-Olía a serrín. Eso no se lo han quitado.
+Al final me cansé y me puse de pie para estirarme, y me miró de arriba abajo, guiñando un ojo, como cuando calcula una tabla. Dijo: uno cincuenta y ocho. Y se le descompuso la cara.
 
-Aquí lo pone sin adornos: para que uno salga de la cuenta tiene que entrar otro. La gorra está ahí, encima del banco. Me la he probado. Me queda grande.
+===
 
-Si estás leyendo esto y a ti te queda bien, *no te la dejes puesta por mí*. Tampoco te pido que no lo hagas. No sé lo que pido.
+Vamos a subir. Hay una escalera larga detrás del andén, con los escalones gastados por el medio, y arriba se ve una luz que parece de farola. El inquilino está al fondo desde hace un rato y Andrés no quiere que le dé la espalda. Dice que vaya yo delante, que conozco el camino, que él sube detrás mirando hacia abajo, y que si me paro o él se calla, que no me vuelva por nada del mundo.
 
-Que alguien le cosa el botón.
+Le he hecho jurar que viene. Ha dicho que dónde va a ir sin mí, con lo que tarda él en hacerse una tortilla.
 
--- Marta`,
+Dejo el cuaderno aquí, en el primer escalón, porque necesito las dos manos para agarrarme. Luego bajan a por él o que se quede, me da igual.`,
 
-  // ------------------------------------------------------------ Ortega: el que aguanta
-  'lore.ortega-1.title': 'Parte de noche de J. Ortega',
+  // ------------------------------------------------------------ Ortega: la tapadera
+  'lore.ortega-1.title': 'Parte de noche, con letra de Ortega',
   'lore.ortega-1.text': `## Estación Central. Turno de noche
 
-00:42. Sale el último. Sin incidencias.
-00:55. Recorro andenes y vestíbulo. Cierro taquilla.
-01:05. Recuento de tornos: entradas 4.117, salidas 4.116.
-01:10. Vuelvo a contar. Las mismas.
-01:20. Un viajero dormido en el banco 3. Varón, abrigo gris, carpintero por las manos. Le toco el hombro. No despierta. Respira.
-01:25. Voy a por un vaso de agua.
-01:27. El banco está vacío. El asiento sigue caliente.
+00:42. Sale el último tren sin incidencias.
+01:00. Ronda de andenes y vestíbulo. Aseos comprobados.
+01:15. Cierre de cancelas. Torniquetes: entradas 4.117, salidas 4.116.
+01:30. Sin novedad.
 
-Recuento definitivo: *falta uno*. Marco la casilla de «sin novedad» porque es la única que trae el impreso.
+> Esto es lo que se manda arriba. Lo de la una y veinte no cabe en el impreso: en el banco tres había un hombre dormido, abrigo gris, de unos cincuenta, con las manos de trabajar. Le toqué en el hombro y le dije buenas noches, caballero, que cerramos. Abrió un ojo, me dijo que cinco minutos y le dije que bueno.
 
-> Julián, es la tercera vez este mes. Yo no firmo más partes de estos. — Ruiz
-> No firmes. Cuenta.`,
+> Me fui a mear. Cinco minutos no eran. Cuando volví estaba el banco vacío con el asiento caliente, las cancelas cerradas con mi llave y la llave en mi bolsillo.
 
-  'lore.ortega-2.title': 'Libreta de Ortega: sin relevo',
-  'lore.ortega-2.text': `A las seis tenía que entrar Valls. A las seis y media he telefoneado a su casa y me ha cogido la mujer, que Valls está durmiendo, que trabaja de noche. Le he dicho que de noche trabajo yo. Me ha preguntado quién era y, cuando se lo he dicho, ha colgado.
+> Ruiz, que vino a por el termo, dice que se habrá ido por Mantenimiento. Mantenimiento está tapiado desde antes de que Ruiz naciera. Le he dicho que sí, que se habrá ido por Mantenimiento, y he puesto sin novedad, que es lo que hay que poner.`,
 
-A las siete no había amanecido. Dentro no tiene por qué notarse, pero es que no se ha oído ni el camión del pan.
+  'lore.ortega-2.title': 'Libreta de Ortega: el sobre',
+  'lore.ortega-2.text': `La primera fue hace veintidós años, una mujer con una jaula de canario tapada con un paño. La vi subirse al banco a dormir y a la media hora estaba la jaula sola, con el pájaro cantando. Di parte. Yo entonces daba parte de todo, era un primavera.
 
-He ido a apuntar «sin relevo» en la hoja y ya estaba apuntado. Mi letra. *Catorce veces*, una debajo de otra, cada una un poco más torcida.
+A los tres días vino a verme un señor de la Fundación Belmonte, muy bien trajeado, que olía a colonia cara. Me invitó a un café en el bar de enfrente y me estuvo preguntando por mi niña, que tenía seis años, por el colegio, por si no estaríamos mejor en un piso con ascensor. No mencionó a la mujer hasta los postres. Dijo que había aparecido, que estaba en casa de una hija, que hay personas mayores que se desorientan. Me dio un sobre por las molestias y me pidió el parte para corregirlo.
 
-He ido a hacer café. Estaba hecho.
+===
 
-La señora Sanjuán sigue aquí. Le he dicho que se vaya, por decírselo. Me ha preguntado por dónde.`,
+Me quedé el sobre. Lo voy a decir como fue porque en esta libreta no miento: lo cogí, lo conté en el váter del bar y me pareció muy bien que la señora estuviera con su hija. El canario me lo llevé a casa. Vivió cuatro años y mi niña se creyó siempre que se lo había comprado.
 
-  'lore.ortega-3.title': 'Libreta de Ortega: las cuatro cosas',
-  'lore.ortega-3.text': `Lo paso a limpio para el que venga, que no le cueste a él lo que a mí.
+Desde entonces pongo sin novedad y el día 15 llega el sobre. Y desde entonces apunto aquí a cada uno, con la fecha y lo que dejó. No sé para qué. Para no dormir, será.
 
-Una. Aquí no se cierra hasta que *los que salen son los que entraron*.
+Van ciento doce. Yo solo llevo las noches de una estación.`,
 
-Dos. El que se duerme no sale. No es culpa suya ni de nadie. Se duerme y ya no cuadra.
+  'lore.ortega-3.title': 'Libreta de Ortega: la de la foto',
+  'lore.ortega-3.text': `Ha venido una a preguntar por un marido. Vienen muchas, y muchos, y los despacho bien: les digo que pregunten en la policía, que dejen el teléfono, que ya les llamaremos. Con cara de pena, eso me sale solo.
 
-Tres. Al que no cuadra se lo queda el túnel. Le va creciendo el cuerpo, o se le va la cara, o las dos cosas. Yo he visto a tres.
+Con esta no me ha salido. Es pequeña, habla por los codos, lleva la foto metida en una funda de plástico de las del abono para que no se le moje. Y me ha dicho que a las cuatro de la mañana al móvil de él lo cogió alguien y se oía anunciar un tren. En veintidós años es la primera que me trae eso.
 
-Cuatro. Alguien tiene que llevar la cuenta. Con la gorra puesta se puede subir a la calle, el día que otro la coja. Sin gorra no se sube nunca.
+La he dejado quedarse. Sé lo que hago y sé que está prohibido. Le he explicado lo que me explicó a mí el viejo Moreno cuando entré, que a él se lo explicó otro: al inquilino no se le da la espalda, pero tampoco se le mira de más, y no se le contesta aunque hable como tu madre. Que ya estaba aquí cuando llegaron los de las obras. Que las obras no hicieron falta.
 
-Yo la cuenta la llevo, pero la gorra no me la he puesto. La tengo en el cajón. Por eso estoy como estoy, ni dentro ni fuera, haciendo el lunes desde hace Dios sabe cuánto.
+===
 
-Y yo que me creía muy listo.`,
+A la tercera noche ha encontrado una señal de su marido en la pared. La he visto. Reciente. Se ha puesto a llorar y a reírse a la vez, y yo me he metido en la garita a hacer como que ordenaba llaves.
 
-  'lore.ortega-4.title': 'Libreta de Ortega: hacia arriba',
-  'lore.ortega-4.text': `He sacado la máquina de mantenimiento. Tengo la tarjeta, me sé las agujas, he sido maquinista once años. He tirado para arriba y no he parado en nada, ni en los rojos.
+Tengo ciento veintitantos nombres en el cajón y no he ido a buscar a ninguno. A ninguno. Me decía que no se podía.`,
 
-Cuarenta minutos subiendo. La rampa se notaba en los riñones, de verdad que se notaba. He visto pasar el andén de mi barrio, con sus carteles, con una mujer esperando con el carro de la compra. He pitado. Ha levantado la cabeza.
+  'lore.ortega-4.title': 'Libreta de Ortega: La Linterna',
+  'lore.ortega-4.text': `He quedado con una periodista, Rosa Cifuentes, de La Linterna. Una cría, con las uñas comidas y una grabadora. Quedamos en una churrería lejos de cualquier boca de metro, que ya son ganas.
 
-Al minuto entraba en Cocheras por el otro lado, bajando, con el motor frío como si no lo hubiera arrancado nadie.
+Le llevé la libreta y una cosa que no había enseñado nunca: la nómina de Moreno, donde pone que en 1958 se le paga un plus «por silencio en el servicio», así, mecanografiado, que hay que ser bruto. Ella me preguntó por qué no cierran y yo le dije lo que decía Moreno, que el día que cierren vendrá un señor del Ministerio a mirar las paredes, y preguntará quién las hizo, y no hay un solo plano, ni una factura de ladrillo, ni un camión de tierra. Que los Belmonte viven de haber hecho esto. La estatua, la fundación, los colegios, el apellido.
 
-No voy a probar más. No es por miedo. Es que la mujer del carro *era la mía*, y ha mirado el tren como se mira un tren vacío.`,
+Le brillaban los ojos. Me dijo que iba en dos domingos.
 
-  'lore.ortega-5.title': 'Libreta de Ortega: la última hoja',
-  'lore.ortega-5.text': `Ya está. Hoy he sacado la gorra del cajón.
+===
 
-No me la voy a poner. La he bajado aquí y la he dejado en el banco, a la vista, y me voy a sentar a esperar a que me entre el sueño. Que me quede como los otros. Antes eso que pasarle a nadie la cuenta.
+El primer domingo salió. El lunes me esperaba el de la colonia en la puerta de casa, ya muy mayor, con el mismo traje o uno hermano. No me amenazó. Me preguntó por la niña, que ahora tiene veintiocho y trabaja en una caja de ahorros donde la Fundación tiene todas sus cuentas. Qué casualidad, dijo.
 
-Al que lea esto: tienen mucha paciencia. Te van a ir dejando la gorra por delante hasta que te haga gracia probártela. Es de tu talla. Siempre es de la talla del que la mira.
+El segundo domingo no ha salido nada. A Cifuentes la han puesto en la calle.
 
-*No la cojas.*
+Esta vez no he cogido el sobre.`,
 
-Y si la coges, que Dios te perdone, porque entonces empieza tu turno y yo no voy a venir a relevarte.
+  'lore.ortega-5.title': 'Carta de Ortega a su hija',
+  'lore.ortega-5.text': `## Lucía, hija
 
--- J. Ortega, jefe de estación. Sin novedad.`,
+Si te han dicho que me he jubilado y me he ido al pueblo, no te lo creas, que allí ya no nos queda ni el tejado.
 
-  // ------------------------------------------------------------ El primer revisor: el origen
-  'lore.revisor-1.title': 'Nombramiento de un revisor',
-  'lore.revisor-1.text': `# Compañía del Ferrocarril Subterráneo
+El canario no te lo compré. Era de una señora que se quedó dormida donde yo trabajaba y a la que no busqué. Con lo que me pagaron por no buscarla y por no buscar a otros se pagó tu aparato de los dientes, tu carrera y la entrada de tu piso. Te lo digo para que sepas de dónde sale y hagas con ello lo que te parezca. No es para que cargues tú, que tú no has hecho nada.
 
-## Negociado de Personal. 14 de octubre de 1919
+Te mando aparte, certificada, una fotocopia de la libreta. No la lleves a la comisaría del distrito. Llévasela a la chica de La Linterna, que vive donde te apunto detrás.
 
-Muy señor nuestro:
+===
 
-Tenemos el honor de comunicarle que ha sido usted admitido como Revisor de noche de la estación Central, con el jornal de cuatro pesetas y uso de gorra, silbato y farol propiedad de la Compañía.
+Yo voy a bajar. Sé por dónde porque me he pasado veintidós años procurando no ir. Me llevo el termo, dos bocadillos y la lista, y voy a ir diciendo los nombres en voz alta por los andenes, que alguno habrá que todavía se acuerde del suyo y levante la cabeza. A esos los pongo en la escalera y que tiren para arriba.
 
-Será su obligación principal practicar el recuento al cierre, cuidando de que *ningún viajero permanezca* en las dependencias ni en los coches.
+Si oyes tres pitidos desde una boca de metro cerrada, soy yo, que sigo haciendo el tonto.
 
-Se le advierte que la prenda de cabeza es intransferible salvo sucesor, y que no deberá usted abandonar el puesto sin haberla entregado en debida forma.
+Cómete algo caliente por las noches.
 
-No es preciso que descienda a la planta inferior. Si oyere desde ella voces de viajeros, se servirá anotarlo y no acudir.
+-- Tu padre`,
 
-Dios guarde a usted muchos años.
+  // ------------------------------------------------------------ Eusebio: el origen
+  'lore.revisor-1.title': 'Carta de Eusebio: lo que hay abajo',
+  'lore.revisor-1.text': `## Febrero de 1919
 
--- El Jefe de Personal
+Querida Encarna:
 
-> Recibida la gorra. Me viene justa, como hecha de encargo. — E. Garrido`,
+Espero que al recibo de esta os encontréis bien tú y los niños, yo bien a Dios gracias, aunque con los riñones como te figuras. Te mando en el giro cuarenta pesetas, que este mes ha habido más, y ahora te cuento por qué, pero no lo vayas diciendo en la fuente.
 
-  'lore.revisor-2.title': 'Cuaderno de Garrido: la prueba',
-  'lore.revisor-2.text': `## Noviembre de 1919
+El martes, picando en el frente, se le hundió el pico a Paco el de Lorca y salió aire frío. Agrandamos el boquete y metimos el candil, y no hizo falta candil, porque al otro lado había luz. Mujer, no sé cómo explicártelo. Había una estación entera. Más larga que la plaza del pueblo, forrada de azulejo blanco como una botica, con sus bancos, su reloj y sus lámparas dando. Las vías seguían hacia abajo. No había escombro ni polvo ni señal de que allí hubiera trabajado cristiano alguno.
 
-He dado en hacer una prueba, porque soy hombre de números y no me fío.
+===
 
-El lunes apunté a sabiendas un viajero de menos. Por la mañana, en mi propio cuaderno, la cifra estaba enmendada con buena caligrafía. El martes apunté dos de más. Amaneció corregido, y al margen: «No haga eso, Garrido».
+Nos quedamos como pasmarotes. Luego vino don Augusto con botines, que no le habíamos visto nunca bajar, miró mucho rato, se quitó el sombrero y en vez de preguntar qué era aquello preguntó cuántos lo habíamos visto. Éramos nueve. Nos dio quinientas pesetas por barba. Quinientas, Encarna.
 
-Del cajón no tiene llave nadie más que yo.
+Lo único que no me gusta es lo de debajo de los bancos. Hay zapatos. Muchos, de hombre y de mujer, y alguno que se ve que es muy antiguo, con hebilla, como los del cuadro de la iglesia. Don Augusto ha mandado que los quememos.
 
-De donde colijo que el recuento no lo hago para la Compañía, sino que *hay quien lo comprueba*, y que mi oficio consiste en que a ése le salga.
+Besa a los niños.
 
-He escrito al Negociado. Me contestan que la Compañía se congratula de mi celo y que, por lo que respecta a quién corrige los partes, no consta que se corrijan.`,
+-- Eusebio`,
 
-  'lore.revisor-3.title': 'Cuaderno de Garrido: la muchacha',
-  'lore.revisor-3.text': `## Invierno de 1920
+  'lore.revisor-2.title': 'Carta de Eusebio: el señor de la obra',
+  'lore.revisor-2.text': `## Mayo de 1919
 
-Anoche quedó dormida en el andén una muchacha de unos veinte años, con un hatillo. Determiné no cumplir el reglamento sino la caridad: la cogí en brazos y la subí a la calle yo mismo, dejándola al fresco, en el portal de la botica.
+Querida Encarna:
 
-Volví a hacer el recuento y faltaba uno, como es natural, pues la había sacado dormida y no había salido ella por su pie.
+No te asustes si lees en el periódico lo de don Augusto, que aquí estamos todos bien. Dice el papel que en tres meses hemos abierto lo que en Londres cuesta tres años, y que él mismo dirigía los trabajos en mangas de camisa. En mangas de camisa no le he visto ni las muñecas.
 
-Conté de nuevo y faltaban dos.
+Lo que hemos hecho ha sido tapar el boquete con una puerta, poner escombro delante para las fotografías y ensuciarnos la cara, porque venía un retratista. Me mandaron apoyarme en el pico y mirar al frente como si me dolieran los brazos. Luego don Augusto explicó a unos señores del Ayuntamiento el sistema que había inventado para sujetar la bóveda. No hay sistema. La bóveda ya estaba.
 
-Era Melchor, el mozo de la limpieza, que no estaba en parte alguna y cuya escoba seguía *de pie, sola*, en mitad del vestíbulo.
+===
 
-De la muchacha supe que despertó sin novedad. De Melchor también he vuelto a saber. Mide ahora lo que hombre y medio y se me pone a la espalda cuando escribo. No me vuelvo. He aprendido que no conviene.`,
+El único que ha protestado es don Tomás, el ingeniero, que es persona seria y dice que él no firma unos planos de algo que no ha calculado. Ayer no vino. Hoy tampoco, y en su silla hay un muchacho de Bilbao que firma lo que le pongan.
 
-  'lore.revisor-4.title': 'Cuaderno de Garrido: el relevo',
-  'lore.revisor-4.text': `## Sin fecha
+A nosotros nos han hecho jurar delante de un cura que trajo don Augusto, no sé yo si cura de verdad. El que hable pierde el jornal y la casa.
 
-Se me ha presentado un relevo. Buen muchacho, de pueblo, con ganas de colocarse. Traía su carta de recomendación y los zapatos limpios.
+Anoche me quedé de guardia. En el andén grande había una correa de cuero, de colgar, con su argolla, en el suelo. No es nuestra. La dejé en un banco y a la hora no estaba.
 
-Le enseñé el farol, las agujas, el cajón. Le dije lo del jornal. No le dije lo demás.
+-- Eusebio`,
 
-Alargué la mano con la gorra, que era mi libertad entera, treinta años esperándola, y él alargó la suya.
+  'lore.revisor-3.title': 'Carta de Eusebio: lo de Paco',
+  'lore.revisor-3.text': `## Octubre de 1919
 
-No se la di.
+Querida Encarna:
 
-No sé decir por qué. Le miré las muñecas, que las tenía muy delgadas. Le dije que la plaza estaba cubierta y le acompañé hasta arriba, y se marchó dándome las gracias.
+Esta no la enseñes a tu madre. Ya han inaugurado, hubo banda y ministro y don Augusto lloró cuando le descubrieron la placa. Yo estaba detrás con la ropa de los domingos. Hasta aquí bien.
 
-Desde entonces *ya no me mandan a nadie que venga por su pie*. Me los mandan dormidos.`,
+El sábado nos faltó Paco. Se había quedado a echar una cabezada en el andén de abajo, que allí se duerme una barbaridad de bien, no hay ruido y la temperatura es siempre la misma. Bajé a despertarle. Estaba sentado en un banco con la fiambrera al lado y los ojos abiertos, y detrás de él había uno. Muy alto, Encarna, negro entero, sin facha de nada. Me quedé clavado mirándolo y no hacía ademán. Me empezó a doler la cabeza como si me hubieran dado con un tablón, cerré los ojos un momento, y cuando los abrí estaba más cerca y el banco vacío.
 
-  'lore.revisor-5.title': 'Cuaderno de Garrido: a quien corresponda',
-  'lore.revisor-5.text': `## Última plana
+===
 
-A quien haya llegado hasta aquí:
+Me subí a gatas. Se lo dije a don Augusto en su despacho, con la gorra en la mano como un tonto. No se extrañó. Se ve que ya se lo habían contado, o que lo había visto él, porque me preguntó si a mí se me había echado encima o se había quedado quieto mientras le miraba. Luego dijo que Paco se había vuelto a Lorca.
 
-Se habrá usted preguntado por qué encuentra la gorra tan a la mano, el banco tan dispuesto y su nombre escrito en tantas partes. Es atención mía. Llevo preparándole la plaza desde que se durmió.
+A la madre de Paco le han mandado un giro firmado con el nombre de él. La letra es del escribiente, que la conozco de las nóminas.
 
-No le voy a mentir a estas alturas. Arriba hay luz y se puede llegar hasta ella. Que lo que le sigue le deje pasar es harina de otro costal, porque *la cuenta tiene que salir* y usted figura en ella.
+No bajes nunca a traerme la comida. Te lo pido de verdad.
 
-Si sube solo, faltará uno. Si se cubre, podrá salir alguien que lleva mucho tiempo esperando. Yo no digo que sea yo.
+-- Eusebio`,
 
-Considere, en todo caso, que el cargo tiene sus ventajas. No se envejece. Apenas se siente el frío.
+  'lore.revisor-4.title': 'Carta de Eusebio: la casa nueva',
+  'lore.revisor-4.text': `## Enero de 1920
 
-Queda de usted atento y seguro servidor,
+Querida Encarna:
 
--- E. Garrido, revisor en funciones`,
+Ya tienes casa. Calle de la Alameda, número dos, tercero, con balcón y con agua. Don Augusto me ha hecho vigilante de noche con ocho pesetas diarias, que es lo que cobra un maestro. Sé lo que vas a decir. Lo mismo me digo yo a las cuatro de la mañana. Pero Manolín tose en la casa del pueblo desde que nació y aquí hay sol.
+
+Mi obligación es que no se duerma nadie y, si se duerme y no llego, no haber visto nada.
+
+===
+
+Buscando una gotera levanté una losa del andén segundo. Hay un hueco debajo, todo lo largo del andén, y está lleno. Ropa, zapatos, sombreros, un caballito de madera, anteojos, monedas. Le enseñé una moneda al boticario sin decirle de dónde salía y dice que es de moros, y otra que es de antes de Cristo. Aquí no había ciudad cuando la de los romanos, me ha jurado él, no había ni camino.
+
+Así que el de abajo no vino con las obras. Llevaba aquí todo ese tiempo con su estación puesta, cogiendo al que pasara, pastores o lo que hubiera. Y nosotros le hemos puesto taquillas, le hemos puesto billete de diez céntimos y le bajamos en coche miles de personas todos los días.
+
+Volví a poner la losa. No he levantado otra.
+
+-- Eusebio`,
+
+  'lore.revisor-5.title': 'Carta de Eusebio: para quien sea',
+  'lore.revisor-5.text': `## Calle de la Alameda, noviembre de 1948
+
+Esta ya no es para ti, Encarna, que te enterré en mayo. Es para quien la encuentre.
+
+Me llamo Eusebio Garrido Soto, he sido veintiocho años vigilante del ferrocarril subterráneo y declaro que don Augusto Belmonte no construyó la estación inferior ni las galerías que bajan de ella, porque yo estaba cuando las encontramos. De los nueve que las vimos quedo yo. Don Augusto murió el año pasado en su cama, con escolta de guardias en el entierro, y el hijo me ha mandado el sobre de siempre con una tarjeta muy atenta.
+
+===
+
+He callado por la casa, por los niños y por miedo, por ese orden unas veces y al revés otras. He visto quedarse a cuarenta y tres personas. Me sé sus caras mejor que la de mi padre.
+
+Mi palabra no vale contra una estatua. Lo que vale es el informe que escribió don Tomás Aldana antes de que le quitaran la silla, con sus medidas y su firma. Me lo dio a guardar. No me he atrevido a tenerlo en casa y lo he bajado al único sitio donde los Belmonte no van a mirar.
+
+Llévelo usted arriba. Suba de día si puede, y si no puede, suba sin volverse.
+
+-- E. Garrido`,
 } as const;
